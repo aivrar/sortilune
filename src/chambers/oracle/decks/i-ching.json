@@ -1,0 +1,642 @@
+[
+  {
+    "id": 1,
+    "name_en": "The Creative",
+    "name_zh": "乾",
+    "pinyin": "Qián",
+    "lines": "111111",
+    "trigrams": ["qian", "qian"],
+    "keywords": ["heaven", "creative force", "leadership", "origination"],
+    "meaning": "Pure yang. Heaven moves with ceaseless vigor, and the superior person, taking heaven as model, makes themselves strong and untiring. The creative principle is sublime success — but only where one's purpose is upright."
+  },
+  {
+    "id": 2,
+    "name_en": "The Receptive",
+    "name_zh": "坤",
+    "pinyin": "Kūn",
+    "lines": "000000",
+    "trigrams": ["kun", "kun"],
+    "keywords": ["earth", "receptive", "devotion", "yielding"],
+    "meaning": "Pure yin. The earth, in its breadth, supports and carries all things. The superior person yields and follows, for by responding rather than initiating, the work of heaven is completed below."
+  },
+  {
+    "id": 3,
+    "name_en": "Difficulty at the Beginning",
+    "name_zh": "屯",
+    "pinyin": "Zhūn",
+    "lines": "100010",
+    "trigrams": ["zhen", "kan"],
+    "keywords": ["sprouting", "birth pangs", "chaos", "perseverance"],
+    "meaning": "A blade of grass pushes through hard ground. Thunder rolls beneath the abyss, and the new is born amid difficulty — supreme success comes only to one who perseveres and seeks helpers. Do not advance rashly; appoint assistants and bring order out of confusion."
+  },
+  {
+    "id": 4,
+    "name_en": "Youthful Folly",
+    "name_zh": "蒙",
+    "pinyin": "Méng",
+    "lines": "010001",
+    "trigrams": ["kan", "gen"],
+    "keywords": ["inexperience", "instruction", "humility", "learning"],
+    "meaning": "Water gushes from beneath the mountain — eager, unguided, ignorant. It is not the teacher who seeks the youth, but the youth who must come, sincere, asking once. The first oracle informs; persistent questioning clouds the well."
+  },
+  {
+    "id": 5,
+    "name_en": "Waiting",
+    "name_zh": "需",
+    "pinyin": "Xū",
+    "lines": "111010",
+    "trigrams": ["qian", "kan"],
+    "keywords": ["patience", "nourishment", "trust", "the right moment"],
+    "meaning": "Clouds rise to heaven but the rain has not yet fallen. The strong wait with inner certainty, eating and drinking, gathering strength — for danger lies ahead and force will not hasten the hour. To one who is sincere, the appointed time comes."
+  },
+  {
+    "id": 6,
+    "name_en": "Conflict",
+    "name_zh": "訟",
+    "pinyin": "Sòng",
+    "lines": "010111",
+    "trigrams": ["kan", "qian"],
+    "keywords": ["dispute", "litigation", "caution", "compromise"],
+    "meaning": "Heaven moves upward, water flows downward — their paths diverge, and contention arises. Halt halfway; let the matter be settled by one who is fair, and do not press the claim to the bitter end. To carry conflict to its conclusion brings misfortune."
+  },
+  {
+    "id": 7,
+    "name_en": "The Army",
+    "name_zh": "師",
+    "pinyin": "Shī",
+    "lines": "010000",
+    "trigrams": ["kan", "kun"],
+    "keywords": ["discipline", "leadership", "the masses", "righteous force"],
+    "meaning": "Water lies hidden within the earth, as armies are hidden within the people. Only a leader of proven worth may lead the multitude; only a just cause may take up the sword. Discipline must be severe, but the war must be necessary."
+  },
+  {
+    "id": 8,
+    "name_en": "Holding Together",
+    "name_zh": "比",
+    "pinyin": "Bǐ",
+    "lines": "000010",
+    "trigrams": ["kun", "kan"],
+    "keywords": ["union", "alliance", "loyalty", "belonging"],
+    "meaning": "Water spreads over the earth, mingling and joining. The people who hesitate find themselves left behind; come now, in sincerity, while there is still time. Seek the central one, and let the union be founded in truth, not in expedience."
+  },
+  {
+    "id": 9,
+    "name_en": "The Taming Power of the Small",
+    "name_zh": "小畜",
+    "pinyin": "Xiǎo Chù",
+    "lines": "111011",
+    "trigrams": ["qian", "xun"],
+    "keywords": ["restraint", "gentleness", "accumulation", "small influence"],
+    "meaning": "Dense clouds gather from the western suburb, but the rain does not yet fall. A small force restrains the strong by gentleness and persistence, not by opposition. Work upon character; the time for great deeds has not arrived."
+  },
+  {
+    "id": 10,
+    "name_en": "Treading",
+    "name_zh": "履",
+    "pinyin": "Lǚ",
+    "lines": "110111",
+    "trigrams": ["dui", "qian"],
+    "keywords": ["conduct", "courtesy", "tigers", "right comportment"],
+    "meaning": "One treads upon the tail of the tiger; it does not bite. Where strength is met with cheerful courtesy, even peril yields. The superior person discriminates between high and low, and so establishes the will of the people."
+  },
+  {
+    "id": 11,
+    "name_en": "Peace",
+    "name_zh": "泰",
+    "pinyin": "Tài",
+    "lines": "111000",
+    "trigrams": ["qian", "kun"],
+    "keywords": ["harmony", "prosperity", "communion", "flourishing"],
+    "meaning": "Heaven descends, earth ascends — their forces meet and all things flourish. The small departs, the great approaches; the ruler aligns the seasons and aids the people. Yet within peace, the seed of decline already stirs; cultivate it while the time is good."
+  },
+  {
+    "id": 12,
+    "name_en": "Standstill",
+    "name_zh": "否",
+    "pinyin": "Pǐ",
+    "lines": "000111",
+    "trigrams": ["kun", "qian"],
+    "keywords": ["stagnation", "obstruction", "separation", "withdrawal"],
+    "meaning": "Heaven above ascends, earth below descends — they part ways, and creation halts. The superior person withdraws into virtue and avoids honors that bring danger. The way through is patience and inward order; the time of greatness will return."
+  },
+  {
+    "id": 13,
+    "name_en": "Fellowship with Men",
+    "name_zh": "同人",
+    "pinyin": "Tóng Rén",
+    "lines": "101111",
+    "trigrams": ["li", "qian"],
+    "keywords": ["community", "shared aim", "openness", "kinship"],
+    "meaning": "Fire reaches up to heaven; flame and light join with the bright sky. Fellowship in the open furthers — not the gathering of factions, but the company of all who labor under a common sun. The superior person distinguishes things according to their kinds."
+  },
+  {
+    "id": 14,
+    "name_en": "Possession in Great Measure",
+    "name_zh": "大有",
+    "pinyin": "Dà Yǒu",
+    "lines": "111101",
+    "trigrams": ["qian", "li"],
+    "keywords": ["abundance", "great possessions", "clarity", "stewardship"],
+    "meaning": "Fire blazes high above heaven, illuminating everything beneath. Great is the possession; greater must be the modesty that holds it. The superior person curbs evil and furthers good, in accord with heaven's benevolent decree."
+  },
+  {
+    "id": 15,
+    "name_en": "Modesty",
+    "name_zh": "謙",
+    "pinyin": "Qiān",
+    "lines": "001000",
+    "trigrams": ["gen", "kun"],
+    "keywords": ["humility", "balance", "moderation", "concealed worth"],
+    "meaning": "The mountain is hidden within the earth — towering substance veiled in lowliness. Heaven empties the full and fills the modest; the spirits harm the proud and prosper the humble. The superior person reduces what is excessive and augments what is scant."
+  },
+  {
+    "id": 16,
+    "name_en": "Enthusiasm",
+    "name_zh": "豫",
+    "pinyin": "Yù",
+    "lines": "000100",
+    "trigrams": ["kun", "zhen"],
+    "keywords": ["inspiration", "music", "movement", "shared joy"],
+    "meaning": "Thunder bursts forth from the earth with sudden vigor; all things move in answer. The ancient kings made music to honor merit and offered it to the supreme deity. To rouse the people, one must move with them, not over them."
+  },
+  {
+    "id": 17,
+    "name_en": "Following",
+    "name_zh": "隨",
+    "pinyin": "Suí",
+    "lines": "100110",
+    "trigrams": ["zhen", "dui"],
+    "keywords": ["adaptability", "yielding to the time", "discipleship", "rest"],
+    "meaning": "Thunder lies within the lake; the storm has spent itself and stillness returns. To follow what is right is not weakness but wisdom; the superior person at nightfall enters within and rests. One who would lead must first learn how to serve."
+  },
+  {
+    "id": 18,
+    "name_en": "Work on What Has Been Spoiled",
+    "name_zh": "蠱",
+    "pinyin": "Gǔ",
+    "lines": "011001",
+    "trigrams": ["xun", "gen"],
+    "keywords": ["decay", "repair", "remedy", "ancestral burden"],
+    "meaning": "Wind lies still beneath the mountain; the air grows stagnant and decay sets in. What the fathers spoiled, the sons must mend; three days before the turning, three days after, attend to the matter. Great undertakings prosper for one who corrects what has rotted."
+  },
+  {
+    "id": 19,
+    "name_en": "Approach",
+    "name_zh": "臨",
+    "pinyin": "Lín",
+    "lines": "110000",
+    "trigrams": ["dui", "kun"],
+    "keywords": ["nearing", "advance", "favorable hour", "warning"],
+    "meaning": "The lake rises toward the bank of earth; spring is approaching. Now is the hour to advance with gladness, yet within the favorable time a warning glints: in the eighth month, misfortune. The superior person teaches and protects the people without end."
+  },
+  {
+    "id": 20,
+    "name_en": "Contemplation",
+    "name_zh": "觀",
+    "pinyin": "Guān",
+    "lines": "000011",
+    "trigrams": ["kun", "xun"],
+    "keywords": ["observation", "perspective", "the watch tower", "reverence"],
+    "meaning": "Wind moves over the earth, touching all without being grasped. The ablution has been made, but the offering not yet brought; the heart is filled with reverence. The ancient kings beheld heaven's way and arranged their teachings accordingly."
+  },
+  {
+    "id": 21,
+    "name_en": "Biting Through",
+    "name_zh": "噬嗑",
+    "pinyin": "Shì Kè",
+    "lines": "100101",
+    "trigrams": ["zhen", "li"],
+    "keywords": ["decision", "judgment", "obstacle", "law"],
+    "meaning": "Thunder and lightning meet — clarity and movement together. When an obstruction lies in the mouth, it must be bitten through; let the laws be definite and the penalties just. To half-act is to remain divided; resolution comes from cutting cleanly."
+  },
+  {
+    "id": 22,
+    "name_en": "Grace",
+    "name_zh": "賁",
+    "pinyin": "Bì",
+    "lines": "101001",
+    "trigrams": ["li", "gen"],
+    "keywords": ["adornment", "form", "beauty", "ritual"],
+    "meaning": "Fire at the foot of the mountain illumines briefly the form of things. Grace is success in small matters; in great affairs, only substance avails. The superior person attends to ornament where it is fitting, but does not let beauty decide the case."
+  },
+  {
+    "id": 23,
+    "name_en": "Splitting Apart",
+    "name_zh": "剝",
+    "pinyin": "Bō",
+    "lines": "000001",
+    "trigrams": ["kun", "gen"],
+    "keywords": ["disintegration", "erosion", "endurance", "withdrawal"],
+    "meaning": "The mountain rests upon the earth and is steadily worn away. The dark forces are in the ascendant; nothing furthers any undertaking. The superior person, attending to the foundation below, secures the position of those above by quiet generosity."
+  },
+  {
+    "id": 24,
+    "name_en": "Return",
+    "name_zh": "復",
+    "pinyin": "Fù",
+    "lines": "100000",
+    "trigrams": ["zhen", "kun"],
+    "keywords": ["renewal", "turning point", "winter solstice", "small beginnings"],
+    "meaning": "Thunder stirs beneath the earth; a single light returns at the turning of the year. The friends arrive; there is no fault. After the solstice, the kings closed the passes — let movement be undertaken in due time, not before."
+  },
+  {
+    "id": 25,
+    "name_en": "Innocence",
+    "name_zh": "無妄",
+    "pinyin": "Wú Wàng",
+    "lines": "100111",
+    "trigrams": ["zhen", "qian"],
+    "keywords": ["spontaneity", "the unexpected", "primal nature", "alignment"],
+    "meaning": "Thunder rolls beneath heaven, and all things receive the breath of innocence. To act in accord with one's true nature furthers; to scheme apart from it brings calamity, even when the deed seems right. The ancient kings, rich in virtue, nourished all beings in their season."
+  },
+  {
+    "id": 26,
+    "name_en": "The Taming Power of the Great",
+    "name_zh": "大畜",
+    "pinyin": "Dà Chù",
+    "lines": "111001",
+    "trigrams": ["qian", "gen"],
+    "keywords": ["accumulation", "discipline", "great restraint", "stored strength"],
+    "meaning": "Heaven is held within the mountain — vast force gathered in stillness. The superior person learns the sayings and deeds of antiquity, that virtue may be stored up. Cross the great water; what has been disciplined within may now serve abroad."
+  },
+  {
+    "id": 27,
+    "name_en": "The Corners of the Mouth",
+    "name_zh": "頤",
+    "pinyin": "Yí",
+    "lines": "100001",
+    "trigrams": ["zhen", "gen"],
+    "keywords": ["nourishment", "speech", "providing", "discernment"],
+    "meaning": "Thunder beneath the mountain — what stirs within is held without. Observe what a person takes in, by mouth and by mind, and you will know their character. The superior person is careful in speech, and temperate in eating and drinking."
+  },
+  {
+    "id": 28,
+    "name_en": "Preponderance of the Great",
+    "name_zh": "大過",
+    "pinyin": "Dà Guò",
+    "lines": "011110",
+    "trigrams": ["xun", "dui"],
+    "keywords": ["overburden", "critical mass", "exceptional measures", "the ridgepole bends"],
+    "meaning": "The lake rises above the trees; the weight is too great for the beam. The ridgepole sags; one must find a goal and move toward it without hesitation. The superior person stands alone unafraid and, if need be, withdraws from the world without sorrow."
+  },
+  {
+    "id": 29,
+    "name_en": "The Abysmal",
+    "name_zh": "坎",
+    "pinyin": "Kǎn",
+    "lines": "010010",
+    "trigrams": ["kan", "kan"],
+    "keywords": ["danger", "the deep", "perseverance", "flowing through"],
+    "meaning": "Water flows on unceasingly into the abyss and through it — repeating, never piling up. Through danger, the heart that holds true to itself succeeds in what it undertakes. The superior person walks ever in virtue and instructs without weariness."
+  },
+  {
+    "id": 30,
+    "name_en": "The Clinging",
+    "name_zh": "離",
+    "pinyin": "Lí",
+    "lines": "101101",
+    "trigrams": ["li", "li"],
+    "keywords": ["fire", "brightness", "dependence", "clarity"],
+    "meaning": "Brightness rises twice over — fire clings to wood, sun clings to heaven. That which is luminous depends upon what sustains it; care for the cow, and there is good fortune. The great person, by doubled clarity, illumines the four quarters."
+  },
+  {
+    "id": 31,
+    "name_en": "Influence",
+    "name_zh": "咸",
+    "pinyin": "Xián",
+    "lines": "001110",
+    "trigrams": ["gen", "dui"],
+    "keywords": ["wooing", "attraction", "courtship", "mutual response"],
+    "meaning": "The lake rests upon the mountain — the younger drawn to the elder, the elder stooping to the younger. Influence works not by force but by readiness to receive. The superior person, by keeping the heart open and empty, allows others to enter."
+  },
+  {
+    "id": 32,
+    "name_en": "Duration",
+    "name_zh": "恆",
+    "pinyin": "Héng",
+    "lines": "011100",
+    "trigrams": ["xun", "zhen"],
+    "keywords": ["constancy", "endurance", "marriage", "steadfastness"],
+    "meaning": "Thunder above, wind below — they move together always, never the same and never apart. What endures is not what stands still, but what renews itself in unfailing motion. The superior person stands firm and does not change direction."
+  },
+  {
+    "id": 33,
+    "name_en": "Retreat",
+    "name_zh": "遯",
+    "pinyin": "Dùn",
+    "lines": "001111",
+    "trigrams": ["gen", "qian"],
+    "keywords": ["withdrawal", "strategic retreat", "dignity", "timing"],
+    "meaning": "The mountain reaches up but heaven retreats higher still. When the inferior advances, the superior person retires — not in defeat, but to preserve strength for the time of return. Dignity is kept by going first, not by being driven."
+  },
+  {
+    "id": 34,
+    "name_en": "The Power of the Great",
+    "name_zh": "大壯",
+    "pinyin": "Dà Zhuàng",
+    "lines": "111100",
+    "trigrams": ["qian", "zhen"],
+    "keywords": ["great vigor", "strength", "restraint of strength", "perseverance"],
+    "meaning": "Thunder rolls above heaven; the strong are in motion. Yet the superior person does not tread paths that violate decorum, even when strength permits. Power held within right form is the only power that endures."
+  },
+  {
+    "id": 35,
+    "name_en": "Progress",
+    "name_zh": "晉",
+    "pinyin": "Jìn",
+    "lines": "000101",
+    "trigrams": ["kun", "li"],
+    "keywords": ["advance", "sunrise", "recognition", "ascending"],
+    "meaning": "The sun rises over the earth; the prince is given fine horses in large numbers and is received three times in a single day. The superior person, of their own accord, brightens their bright virtue. Easy advance is granted to those whose worth precedes them."
+  },
+  {
+    "id": 36,
+    "name_en": "Darkening of the Light",
+    "name_zh": "明夷",
+    "pinyin": "Míng Yí",
+    "lines": "101000",
+    "trigrams": ["li", "kun"],
+    "keywords": ["concealment", "wounded brilliance", "endurance in adversity", "veiled wisdom"],
+    "meaning": "The light has sunk into the earth — a sage among fools, brightness hidden in dim ground. In time of darkness, one veils one's light and yet remains steadfast within. Toward the masses, the superior person appears simple, while inwardly retaining clear understanding."
+  },
+  {
+    "id": 37,
+    "name_en": "The Family",
+    "name_zh": "家人",
+    "pinyin": "Jiā Rén",
+    "lines": "101011",
+    "trigrams": ["li", "xun"],
+    "keywords": ["household", "order", "right relationship", "perseverance of the woman"],
+    "meaning": "Wind comes forth from fire; the warmth of the hearth spreads outward to all who gather near. When each member of the family holds to their proper place, the household stands; from this, the order of the kingdom follows. The superior person has substance in words and duration in conduct."
+  },
+  {
+    "id": 38,
+    "name_en": "Opposition",
+    "name_zh": "睽",
+    "pinyin": "Kuí",
+    "lines": "110101",
+    "trigrams": ["dui", "li"],
+    "keywords": ["estrangement", "duality", "small matters", "reconciliation"],
+    "meaning": "Fire moves upward, the lake downward — sisters who dwell in one house yet have separate hearts. In small affairs, fortune; in great, not yet. The superior person, while seeking concord with the general, retains individuality in particulars."
+  },
+  {
+    "id": 39,
+    "name_en": "Obstruction",
+    "name_zh": "蹇",
+    "pinyin": "Jiǎn",
+    "lines": "001010",
+    "trigrams": ["gen", "kan"],
+    "keywords": ["impediment", "hindrance", "introspection", "seeking aid"],
+    "meaning": "Water upon the mountain — the way is steep and the path uncertain. The southwest furthers, the northeast does not; it is well to see the great person. The superior person turns inward to find the cause of the obstacle and molds character to overcome it."
+  },
+  {
+    "id": 40,
+    "name_en": "Deliverance",
+    "name_zh": "解",
+    "pinyin": "Xiè",
+    "lines": "010100",
+    "trigrams": ["kan", "zhen"],
+    "keywords": ["release", "thunder and rain", "forgiveness", "movement out of danger"],
+    "meaning": "Thunder bursts forth and rain falls — danger gives way, and the tension breaks. To return to the ordinary brings good fortune; if anything remains to be done, hastening accomplishes it. The superior person pardons mistakes and forgives misdeeds."
+  },
+  {
+    "id": 41,
+    "name_en": "Decrease",
+    "name_zh": "損",
+    "pinyin": "Sǔn",
+    "lines": "110001",
+    "trigrams": ["dui", "gen"],
+    "keywords": ["diminution", "sacrifice", "restraint", "the lower gives to the higher"],
+    "meaning": "At the foot of the mountain lies the lake; the lake gives up its waters to nourish the heights. Where sincerity is present, two small bowls of grain suffice for the offering. The superior person restrains wrath and curbs the instincts."
+  },
+  {
+    "id": 42,
+    "name_en": "Increase",
+    "name_zh": "益",
+    "pinyin": "Yì",
+    "lines": "100011",
+    "trigrams": ["zhen", "xun"],
+    "keywords": ["augmentation", "generosity", "the higher gives to the lower", "great undertakings"],
+    "meaning": "Wind and thunder together — they strengthen each other in their movement. When those above give to those below, the people's joy is without bound; it furthers one to undertake something and to cross the great water. If you see good, imitate it; if you have faults, lay them aside."
+  },
+  {
+    "id": 43,
+    "name_en": "Breakthrough",
+    "name_zh": "夬",
+    "pinyin": "Guài",
+    "lines": "111110",
+    "trigrams": ["qian", "dui"],
+    "keywords": ["resolution", "decisive action", "exposure", "removal of evil"],
+    "meaning": "The lake has risen up to heaven; the breach is imminent. One must announce the matter truthfully at the court of the king, and warn before resorting to arms. The superior person bestows wealth on those below, yet refuses to dwell on their own merits."
+  },
+  {
+    "id": 44,
+    "name_en": "Coming to Meet",
+    "name_zh": "姤",
+    "pinyin": "Gòu",
+    "lines": "011111",
+    "trigrams": ["xun", "qian"],
+    "keywords": ["encounter", "temptation", "the unbidden", "vigilance"],
+    "meaning": "Heaven moves above; a wind blows beneath, touching everything in passing. A maiden comes forth boldly to meet the man — one should not marry such a maiden. The prince disseminates his commands and proclaims them to the four quarters."
+  },
+  {
+    "id": 45,
+    "name_en": "Gathering Together",
+    "name_zh": "萃",
+    "pinyin": "Cuì",
+    "lines": "000110",
+    "trigrams": ["kun", "dui"],
+    "keywords": ["assembly", "congregation", "shared aim", "sacrifice"],
+    "meaning": "The lake gathers above the earth — waters drawn together by their own weight. The king approaches his temple; it is well to see the great person, and the great offering brings fortune. The superior person renews weapons, that the unforeseen may not surprise."
+  },
+  {
+    "id": 46,
+    "name_en": "Pushing Upward",
+    "name_zh": "升",
+    "pinyin": "Shēng",
+    "lines": "011000",
+    "trigrams": ["xun", "kun"],
+    "keywords": ["ascent", "gradual growth", "sapling", "effortful rising"],
+    "meaning": "Within the earth, the tree pushes upward — slow, unhurried, undeniable. One must see the great person; do not fear, and a journey to the south brings good fortune. The superior person heaps up small things to achieve the high and great."
+  },
+  {
+    "id": 47,
+    "name_en": "Oppression",
+    "name_zh": "困",
+    "pinyin": "Kùn",
+    "lines": "010110",
+    "trigrams": ["kan", "dui"],
+    "keywords": ["exhaustion", "adversity", "the dry lake", "trust without speech"],
+    "meaning": "Water has drained out of the lake — the bed lies cracked and parched. In times of exhaustion, words are not believed; the superior person stakes life on following the will, and accepts adversity in silence. Success comes only to one whose inner light remains unshaken."
+  },
+  {
+    "id": 48,
+    "name_en": "The Well",
+    "name_zh": "井",
+    "pinyin": "Jǐng",
+    "lines": "011010",
+    "trigrams": ["xun", "kan"],
+    "keywords": ["the source", "nourishment of all", "what does not change", "the inexhaustible"],
+    "meaning": "Wood draws water up from below; the town may be moved, but the well is not moved. Those who come and those who go drink from the same source; misfortune arises if the rope is too short or the jug breaks. The superior person encourages the people in their work and exhorts them to mutual aid."
+  },
+  {
+    "id": 49,
+    "name_en": "Revolution",
+    "name_zh": "革",
+    "pinyin": "Gé",
+    "lines": "101110",
+    "trigrams": ["li", "dui"],
+    "keywords": ["overthrow", "molting", "necessary change", "the right moment"],
+    "meaning": "Fire within the lake — two elements that destroy one another, and revolution is born. On the appointed day, one is believed; sublime success comes only to revolutions undertaken in accord with the time and with truth. The superior person regulates the calendar and makes the seasons clear."
+  },
+  {
+    "id": 50,
+    "name_en": "The Caldron",
+    "name_zh": "鼎",
+    "pinyin": "Dǐng",
+    "lines": "011101",
+    "trigrams": ["xun", "li"],
+    "keywords": ["the sacred vessel", "cultivation", "nourishing the worthy", "consecration"],
+    "meaning": "Fire kindled beneath wood — the holy vessel set upon the hearth. What is within is transformed, and what nourishes the many is prepared with reverence. The superior person, by stabilizing fate, holds firm to the decree of heaven."
+  },
+  {
+    "id": 51,
+    "name_en": "The Arousing",
+    "name_zh": "震",
+    "pinyin": "Zhèn",
+    "lines": "100100",
+    "trigrams": ["zhen", "zhen"],
+    "keywords": ["thunder", "shock", "awakening", "fear that purifies"],
+    "meaning": "Thunder rolls and rolls again — the sage trembles outwardly but laughs and talks within. The shock comes for a hundred li; one does not let fall the sacrificial spoon and chalice. The superior person, in fear and trembling, sets life in order and examines the heart."
+  },
+  {
+    "id": 52,
+    "name_en": "Keeping Still",
+    "name_zh": "艮",
+    "pinyin": "Gèn",
+    "lines": "001001",
+    "trigrams": ["gen", "gen"],
+    "keywords": ["stillness", "the mountain", "meditation", "boundaries"],
+    "meaning": "Mountain upon mountain — stillness within stillness. Keeping the back still so that the body is no longer felt; walking in the courtyard yet not seeing the people. The superior person does not let thoughts go beyond the place where they are."
+  },
+  {
+    "id": 53,
+    "name_en": "Development",
+    "name_zh": "漸",
+    "pinyin": "Jiàn",
+    "lines": "001011",
+    "trigrams": ["gen", "xun"],
+    "keywords": ["gradual progress", "marriage", "the tree on the mountain", "lawful order"],
+    "meaning": "On the mountain, a tree grows slowly — by inches, by seasons, by years. The maiden is given in marriage; good fortune lies in perseverance. The superior person abides in dignified virtue, and so improves the customs of the people."
+  },
+  {
+    "id": 54,
+    "name_en": "The Marrying Maiden",
+    "name_zh": "歸妹",
+    "pinyin": "Guī Mèi",
+    "lines": "110100",
+    "trigrams": ["dui", "zhen"],
+    "keywords": ["secondary position", "passion", "irregular union", "knowing one's place"],
+    "meaning": "Thunder over the lake — the younger sister enters the house as concubine, not as wife. Undertakings bring misfortune; nothing furthers, except in lawful arrangement. The superior person understands the transitory in light of the eternity of the end."
+  },
+  {
+    "id": 55,
+    "name_en": "Abundance",
+    "name_zh": "豐",
+    "pinyin": "Fēng",
+    "lines": "101100",
+    "trigrams": ["li", "zhen"],
+    "keywords": ["fullness", "high noon", "transient zenith", "judgment"],
+    "meaning": "Thunder and lightning at their height; the sun stands at midday. Greatness has come; do not be sad, but be like the sun at noon — knowing that what is full must wane. The superior person decides lawsuits and carries out punishments."
+  },
+  {
+    "id": 56,
+    "name_en": "The Wanderer",
+    "name_zh": "旅",
+    "pinyin": "Lǚ",
+    "lines": "001101",
+    "trigrams": ["gen", "li"],
+    "keywords": ["sojourn", "the stranger", "transience", "modest path"],
+    "meaning": "Fire upon the mountain — burning briefly, moving on, never settled. Success in small matters; perseverance brings good fortune to the wanderer. The superior person, with clarity and caution, imposes penalties and does not delay lawsuits."
+  },
+  {
+    "id": 57,
+    "name_en": "The Gentle",
+    "name_zh": "巽",
+    "pinyin": "Xùn",
+    "lines": "011011",
+    "trigrams": ["xun", "xun"],
+    "keywords": ["wind", "penetration", "gradual influence", "humility"],
+    "meaning": "Wind follows upon wind — gentle, ceaseless, going everywhere by way of the small openings. It furthers one to have somewhere to go; it furthers one to see the great person. The superior person spreads his commands and carries out his undertakings."
+  },
+  {
+    "id": 58,
+    "name_en": "The Joyous",
+    "name_zh": "兌",
+    "pinyin": "Duì",
+    "lines": "110110",
+    "trigrams": ["dui", "dui"],
+    "keywords": ["lake", "joy", "encouragement", "friends in conversation"],
+    "meaning": "Lake resting upon lake — joy redoubled by joy shared. The superior person joins with friends for discussion and practice; what comes from within is genuine and so persuades others. True joy is rooted in the strength within, not in outer pleasure."
+  },
+  {
+    "id": 59,
+    "name_en": "Dispersion",
+    "name_zh": "渙",
+    "pinyin": "Huàn",
+    "lines": "010011",
+    "trigrams": ["kan", "xun"],
+    "keywords": ["dissolution", "scattering of rigidity", "reunion", "the ice breaks"],
+    "meaning": "Wind moves over the waters; the ice that bound them breaks apart. The king approaches his temple; it furthers one to cross the great water. The ancient kings dispersed the hardened hearts of the people by offering sacrifice and erecting temples."
+  },
+  {
+    "id": 60,
+    "name_en": "Limitation",
+    "name_zh": "節",
+    "pinyin": "Jié",
+    "lines": "110010",
+    "trigrams": ["dui", "kan"],
+    "keywords": ["restriction", "the joint of the bamboo", "thrift", "due measure"],
+    "meaning": "Water above the lake — limited in volume, the lake cannot hold more than it can hold. Galling limitation must not be persevered in; let the measure be moderate, in keeping with the time. The superior person creates number and measure and examines the nature of virtue and correct conduct."
+  },
+  {
+    "id": 61,
+    "name_en": "Inner Truth",
+    "name_zh": "中孚",
+    "pinyin": "Zhōng Fú",
+    "lines": "110011",
+    "trigrams": ["dui", "xun"],
+    "keywords": ["sincerity", "trust", "the crane in the shade", "deep accord"],
+    "meaning": "Wind over the lake — the surface stirs, but the truth runs deep beneath. Pigs and fishes — fortune; the inmost sincerity reaches even those most difficult to influence. The superior person discusses criminal cases in order to delay executions."
+  },
+  {
+    "id": 62,
+    "name_en": "Preponderance of the Small",
+    "name_zh": "小過",
+    "pinyin": "Xiǎo Guò",
+    "lines": "001100",
+    "trigrams": ["gen", "zhen"],
+    "keywords": ["small excess", "modest deeds", "the flying bird", "humility in conduct"],
+    "meaning": "Thunder upon the mountain — sound that does not travel far. It is well to do small things; great things should not be done. The bird must not fly upward but downward, and great good fortune attends those who descend with humility."
+  },
+  {
+    "id": 63,
+    "name_en": "After Completion",
+    "name_zh": "既濟",
+    "pinyin": "Jì Jì",
+    "lines": "101010",
+    "trigrams": ["li", "kan"],
+    "keywords": ["accomplishment", "the work is done", "vigilance", "decline begins"],
+    "meaning": "Water above fire — the kettle boils, the work is finished. Success in small matters at the beginning, disorder at the end; the superior person takes thought of misfortune and arms against it in advance. What is complete is on the verge of unraveling."
+  },
+  {
+    "id": 64,
+    "name_en": "Before Completion",
+    "name_zh": "未濟",
+    "pinyin": "Wèi Jì",
+    "lines": "010101",
+    "trigrams": ["kan", "li"],
+    "keywords": ["the not-yet-finished", "transition", "the little fox", "careful crossing"],
+    "meaning": "Fire above water — the elements not yet in their proper places. The little fox, almost across the stream, wets its tail; nothing furthers. The superior person, in careful discrimination, keeps each thing in its place and so makes the crossing possible."
+  }
+]

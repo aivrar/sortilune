@@ -1,0 +1,325 @@
+/**
+ * The Symphony chamber.
+ * Live ambient soundscape from planetary activity (earthquakes, weather, NIST pulses).
+ * Sound design in D Dorian; quakes trigger tones, beacon pulses trigger chimes,
+ * wind modulates the pad filter.
+ */
+
+import { h, clear } from '../../lib/dom.js';
+import { CHAMBER_BY_ID } from '../manifest.js';
+import { fetchJSON } from '../../lib/http.js';
+import { fileSafeISO, humanDate } from '../../lib/format.js';
+import { toast } from '../lottery/_shared.js';
+import { Engine } from './audio-engine.js';
+import { PlanetDisplay, PLANET_CITIES } from './planet-display.js';
+
+const meta = CHAMBER_BY_ID['symphony'];
+export const id = 'symphony';
+export const displayName = meta.displayName;
+export const tagline = meta.tagline;
+export const icon = meta.icon;
+
+const USGS = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson';
+const NIST_LAST = 'https://beacon.nist.gov/beacon/2.0/pulse/last';
+
+const QUAKE_POLL_MS = 60_000;
+const BEACON_POLL_MS = 60_000;
+const WEATHER_POLL_MS = 5 * 60_000;
+
+// Module-level state persists across navigations so playing continues even
+// when the user moves to another chamber.
+const symphonyState = {
+  engine: null,
+  display: null,
+  running: false,
+  startedAt: null,
+  volume: 0.6,
+  seenQuakes: new Set(),
+  log: [],
+  pollTimers: [],
+  domEls: { sessionLabel: null, eventLog: null, statusDot: null },
+};
+
+export function mount(rootEl, ctx) {
+  symphonyState.ctx = ctx;
+  render(rootEl);
+}
+
+export function unmount() {
+  // Keep the engine running across chamber switches per acceptance criterion;
+  // only the visible display is paused.
+  symphonyState.display = null;
+  symphonyState.domEls = { sessionLabel: null, eventLog: null, statusDot: null };
+}
+
+function render(rootEl) {
+  clear(rootEl);
+  const frame = h('div', { class: 'chamber-frame full-bleed reveal' }, [
+    h('div', { class: 'symphony-header' }, [
+      h('div', null, [
+        h('div', { class: 'chamber-id' }, ['Chamber · 07/08']),
+        h('h1', { class: 'chamber-title-big' }, [meta.displayName]),
+        h('p', { class: 'chamber-tagline' }, [meta.tagline]),
+      ]),
+      h('div', { class: 'symphony-status row', style: { gap: '12px' } }, [
+        h('span', { class: 'status-dot', id: 'sym-status-dot' }, []),
+        h('span', { class: 'mono small muted', id: 'sym-session-label' }, [
+          symphonyState.running ? sessionStr(symphonyState.startedAt) : 'idle',
+        ]),
+      ]),
+    ]),
+    h('section', { class: 'symphony-body' }, [
+      h('section', { class: 'symphony-stage' }, [
+        h('div', { class: 'planet-display', id: 'sym-planet' }),
+      ]),
+      h('section', { class: 'symphony-controls panel' }, [
+        h('div', { class: 'row center', style: { gap: '12px' } }, [
+          h('button', {
+            class: 'btn btn-primary btn-big',
+            onclick: () => toggle(rootEl),
+          }, [symphonyState.running ? 'Stop' : 'Play']),
+          h('button', {
+            class: 'btn',
+            onclick: () => saveSession(),
+            disabled: !symphonyState.log.length,
+          }, ['Save session log']),
+        ]),
+        h('label', { class: 'stack-1', style: { marginTop: '20px' } }, [
+          h('span', { class: 'label' }, ['Volume']),
+          h('input', {
+            type: 'range', min: 0, max: 100,
+            value: String(Math.round(symphonyState.volume * 100)),
+            oninput: (e) => {
+              symphonyState.volume = parseInt(e.target.value, 10) / 100;
+              if (symphonyState.engine) symphonyState.engine.setVolume(symphonyState.volume);
+            },
+          }),
+        ]),
+        h('div', { class: 'sym-libretto' }, [
+          h('div', { class: 'spread', style: { alignItems: 'baseline' } }, [
+            h('div', { class: 'label' }, ['Timeline']),
+            h('span', { class: 'small muted' }, ['the soundscape’s libretto']),
+          ]),
+          h('ul', { class: 'sym-log', id: 'sym-event-log' },
+            symphonyState.log.slice(-12).reverse().map((ev) => h('li', { class: 'sym-log-row' }, [
+              h('span', { class: 'mono small muted' }, [new Date(ev.time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })]),
+              h('span', null, [ev.text]),
+            ]))
+          ),
+        ]),
+      ]),
+    ]),
+  ]);
+  rootEl.appendChild(frame);
+
+  // Wire DOM refs
+  symphonyState.domEls.sessionLabel = document.getElementById('sym-session-label');
+  symphonyState.domEls.eventLog = document.getElementById('sym-event-log');
+  symphonyState.domEls.statusDot = document.getElementById('sym-status-dot');
+  if (symphonyState.domEls.statusDot) {
+    symphonyState.domEls.statusDot.className = 'status-dot' + (symphonyState.running ? ' running' : '');
+  }
+
+  // Wire planet display
+  const planetEl = document.getElementById('sym-planet');
+  symphonyState.display = new PlanetDisplay(planetEl);
+  refreshDisplay();
+}
+
+function toggle(rootEl) {
+  if (symphonyState.running) stop();
+  else start();
+  render(rootEl);
+}
+
+function start() {
+  try {
+    symphonyState.engine = new Engine();
+    symphonyState.engine.start();
+    symphonyState.engine.setVolume(symphonyState.volume);
+  } catch (e) {
+    toast(`Audio failed: ${e.message || e}`, 'danger');
+    return;
+  }
+  symphonyState.running = true;
+  symphonyState.startedAt = new Date().toISOString();
+  symphonyState.seenQuakes = new Set();
+  symphonyState.log = [];
+
+  // Polls
+  symphonyState.pollTimers.push(setInterval(pollQuakes, QUAKE_POLL_MS));
+  symphonyState.pollTimers.push(setInterval(pollBeacon, BEACON_POLL_MS));
+  symphonyState.pollTimers.push(setInterval(pollWeather, WEATHER_POLL_MS));
+  // Tick the planet for ping animations
+  symphonyState.pollTimers.push(setInterval(() => refreshDisplay(), 250));
+  // Initial polls
+  pollQuakes();
+  pollBeacon();
+  pollWeather();
+  appendLog({ time: Date.now(), text: 'session opened.' });
+}
+
+function stop() {
+  if (symphonyState.engine) symphonyState.engine.stop();
+  for (const t of symphonyState.pollTimers) clearInterval(t);
+  symphonyState.pollTimers = [];
+  symphonyState.running = false;
+  appendLog({ time: Date.now(), text: 'session closed.' });
+}
+
+async function pollQuakes() {
+  try {
+    const data = await fetchJSON(USGS);
+    const features = Array.isArray(data?.features) ? data.features : [];
+    const fresh = features.filter((f) => !symphonyState.seenQuakes.has(f.id));
+    // First poll: register everything as seen, then play the 3 most significant
+    // quakes from the past hour as an opening invocation — staggered ~2 s apart
+    // so the session announces the planet instead of waiting in silence.
+    if (symphonyState.seenQuakes.size === 0 && features.length > 0) {
+      for (const f of features) symphonyState.seenQuakes.add(f.id);
+      const list = features.map((f) => ({
+        id: f.id,
+        lat: f.geometry.coordinates[1],
+        lon: f.geometry.coordinates[0],
+        mag: f.properties.mag,
+        depth: f.geometry.coordinates[2],
+        time: new Date(f.properties.time).toISOString(),
+        place: f.properties.place,
+      }));
+      if (symphonyState.display) symphonyState.display.setQuakes(list);
+      appendLog({ time: Date.now(), text: `loaded ${features.length} quakes from the past hour.` });
+
+      const opening = [...features]
+        .filter((f) => typeof f.properties.mag === 'number')
+        .sort((a, b) => (b.properties.mag || 0) - (a.properties.mag || 0))
+        .slice(0, 3);
+      opening.forEach((f, i) => {
+        setTimeout(() => {
+          if (!symphonyState.running || !symphonyState.engine) return;
+          const lat = f.geometry.coordinates[1];
+          const lon = f.geometry.coordinates[0];
+          const depth = f.geometry.coordinates[2];
+          const mag = f.properties.mag;
+          const place = f.properties.place || `(${lat.toFixed(1)}, ${lon.toFixed(1)})`;
+          symphonyState.engine.playQuake({ mag, depth, lon });
+          appendLog({ time: Date.now(), text: `M${(mag ?? 0).toFixed(1)} · ${place}  (opening)` });
+          if (symphonyState.display) symphonyState.display.pingQuake({ lat, lon, mag });
+        }, 1500 + i * 2200);
+      });
+      return;
+    }
+    for (const f of fresh) {
+      symphonyState.seenQuakes.add(f.id);
+      const lat = f.geometry.coordinates[1];
+      const lon = f.geometry.coordinates[0];
+      const depth = f.geometry.coordinates[2];
+      const mag = f.properties.mag;
+      const place = f.properties.place || `(${lat.toFixed(1)}, ${lon.toFixed(1)})`;
+      symphonyState.engine.playQuake({ mag, depth, lon });
+      const ev = { time: new Date(f.properties.time).toISOString(), text: `M${(mag ?? 0).toFixed(1)} · ${place}` };
+      appendLog(ev);
+      if (symphonyState.display) {
+        symphonyState.display.pingQuake({ lat, lon, mag });
+      }
+    }
+    const list = features.map((f) => ({
+      id: f.id,
+      lat: f.geometry.coordinates[1],
+      lon: f.geometry.coordinates[0],
+      mag: f.properties.mag,
+      depth: f.geometry.coordinates[2],
+      time: new Date(f.properties.time).toISOString(),
+      place: f.properties.place,
+    }));
+    if (symphonyState.display) symphonyState.display.setQuakes(list);
+  } catch (e) {
+    appendLog({ time: Date.now(), text: `quake feed unreachable: ${e.message || e}` });
+  }
+}
+
+async function pollBeacon() {
+  if (!symphonyState.engine) return;
+  try {
+    const data = await fetchJSON(NIST_LAST);
+    if (data?.pulse?.pulseIndex) {
+      symphonyState.engine.playChime();
+      appendLog({ time: Date.now(), text: `beacon pulse #${data.pulse.pulseIndex}` });
+    }
+  } catch (e) {
+    appendLog({ time: Date.now(), text: `beacon unreachable: ${e.message || e}` });
+  }
+}
+
+async function pollWeather() {
+  if (!symphonyState.engine) return;
+  try {
+    const winds = {};
+    let totalSpeed = 0; let count = 0;
+    await Promise.all(PLANET_CITIES.map(async (c) => {
+      try {
+        const data = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=wind_speed_10m`);
+        const w = data?.current?.wind_speed_10m;
+        if (typeof w === 'number') { winds[c.name] = w; totalSpeed += w; count++; }
+      } catch {}
+    }));
+    if (count > 0) {
+      const avg = totalSpeed / count;
+      symphonyState.engine.setWindLevel(avg);
+      if (symphonyState.display) symphonyState.display.setCityWind(winds);
+      appendLog({ time: Date.now(), text: `wind average ${avg.toFixed(1)} m/s across ${count} cities.` });
+    }
+  } catch (e) {
+    appendLog({ time: Date.now(), text: `weather unreachable: ${e.message || e}` });
+  }
+}
+
+function appendLog(event) {
+  symphonyState.log.push(event);
+  if (symphonyState.log.length > 500) symphonyState.log.shift();
+  if (symphonyState.domEls.eventLog) {
+    const el = symphonyState.domEls.eventLog;
+    const recent = symphonyState.log.slice(-12).reverse();
+    el.innerHTML = '';
+    for (const ev of recent) {
+      const li = document.createElement('li');
+      li.className = 'sym-log-row';
+      li.innerHTML = `<span class="mono small muted">${new Date(ev.time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span>${escape(ev.text)}</span>`;
+      el.appendChild(li);
+    }
+  }
+  if (symphonyState.domEls.sessionLabel && symphonyState.running) {
+    symphonyState.domEls.sessionLabel.textContent = sessionStr(symphonyState.startedAt);
+  }
+}
+
+function refreshDisplay() {
+  if (symphonyState.display) symphonyState.display.render();
+}
+
+function sessionStr(startedAt) {
+  if (!startedAt) return 'idle';
+  const dur = Math.round((Date.now() - new Date(startedAt).getTime()) / 1000);
+  const m = Math.floor(dur / 60); const s = dur % 60;
+  return `playing · ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+async function saveSession() {
+  if (!symphonyState.ctx?.archive || !symphonyState.log.length) return;
+  const stamp = fileSafeISO(new Date(symphonyState.startedAt || Date.now()));
+  const id = (symphonyState.startedAt || '').slice(-6).replace(/\D/g, '') || 'session';
+  const rel = `archive/symphony/${stamp}__session_${id}.json`;
+  try {
+    await symphonyState.ctx.archive.writeJSON(rel, {
+      human_summary: `Symphony session of ${symphonyState.log.length} events, started ${humanDate(symphonyState.startedAt || new Date().toISOString())}`,
+      type: 'symphony-session',
+      started_at: symphonyState.startedAt,
+      stopped_at: new Date().toISOString(),
+      events: symphonyState.log,
+    });
+    toast(`Saved → ${rel}`, 'success');
+  } catch (e) {
+    toast(`Save failed: ${e.message || e}`, 'danger');
+  }
+}
+
+function escape(s) { return String(s).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])); }

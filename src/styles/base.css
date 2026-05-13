@@ -1,0 +1,143 @@
+/* Reset + typography foundations */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: var(--size-base);
+  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.55;
+  overflow: hidden; /* shell controls its own scrolling */
+  overflow-x: hidden;   /* belt + suspenders: never let content force horizontal scroll */
+  user-select: none;
+}
+
+/* Grid items: allow them to shrink below their content's intrinsic width
+ * instead of forcing horizontal overflow on the parent. Without this, long
+ * strings inside a CSS-grid column can blow the column out and clip the
+ * chamber's right edge. */
+.decider-body > *,
+.symphony-body > *,
+.oracle-card-body > *,
+.diary-body > *,
+.archive-body > *,
+.canvas-result > *,
+.lottery-body > * {
+  min-width: 0;
+}
+
+/* Allow selection inside reading & input regions */
+.selectable, p, pre, code, input, textarea, [contenteditable] {
+  user-select: text;
+}
+
+h1, h2, h3, h4, h5 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+h1 { font-size: var(--size-3xl); font-weight: 300; letter-spacing: -0.02em; }
+h2 { font-size: var(--size-2xl); font-weight: 400; }
+h3 { font-size: var(--size-xl); font-weight: 500; }
+h4 { font-size: var(--size-lg); font-weight: 500; }
+
+p { margin: 0 0 var(--space-3); }
+
+a {
+  color: var(--highlight);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--t-fast) var(--ease);
+}
+a:hover { border-bottom-color: var(--highlight); }
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+/* Decorative chamber-title treatment */
+.chamber-title {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* Utility classes */
+.muted { color: var(--text-secondary); }
+.faint { color: var(--text-faint); }
+.amber { color: var(--accent); }
+.blue  { color: var(--highlight); }
+
+.row { display: flex; align-items: center; gap: var(--space-3); }
+.col { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-1 { display: flex; flex-direction: column; gap: var(--space-1); }
+.stack-2 { display: flex; flex-direction: column; gap: var(--space-2); }
+.stack-3 { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-4 { display: flex; flex-direction: column; gap: var(--space-4); }
+.stack-5 { display: flex; flex-direction: column; gap: var(--space-5); }
+.center-x { display: flex; justify-content: center; }
+.center { display: flex; align-items: center; justify-content: center; }
+.spread { display: flex; align-items: center; justify-content: space-between; }
+.grow { flex: 1; min-width: 0; }
+
+/* Starfield canvas — sits behind everything */
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Reveal animation primitive */
+.reveal {
+  animation: reveal var(--t-reveal) var(--ease-reveal) both;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar treatment */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }

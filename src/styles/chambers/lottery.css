@@ -1,0 +1,275 @@
+/* Lottery chamber */
+
+.lottery-header {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) var(--space-5);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.lottery-body {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-5);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-5) var(--space-7);
+}
+
+@media (max-width: 1100px) {
+  .lottery-body { grid-template-columns: 1fr; }
+}
+
+.lottery-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.lottery-subnav {
+  display: flex;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.lottery-subtab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--size-sm);
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.lottery-subtab:hover { color: var(--text-primary); background: var(--surface-raised); }
+.lottery-subtab[aria-current='true'] {
+  background: var(--surface-raised);
+  color: var(--accent);
+  box-shadow: var(--inset-1);
+}
+
+.ceremony-control {
+  display: flex;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+.ceremony-opt {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--size-sm);
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.ceremony-opt:hover { color: var(--text-primary); }
+.ceremony-opt[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--accent);
+  box-shadow: var(--inset-1);
+}
+
+.lottery-side .label {
+  margin-bottom: var(--space-3);
+}
+
+.lottery-recent {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3);
+  padding: var(--space-4);
+  position: sticky;
+  top: 24px;
+}
+.recent-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 480px;
+  overflow: auto;
+}
+.recent-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 8px;
+  padding: 8px 6px;
+  font-size: var(--size-sm);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+  align-items: baseline;
+}
+.recent-row:hover { background: var(--surface-raised); }
+.recent-type { color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--size-xs); }
+.recent-summary { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-time { color: var(--text-faint); }
+
+.small { font-size: var(--size-xs); }
+
+/* Pickers shared */
+.lottery-picker { padding: var(--space-4) 0; }
+.picker-intro { margin-bottom: var(--space-3); }
+.lottery-result { margin-top: var(--space-3); }
+
+/* Coin */
+.coin-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 240px;
+  perspective: 800px;
+}
+.coin {
+  width: 200px;
+  height: 200px;
+  color: var(--accent);
+  transition: transform var(--t-slow) var(--ease-reveal);
+}
+.coin-stage.flipping .coin {
+  animation: coin-flip 1.4s var(--ease-reveal);
+}
+@keyframes coin-flip {
+  0%   { transform: rotateY(0deg);   }
+  50%  { transform: rotateY(1080deg) scaleX(0.4); }
+  100% { transform: rotateY(2160deg); }
+}
+.coin-result-big {
+  text-align: center;
+  font-size: var(--size-4xl);
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 200;
+  color: var(--accent);
+  margin: 0;
+}
+
+/* Dice */
+.dice-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: 120px;
+}
+.die {
+  width: 64px;
+  height: 64px;
+  color: var(--accent);
+}
+.dice-stage.rolling .die {
+  animation: die-tumble 0.7s var(--ease) infinite;
+}
+@keyframes die-tumble {
+  0% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(180deg) translateY(-4px); }
+  100% { transform: rotate(360deg) translateY(0); }
+}
+.dice-result-row {
+  gap: 32px;
+}
+.dice-values {
+  font-size: var(--size-2xl);
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+}
+.dice-sum {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: var(--size-xl);
+}
+
+/* Number */
+.number-display { padding: var(--space-5); }
+.number-result {
+  font-size: 64px;
+  font-weight: 200;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  text-align: center;
+  line-height: 1.1;
+}
+.number-placeholder {
+  font-size: 64px;
+  color: var(--text-faint);
+}
+
+/* Wheel */
+.wheel-stage { padding: var(--space-4) 0; }
+.wheel-svg { width: 320px; height: 340px; }
+.wheel-winner-big {
+  font-size: var(--size-3xl);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  margin: 8px 0 0;
+}
+
+/* Shuffle / name picker */
+.shuffle-result, .name-winners {
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-2);
+  padding: 16px 24px;
+  line-height: 1.8;
+  max-height: 240px;
+  overflow: auto;
+}
+.shuffle-result li, .name-winners li {
+  color: var(--text-primary);
+}
+
+/* Provenance row wrap helper */
+.pv-row.pv-wrap { display: block; }
+.pv-row.pv-wrap .pv-key { display: inline-block; min-width: 100px; }
+.pv-small { font-size: var(--size-xs); }
+.pv-sig { color: var(--highlight); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translate(-50%, 8px);
+  padding: 10px 18px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-2);
+  font-size: var(--size-sm);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  z-index: 100;
+}
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast-success { border-color: var(--success); color: var(--success); }
+.toast-danger { border-color: var(--danger); color: var(--danger); }

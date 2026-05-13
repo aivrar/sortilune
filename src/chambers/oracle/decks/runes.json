@@ -1,0 +1,218 @@
+[
+  {
+    "id": "fehu",
+    "name": "Fehu",
+    "glyph": "ᚠ",
+    "aett": "freya",
+    "phoneme": "F",
+    "keywords": ["cattle", "wealth", "abundance", "movable property"],
+    "meaning": "Fehu names the wealth that walks on four legs — cattle, herds, the goods one can drive home before nightfall. It is earned increase rather than inherited land, the rune of livelihood and the duty to circulate what one has gathered. Hoarded, it sours; given, it multiplies."
+  },
+  {
+    "id": "uruz",
+    "name": "Uruz",
+    "glyph": "ᚢ",
+    "aett": "freya",
+    "phoneme": "U",
+    "keywords": ["aurochs", "raw strength", "vitality", "untamed"],
+    "meaning": "Uruz is the wild ox of the northern forests, a beast the hunter faces alone to prove his manhood. It is unrefined power — health in the body, sap in the tree, mineral force pushed up from beneath the soil. The rune asks whether you can ride a strength that does not yet know it serves you."
+  },
+  {
+    "id": "thurisaz",
+    "name": "Thurisaz",
+    "glyph": "ᚦ",
+    "aett": "freya",
+    "phoneme": "Th",
+    "keywords": ["thorn", "giant", "defense", "reactive force"],
+    "meaning": "Thurisaz is the thorn on the hedge and the giant on the far side of it — a force that protects by wounding what would press in carelessly. It is Thor's hammer striking outward, the necessary violence that keeps a hall standing. Approach it with respect or do not approach at all."
+  },
+  {
+    "id": "ansuz",
+    "name": "Ansuz",
+    "glyph": "ᚨ",
+    "aett": "freya",
+    "phoneme": "A",
+    "keywords": ["god", "Odin", "breath", "speech", "ancestral counsel"],
+    "meaning": "Ansuz is the breath of the Aesir made into speech — the mouth that names a thing and so gives it weight. It carries the counsel of ancestors, the inspired word of the skald, and the binding force of oath. To draw it is to be told that the answer will arrive in language, spoken aloud."
+  },
+  {
+    "id": "raidho",
+    "name": "Raidho",
+    "glyph": "ᚱ",
+    "aett": "freya",
+    "phoneme": "R",
+    "keywords": ["riding", "journey", "wagon", "right order"],
+    "meaning": "Raidho is the wheel under the wagon and the hoofbeat that carries a chieftain to council. It is journey undertaken with purpose — not wandering, but the deliberate movement of goods, kin, or judgement from one place to where it is needed. The rune teaches that a well-set rhythm carries farther than haste."
+  },
+  {
+    "id": "kenaz",
+    "name": "Kenaz",
+    "glyph": "ᚲ",
+    "aett": "freya",
+    "phoneme": "K",
+    "keywords": ["torch", "hearth-fire", "craft", "controlled flame"],
+    "meaning": "Kenaz is fire brought indoors — the pine-knot torch in the longhouse, the smith's forge, the lamp by which a craftsman finishes his work after dark. It is knowledge of the kind that lives in skilled hands, passed down by demonstration. Where it shines, the night yields a workable space."
+  },
+  {
+    "id": "gebo",
+    "name": "Gebo",
+    "glyph": "ᚷ",
+    "aett": "freya",
+    "phoneme": "G",
+    "keywords": ["gift", "exchange", "bond", "guest-right"],
+    "meaning": "Gebo is the gift placed in the hand and the obligation that arrives with it. In the old reckoning, no gift is free — it weaves the giver and the receiver into a single cloth of debt and return. The rune marks every union sealed by exchange: marriage, alliance, hospitality, the cup passed at the long table."
+  },
+  {
+    "id": "wunjo",
+    "name": "Wunjo",
+    "glyph": "ᚹ",
+    "aett": "freya",
+    "phoneme": "W",
+    "keywords": ["joy", "kinship", "harmony", "clan-belonging"],
+    "meaning": "Wunjo is the joy of being among one's own — the kindred gathered, the harvest in, the fields beyond the door at peace. It is not private happiness but communal well-being, the contentment of a hall that holds together. The rune promises that what has been scattered may yet come back into one room."
+  },
+  {
+    "id": "hagalaz",
+    "name": "Hagalaz",
+    "glyph": "ᚺ",
+    "aett": "heimdall",
+    "phoneme": "H",
+    "keywords": ["hail", "destructive weather", "crisis", "seed of grain"],
+    "meaning": "Hagalaz is the hailstorm that flattens the standing crop — a violence from the sky that no one bargained for. Yet hail is water in disguise, and when it melts it feeds the soil it bruised. The rune names the disasters that, in time, prove to have been ingredients."
+  },
+  {
+    "id": "nauthiz",
+    "name": "Nauthiz",
+    "glyph": "ᚾ",
+    "aett": "heimdall",
+    "phoneme": "N",
+    "keywords": ["need", "constraint", "necessity", "friction-fire"],
+    "meaning": "Nauthiz is the hard pinch of necessity — the long winter, the empty larder, the rope that chafes because there is no slack. It is also the friction stick that, twirled long enough against need-wood, produces fire when no other flame can be had. Constraint sharpens what abundance dulls."
+  },
+  {
+    "id": "isa",
+    "name": "Isa",
+    "glyph": "ᛁ",
+    "aett": "heimdall",
+    "phoneme": "I",
+    "keywords": ["ice", "stillness", "halt", "preservation"],
+    "meaning": "Isa is the river held in place by winter — motion arrested without being undone. Beneath the ice the current still runs, but nothing on the surface can be moved. The rune counsels patience with what has frozen, and warns against trusting a footing that has not yet been tested with weight."
+  },
+  {
+    "id": "jera",
+    "name": "Jera",
+    "glyph": "ᛃ",
+    "aett": "heimdall",
+    "phoneme": "J/Y",
+    "keywords": ["year", "harvest", "cycle", "right season"],
+    "meaning": "Jera is the turning of the year that brings the grain in at last. It is the reward of patient labor distributed across all twelve months — sowing, weeding, watching the sky, sharpening the sickle. The rune insists that some yields cannot be hurried; they ripen only when the season agrees."
+  },
+  {
+    "id": "eihwaz",
+    "name": "Eihwaz",
+    "glyph": "ᛇ",
+    "aett": "heimdall",
+    "phoneme": "Ei",
+    "keywords": ["yew", "world-tree", "endurance", "passage between"],
+    "meaning": "Eihwaz is the yew tree, evergreen and bow-wood, rooted in the underworld and crowned in the sky. From its trunk warriors cut their bows and their grave-staves alike. The rune marks what stands between living and dying, and the spine of endurance that runs through both."
+  },
+  {
+    "id": "perthro",
+    "name": "Perthro",
+    "glyph": "ᛈ",
+    "aett": "heimdall",
+    "phoneme": "P",
+    "keywords": ["lot-cup", "chance", "hidden fate", "wyrd"],
+    "meaning": "Perthro is the dice-cup, the leather bag from which the lots are shaken. What it holds is wyrd itself — the woven outcome no man sees until it falls. The rune addresses the seer at her own work, and reminds her that even the casting hand is being cast."
+  },
+  {
+    "id": "algiz",
+    "name": "Algiz",
+    "glyph": "ᛉ",
+    "aett": "heimdall",
+    "phoneme": "Z",
+    "keywords": ["elk", "sanctuary", "warding", "raised hand"],
+    "meaning": "Algiz is the elk with antlers spread against the wolf, and the hand raised in warding at the threshold. It is the protective enclosure — the sacred grove, the marked boundary no enemy may cross without consequence. The rune offers cover, but only to one who keeps the precinct clean."
+  },
+  {
+    "id": "sowilo",
+    "name": "Sowilo",
+    "glyph": "ᛋ",
+    "aett": "heimdall",
+    "phoneme": "S",
+    "keywords": ["sun", "victory", "guidance", "wheel of light"],
+    "meaning": "Sowilo is the sun-wheel rolling across the northern sky, brief in winter and generous in summer. To the sailor it is the bearing that brings him home; to the farmer it is the warmth that ripens the rye. The rune names the steady, undefeated light that returns no matter how long the dark."
+  },
+  {
+    "id": "tiwaz",
+    "name": "Tiwaz",
+    "glyph": "ᛏ",
+    "aett": "tyr",
+    "phoneme": "T",
+    "keywords": ["Tyr", "justice", "oath", "self-sacrifice for law"],
+    "meaning": "Tiwaz is the spear of Tyr, the god who put his hand in the wolf's mouth to keep an oath. It is law placed above self, the willingness to lose a part to preserve the whole. The rune marks the judge, the warrior of just cause, and any commitment kept at personal cost."
+  },
+  {
+    "id": "berkano",
+    "name": "Berkano",
+    "glyph": "ᛒ",
+    "aett": "tyr",
+    "phoneme": "B",
+    "keywords": ["birch", "mother", "fertility", "quiet growth"],
+    "meaning": "Berkano is the birch — the first tree to return to scorched ground, slender and patient. It is the rune of the mother and the midwife, of households and the slow swelling that precedes any birth. Where it appears, something is gestating that does not yet wish to be examined."
+  },
+  {
+    "id": "ehwaz",
+    "name": "Ehwaz",
+    "glyph": "ᛖ",
+    "aett": "tyr",
+    "phoneme": "E",
+    "keywords": ["horse", "partnership", "trust", "paired motion"],
+    "meaning": "Ehwaz is the horse and rider become a single creature, each trusting the other's weight. It is the rune of true partnership — marriage, comradeship, the bond between a man and the animal that carries him. Neither party leads alone; the journey belongs to the pair."
+  },
+  {
+    "id": "mannaz",
+    "name": "Mannaz",
+    "glyph": "ᛗ",
+    "aett": "tyr",
+    "phoneme": "M",
+    "keywords": ["man", "humanity", "kindred", "the mortal lot"],
+    "meaning": "Mannaz is the human being among other human beings — neither beast nor god, but the mortal made for company. It names what we share by being born of the same stock: speech, mortality, the need for one another's witness. The rune turns the question outward, toward the community in which a self is shaped."
+  },
+  {
+    "id": "laguz",
+    "name": "Laguz",
+    "glyph": "ᛚ",
+    "aett": "tyr",
+    "phoneme": "L",
+    "keywords": ["water", "lake", "tide", "the unconscious deep"],
+    "meaning": "Laguz is the lake at dusk and the sea-road traveled by oar. It is water as element and as omen — that which carries ships and drowns them, which gives fish and hides them. The rune speaks of currents below the surface of a matter, and counsels reading the water before stepping in."
+  },
+  {
+    "id": "ingwaz",
+    "name": "Ingwaz",
+    "glyph": "ᛜ",
+    "aett": "tyr",
+    "phoneme": "Ng",
+    "keywords": ["Ing", "seed", "stored potential", "fertile rest"],
+    "meaning": "Ingwaz is the seed laid in the furrow and the god Ing who departed eastward over the waves. It is potential gathered into a small, dense kernel and set aside to wait. The rune marks the work that is finished for now and the long, dark period before sprouting in which nothing should be disturbed."
+  },
+  {
+    "id": "dagaz",
+    "name": "Dagaz",
+    "glyph": "ᛞ",
+    "aett": "tyr",
+    "phoneme": "D",
+    "keywords": ["day", "dawn", "breakthrough", "clarifying light"],
+    "meaning": "Dagaz is the moment the eastern sky pales and night ends — the threshold between two states made visible. It is the breakthrough after the long vigil, the sudden clarity that reorganizes everything seen by yesterday's light. The rune promises that what is hidden in the dark will not stay hidden through the day."
+  },
+  {
+    "id": "othala",
+    "name": "Othala",
+    "glyph": "ᛟ",
+    "aett": "tyr",
+    "phoneme": "O",
+    "keywords": ["ancestral land", "inheritance", "homestead", "kindred soil"],
+    "meaning": "Othala is the ancestral estate — the patch of ground held by a family long enough that the bones beneath it are kin. It is inheritance not as coin but as place, custom, name. The rune asks what you have been given by those who came before, and what part of it you intend to leave intact."
+  }
+]

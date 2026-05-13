@@ -1,0 +1,59 @@
+/* Beacon chamber */
+
+.beacon-panel {
+  padding: var(--space-5);
+}
+.beacon-textarea {
+  font-family: var(--font-mono);
+  line-height: 1.7;
+}
+
+.sealed-view { margin-top: var(--space-5); }
+
+.sealed-badge {
+  padding: var(--space-5);
+}
+.sealed-pulse-id {
+  font-size: var(--size-2xl);
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.sealed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.seal-field {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  padding: 10px 12px;
+}
+.seal-field .label { margin-bottom: 4px; }
+
+.sealed-verify {
+  margin-top: 16px;
+}
+.sealed-verify summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--size-xs);
+}
+.sealed-verify pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  padding: 12px;
+  margin-top: 8px;
+  font-size: var(--size-sm);
+  line-height: 1.6;
+  overflow: auto;
+  color: var(--text-secondary);
+}
+
+.verify-result.success { border-color: var(--success); }
+.verify-result.fail { border-color: var(--danger); }

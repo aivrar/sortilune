@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Portable .exe — distributed via GitHub Releases, not committed
+/sortilune.exe
+/sortilune.pdb
+/sortilune-new.exe
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tauri-specific
+src-tauri/WixTools/
+src-tauri/.cargo/
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# Playwright MCP cache
+.playwright-mcp/
+

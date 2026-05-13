@@ -1,0 +1,43 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for the Sortilune main window.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:webview:default",
+    "core:app:default",
+    "core:event:default",
+    "core:path:default",
+
+    "http:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://beacon.nist.gov/*" },
+        { "url": "https://qrng.anu.edu.au/*" },
+        { "url": "https://www.random.org/*" },
+        { "url": "https://earthquake.usgs.gov/*" },
+        { "url": "https://api.open-meteo.com/*" }
+      ]
+    },
+
+    "fs:default",
+    "fs:allow-app-read-recursive",
+    "fs:allow-app-write-recursive",
+    "fs:allow-app-meta-recursive",
+    "fs:allow-appdata-read-recursive",
+    "fs:allow-appdata-write-recursive",
+    "fs:allow-appdata-meta-recursive",
+    "fs:allow-mkdir",
+    "fs:allow-create",
+    "fs:allow-read-file",
+    "fs:allow-read-text-file",
+    "fs:allow-read-dir",
+    "fs:allow-write-file",
+    "fs:allow-write-text-file",
+    "fs:allow-exists",
+    "fs:allow-remove"
+  ]
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "id": 1,
+    "name": "Stillness",
+    "category": "interior",
+    "keywords": ["pause", "equilibrium", "rest", "held breath"],
+    "description": "The condition of a system whose forces have temporarily agreed. Stillness is not the absence of motion but its perfect balance; what looks like silence is a negotiation held at zero. The card asks whether you can remain quiet long enough to hear what the equilibrium is paying for."
+  },
+  {
+    "id": 2,
+    "name": "Quiescence",
+    "category": "interior",
+    "keywords": ["dormancy", "low-energy state", "biding", "winter mind"],
+    "description": "The chosen low-energy state, banked rather than spent. Quiescence is the bear in the den and the seed in the cold soil, machinery turned down but not switched off. The card invites you to notice what part of you is hibernating on purpose and what it is waiting for the world to provide."
+  },
+  {
+    "id": 3,
+    "name": "Latency",
+    "category": "interior",
+    "keywords": ["delay", "stored response", "incubation", "unspoken"],
+    "description": "The interval between the cause and the visible effect. Latency is the held charge, the answer formed in the mouth before it is voiced, the photograph in the bath before the image appears. The card suggests that something has already happened in you, and is simply waiting for its travel time to complete."
+  },
+  {
+    "id": 4,
+    "name": "Hush",
+    "category": "interior",
+    "keywords": ["lowered signal", "intimacy of quiet", "muffled field"],
+    "description": "The deliberate lowering of the world's volume, the snow-fall hush in which footsteps disappear. Hush is not silence but a softer register, the frequency at which subtle things finally become audible. The card recommends turning the gain down on what is loud so that the quiet instrument can be heard."
+  },
+  {
+    "id": 5,
+    "name": "Pulse",
+    "category": "interior",
+    "keywords": ["beat", "rhythmic insistence", "vital sign", "metronome"],
+    "description": "The repeating beat that proves the system is still alive. A pulse is small, periodic, and indifferent to whether anyone is listening; it asks only to continue. The card draws attention to the slow steady thing you have stopped counting, and reminds you that it has been counting you."
+  },
+  {
+    "id": 6,
+    "name": "Resonance",
+    "category": "interior",
+    "keywords": ["sympathetic vibration", "tuning", "matched frequency"],
+    "description": "What happens when one body's vibration finds its match in another and the two begin to amplify each other for free. Resonance is the empty wineglass that sings when the right note is played, the friendship that requires no maintenance to deepen. The card points to a frequency you are now in range of."
+  },
+  {
+    "id": 7,
+    "name": "Drift",
+    "category": "motion",
+    "keywords": ["passive transport", "current-borne", "slow displacement"],
+    "description": "Movement that belongs to the medium rather than the body. Drift is the ice floe carried by the gyre, the spore on the wind, the conversation that wandered without anyone steering. The card asks whether your current trajectory is yours or merely the room's, and whether that distinction matters yet."
+  },
+  {
+    "id": 8,
+    "name": "Orbit",
+    "category": "motion",
+    "keywords": ["bound return", "captured path", "gravitational habit"],
+    "description": "Motion that returns to itself, captured by a mass it cannot escape and cannot strike. Orbit is the long elliptical pattern: the relationship one circles back to, the question one keeps re-asking from a different vantage. The card observes that you are not stuck — you are bound, which is different."
+  },
+  {
+    "id": 9,
+    "name": "Cascade",
+    "category": "motion",
+    "keywords": ["chain reaction", "downhill momentum", "step-fall"],
+    "description": "Energy released in stages, each step pulling the next loose. A cascade is a stairway of failures or releases — a snow shelf, an argument, a market — that no single force could have caused alone. The card warns that the small thing you are about to dislodge is already touching several others."
+  },
+  {
+    "id": 10,
+    "name": "Spiral",
+    "category": "motion",
+    "keywords": ["winding path", "return-with-difference", "involution"],
+    "description": "The path that returns to its origin at a different altitude. A spiral is neither a circle nor a line; it is the shape of learning, of galaxies, of stairs climbed in a tower. The card suggests that you are passing over familiar ground, and that the familiarity is the lesson rather than the destination."
+  },
+  {
+    "id": 11,
+    "name": "Tide",
+    "category": "motion",
+    "keywords": ["periodic pull", "lunar obligation", "ebb and return"],
+    "description": "The slow oceanic obedience to a body too far away to argue with. Tide is the rhythm imposed from outside that the system has learned to live by, retreating and returning on a schedule it did not set. The card invites you to identify the distant mass currently shaping your shoreline."
+  },
+  {
+    "id": 12,
+    "name": "Wake",
+    "category": "motion",
+    "keywords": ["trailing disturbance", "aftermath", "signature in the medium"],
+    "description": "The disturbance a moving body leaves behind in the medium it passed through. A wake is evidence of having been here, a brief autobiography written in water that closes again within minutes. The card asks what is still rippling behind you that you have already stopped thinking about."
+  },
+  {
+    "id": 13,
+    "name": "Threshold",
+    "category": "boundary",
+    "keywords": ["doorway", "phase edge", "transition point"],
+    "description": "The doorway where the previous state no longer applies and the new one has not yet committed. A threshold is a thin and unstable region, often warmer or colder than either side. The card invites you to stand here long enough to feel which way the heat is moving."
+  },
+  {
+    "id": 14,
+    "name": "Horizon",
+    "category": "boundary",
+    "keywords": ["visible limit", "perceptual edge", "curvature of seeing"],
+    "description": "The line beyond which information cannot yet reach you. A horizon is not a wall but a function of where you happen to be standing; another step changes it. The card reminds you that what lies beyond is not absent — it is simply on the other side of your present elevation."
+  },
+  {
+    "id": 15,
+    "name": "Veil",
+    "category": "boundary",
+    "keywords": ["partial occlusion", "translucence", "intervening film"],
+    "description": "The thin layer that obscures without entirely hiding, leaving shape and movement legible while denying detail. A veil is honest about being a veil; it tells you something is there. The card suggests that the question is not what is hidden but why the covering itself has been chosen so carefully."
+  },
+  {
+    "id": 16,
+    "name": "Aperture",
+    "category": "boundary",
+    "keywords": ["controlled opening", "iris", "let-in"],
+    "description": "The adjustable opening that decides how much of the outside is allowed inside at this moment. An aperture is a discipline of intake — the pupil narrowing in light, the door cracked just wide enough for the messenger. The card asks what size opening this situation actually requires of you."
+  },
+  {
+    "id": 17,
+    "name": "Asymptote",
+    "category": "boundary",
+    "keywords": ["approached limit", "never quite", "infinite nearing"],
+    "description": "The line a curve approaches forever without touching. An asymptote describes a kind of nearness that does not become arrival: the apology that almost lands, the mastery one keeps refining. The card asks whether you are willing to live close to a thing without requiring that it close the final gap."
+  },
+  {
+    "id": 18,
+    "name": "Penumbra",
+    "category": "boundary",
+    "keywords": ["partial shadow", "soft edge", "grey margin"],
+    "description": "The ring of partial shadow around a body of full shadow, where the eclipse is only half-believed. A penumbra is a region of ambivalence — light and dark both present in measurable amounts. The card draws attention to the soft margin you keep trying to resolve into a hard line."
+  },
+  {
+    "id": 19,
+    "name": "Eclipse",
+    "category": "light",
+    "keywords": ["occultation", "alignment-shadow", "interposed body"],
+    "description": "The brief geometry in which one body slides exactly between a watcher and a source. An eclipse is not the loss of light but the proof that there is something massive between you and it. The card asks what has come between you and your usual illumination, and what its silhouette is teaching you."
+  },
+  {
+    "id": 20,
+    "name": "Refraction",
+    "category": "light",
+    "keywords": ["bent path", "medium change", "apparent displacement"],
+    "description": "The bending of a ray as it crosses from one medium into another, so that the fish appears to be where it is not. Refraction is the lawful distortion that comes with passing through. The card reminds you that what you are seeing has already been bent once by the substance between you and the source."
+  },
+  {
+    "id": 21,
+    "name": "Halo",
+    "category": "light",
+    "keywords": ["refracted ring", "ice-crystal corona", "encircling glow"],
+    "description": "The luminous ring that forms around a source when the air between is full of ice. A halo is a sign of the medium more than of the light — it tells you about the high cloud, not the moon. The card suggests that the glow around the present thing belongs to the conditions rather than to the thing itself."
+  },
+  {
+    "id": 22,
+    "name": "Albedo",
+    "category": "light",
+    "keywords": ["reflectivity", "given-back light", "surface candor"],
+    "description": "The fraction of light a surface returns rather than absorbs. Albedo is a body's degree of brightness as a function of what it refuses to take in — the snowfield's dazzle, the dark sea's drinking. The card asks how much of what arrives at you is actually entering, and how much you are sending back unread."
+  },
+  {
+    "id": 23,
+    "name": "Heliotrope",
+    "category": "light",
+    "keywords": ["sun-turning", "tracked source", "obedient orientation"],
+    "description": "The slow turn of a living thing toward its light source through the course of a day. Heliotrope is the sunflower's allegiance and the seedling's lean, a motion so patient it requires time-lapse to be seen. The card asks where you have been quietly orienting all morning without noticing."
+  },
+  {
+    "id": 24,
+    "name": "Echo",
+    "category": "light",
+    "keywords": ["delayed return", "reflected report", "second hearing"],
+    "description": "A signal returned to its origin after a delay long enough for the original to have finished. An echo lets you hear yourself from outside, slightly later and slightly weaker. The card observes that something you said or did is on its way back to you with the delay built in."
+  },
+  {
+    "id": 25,
+    "name": "Crystallization",
+    "category": "matter",
+    "keywords": ["ordered solidification", "lattice forming", "decision in matter"],
+    "description": "The moment a solution gives up its ambiguity and chooses a geometry. Crystallization is what happens when a saturated medium finally accepts a seed; the order it produces was already implicit, only waiting for an excuse. The card suggests that a long suspension is about to commit to its shape."
+  },
+  {
+    "id": 26,
+    "name": "Lattice",
+    "category": "matter",
+    "keywords": ["regular structure", "repeated unit", "load-bearing pattern"],
+    "description": "The repeating arrangement that makes a solid solid. A lattice is the agreement between identical units to hold position relative to one another so that the whole can bear weight. The card invites you to look at the underlying pattern that has been doing the structural work in your life unannounced."
+  },
+  {
+    "id": 27,
+    "name": "Granule",
+    "category": "matter",
+    "keywords": ["small grain", "irreducible unit", "discrete particle"],
+    "description": "The smallest piece into which a thing usefully divides. A granule is the sand grain, the pixel, the syllable — the unit beneath which the whole stops behaving like itself. The card asks you to find the level of grain at which the problem becomes describable, and then to work there."
+  },
+  {
+    "id": 28,
+    "name": "Filament",
+    "category": "matter",
+    "keywords": ["thread", "connecting strand", "thin continuity"],
+    "description": "The slender thread that holds something larger together, often invisible until it breaks. A filament can be the tungsten in the bulb, the spider's bridge line, the cosmic strand on which galaxies are strung. The card draws attention to the thin connection currently doing more work than its diameter suggests."
+  },
+  {
+    "id": 29,
+    "name": "Catenary",
+    "category": "matter",
+    "keywords": ["hanging curve", "load distribution", "graceful sag"],
+    "description": "The curve a chain assumes when hung between two points and left to its own weight. A catenary is the elegant shape of a heavy thing supported only at its ends; the math of it is older than anyone who first noticed. The card suggests that what you are carrying has already arranged itself optimally, and resists rearranging."
+  },
+  {
+    "id": 30,
+    "name": "Decay",
+    "category": "matter",
+    "keywords": ["half-life", "useful breakdown", "scheduled return"],
+    "description": "Useful breakdown. Decay is the slow legitimate process by which a structure returns its borrowed atoms; in radioactive matter and in grief, it follows a half-life that is steeper at first and gentler later. The card observes that the half-life of a thing you have been holding is shorter than its emotional weight."
+  },
+  {
+    "id": 31,
+    "name": "Convergence",
+    "category": "scale",
+    "keywords": ["paths meeting", "summation", "agreed point"],
+    "description": "The gathering of multiple paths into a single point. Convergence happens when independent trajectories — particles, rivers, ideas, persons — finally agree on a location. The card marks a moment in which several otherwise unrelated lines of your life have arrived at the same coordinates."
+  },
+  {
+    "id": 32,
+    "name": "Singularity",
+    "category": "scale",
+    "keywords": ["point of breakdown", "infinite density", "unmodelable"],
+    "description": "The point at which the equations describing the system stop returning a finite answer. A singularity is where the model surrenders; what is on the other side cannot be approached with the tools that brought you here. The card warns of a juncture in your situation that will require a different language entirely."
+  },
+  {
+    "id": 33,
+    "name": "Apogee",
+    "category": "scale",
+    "keywords": ["farthest point", "maximum distance", "outermost arc"],
+    "description": "The point in an orbit at which the body is farthest from what it circles. At apogee, motion has slowed almost to a hesitation; the return has not begun but has become inevitable. The card observes that you have reached the long edge of an arc, and that the silence here is not stagnation but the top of a swing."
+  },
+  {
+    "id": 34,
+    "name": "Perigee",
+    "category": "scale",
+    "keywords": ["closest approach", "nearest pass", "speed at the bottom"],
+    "description": "The point in an orbit at which the body is nearest to what it circles, and therefore moving fastest. Perigee is the swift low pass, the brief intense proximity that the orbit was designed to allow only rarely. The card marks a passage of unusual closeness that will not, by the geometry of the situation, hold."
+  },
+  {
+    "id": 35,
+    "name": "Inflection",
+    "category": "scale",
+    "keywords": ["curvature change", "sign flip", "subtle turning"],
+    "description": "The point at which a curve changes its direction of bending without changing its direction of travel. Inflection is the quiet pivot that does not announce itself — the moment growth begins to decelerate, or grief to soften, while the surface trajectory continues. The card points to a turning already underway in the second derivative."
+  },
+  {
+    "id": 36,
+    "name": "Cartography",
+    "category": "scale",
+    "keywords": ["mapping", "scaled representation", "chosen projection"],
+    "description": "The art of compressing a territory onto a sheet small enough to consult by lamplight. Cartography requires choosing which truths to preserve and which to distort; every map is an argument about what matters. The card asks what projection you are currently using to represent your own life, and what it costs you to keep using it."
+  }
+]

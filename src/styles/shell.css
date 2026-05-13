@@ -1,0 +1,254 @@
+/* Top bar + chamber container + theme/settings controls */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+/* --- Top bar --- */
+.topbar {
+  height: var(--topbar-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-variant: small-caps;
+  letter-spacing: 0.18em;
+  font-size: var(--size-md);
+  color: var(--text-primary);
+}
+.brand .brand-mark {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--size-sm);
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.tab:hover { color: var(--text-primary); background: var(--surface-raised); }
+.tab[aria-current='true'] {
+  background: var(--surface-raised);
+  color: var(--accent);
+  box-shadow: var(--inset-1);
+}
+.tab .tab-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tab .tab-label { display: none; }
+@media (min-width: 1180px) {
+  .tab .tab-label { display: inline; }
+}
+
+.topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* --- Chamber container --- */
+.chamber-container {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+.chamber-frame {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5);
+}
+
+.chamber-frame.full-bleed {
+  max-width: none;
+  padding: 0;
+}
+
+.chamber-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.chamber-header .chamber-id {
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: var(--space-2);
+}
+.chamber-header .chamber-title-big {
+  font-size: var(--size-3xl);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 0;
+}
+.chamber-header .chamber-tagline {
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
+  font-size: var(--size-md);
+}
+
+/* --- Placeholder card (Phase 1) --- */
+.placeholder {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  padding: var(--space-7);
+}
+.placeholder-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--accent);
+  position: relative;
+}
+.placeholder-hero svg {
+  width: 96px;
+  height: 96px;
+}
+.placeholder-hero::before,
+.placeholder-hero::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 80px;
+  border-top: 1px dashed var(--border-strong);
+}
+.placeholder-hero::before { left: calc(50% - 160px); }
+.placeholder-hero::after  { right: calc(50% - 160px); }
+
+.placeholder-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+.placeholder-meta .meta-row {
+  display: flex;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--size-sm);
+  color: var(--text-secondary);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.placeholder-meta .meta-row .meta-key {
+  width: 110px;
+  color: var(--text-faint);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: var(--size-xs);
+}
+
+.placeholder-blurb {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* --- Settings popover / theme switch --- */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+}
+.theme-switch button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.theme-switch button[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--accent);
+  box-shadow: var(--inset-1);
+}
+.theme-switch button:hover { color: var(--text-primary); }
+
+.theme-switch svg { width: 14px; height: 14px; }
+
+/* --- Empty state line (used during loads) --- */
+.loading-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 200% 100%;
+  animation: scan 1.6s linear infinite;
+}
+@keyframes scan {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}

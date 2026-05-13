@@ -1,0 +1,626 @@
+[
+  {
+    "id": "major-0",
+    "name": "The Fool",
+    "arcana": "major",
+    "number": 0,
+    "keywords": ["beginnings", "innocence", "leap", "openness", "unmarked path"],
+    "meaning": "A step into the unfolded. The cliff's edge does not appear in the seeker's vision; only the horizon does. Risk taken without inventory, trust extended before evidence, the first breath of a life not yet shaped by consequence."
+  },
+  {
+    "id": "major-1",
+    "name": "The Magician",
+    "arcana": "major",
+    "number": 1,
+    "keywords": ["will", "manifestation", "conduit", "skill", "concentration"],
+    "meaning": "The hand that gathers the four elements and aims them. Power exists not in the implements on the table but in the operator's capacity to point intention at the world without flinching. What is above is drawn down through a single coherent self."
+  },
+  {
+    "id": "major-2",
+    "name": "The High Priestess",
+    "arcana": "major",
+    "number": 2,
+    "keywords": ["intuition", "mystery", "silence", "interior knowledge", "veil"],
+    "meaning": "The keeper of the seam between the seen and the unseen. She does not speak the answer; she waits until the seeker has quieted enough to hear it forming. Knowledge that must be received, not seized."
+  },
+  {
+    "id": "major-3",
+    "name": "The Empress",
+    "arcana": "major",
+    "number": 3,
+    "keywords": ["fertility", "abundance", "sensuality", "generative force", "nurture"],
+    "meaning": "The world rendered fecund. She is the rich soil, the ripening grain, the body that becomes a vessel for life. Creation as ongoing labor — generous, embodied, sometimes unruly, always producing more than was asked for."
+  },
+  {
+    "id": "major-4",
+    "name": "The Emperor",
+    "arcana": "major",
+    "number": 4,
+    "keywords": ["structure", "authority", "order", "stewardship", "limits"],
+    "meaning": "The architecture that holds a life upright. He is the wall, the law, the agreement that what was promised will be kept. Stability earned through the willingness to set and defend an edge."
+  },
+  {
+    "id": "major-5",
+    "name": "The Hierophant",
+    "arcana": "major",
+    "number": 5,
+    "keywords": ["tradition", "transmission", "doctrine", "lineage", "instruction"],
+    "meaning": "The one who carries a teaching forward intact. He stands at the junction where the personal must consult the inherited — the rites, the texts, the elders who have walked the corridor before. Wisdom as a thing handed across hands."
+  },
+  {
+    "id": "major-6",
+    "name": "The Lovers",
+    "arcana": "major",
+    "number": 6,
+    "keywords": ["union", "choice", "values", "alignment", "covenant"],
+    "meaning": "Two distinct beings stand inside the same field of meaning. The card is less about romance than about election: choosing what one is bound to and accepting the shape that binding will give the rest of the life. The blessing above is the integrity of the choice itself."
+  },
+  {
+    "id": "major-7",
+    "name": "The Chariot",
+    "arcana": "major",
+    "number": 7,
+    "keywords": ["willpower", "momentum", "direction", "discipline", "victory"],
+    "meaning": "Two opposing animals yoked, and a driver competent enough to hold them on a single line. Forward motion achieved by refusing to let any one impulse seize the reins. Triumph through coordinated tension rather than the elimination of it."
+  },
+  {
+    "id": "major-8",
+    "name": "Strength",
+    "arcana": "major",
+    "number": 8,
+    "keywords": ["fortitude", "patience", "gentleness", "inner mastery", "courage"],
+    "meaning": "The lion is not slain; it is calmed. Real strength is the steady hand laid on the open mouth of the wild thing, the willingness to stay close to one's own ferocity without being eaten by it. Courage that is quiet because it does not need a witness."
+  },
+  {
+    "id": "major-9",
+    "name": "The Hermit",
+    "arcana": "major",
+    "number": 9,
+    "keywords": ["solitude", "search", "inner light", "withdrawal", "guidance"],
+    "meaning": "The lamp at distance from the city. A choice to step out of the chorus to find what only silence can say. The light he carries is small but his own, and it is enough to navigate by."
+  },
+  {
+    "id": "major-10",
+    "name": "Wheel of Fortune",
+    "arcana": "major",
+    "number": 10,
+    "keywords": ["cycles", "turning", "fate", "fortune", "revolution"],
+    "meaning": "The mechanism turns whether the seeker assents or not. What was buried surfaces; what stood proud is brought low. The instruction is not to stop the wheel but to learn where on it you currently stand."
+  },
+  {
+    "id": "major-11",
+    "name": "Justice",
+    "arcana": "major",
+    "number": 11,
+    "keywords": ["truth", "balance", "consequence", "law", "accountability"],
+    "meaning": "The scales do not negotiate. What was put into the world is weighed against what came back, and the discrepancy is named. Fairness as a cold and exact instrument — neither cruel nor merciful, simply correct."
+  },
+  {
+    "id": "major-12",
+    "name": "The Hanged Man",
+    "arcana": "major",
+    "number": 12,
+    "keywords": ["suspension", "reversal", "surrender", "perspective", "pause"],
+    "meaning": "The world seen upside down by one who has stopped struggling against the rope. Suspension that is not punishment but offering — a willing pause in which a different geometry of the situation finally becomes visible. Movement traded for sight."
+  },
+  {
+    "id": "major-13",
+    "name": "Death",
+    "arcana": "major",
+    "number": 13,
+    "keywords": ["ending", "transformation", "release", "passage", "necessary loss"],
+    "meaning": "The clean cut. A form is dissolved so that the matter inside it can be reorganized into something the old shape could not have held. Not annihilation — translation, and the brief darkness between languages."
+  },
+  {
+    "id": "major-14",
+    "name": "Temperance",
+    "arcana": "major",
+    "number": 14,
+    "keywords": ["measure", "synthesis", "patience", "alchemy", "integration"],
+    "meaning": "Two vessels pouring into each other without spilling. The art of holding contradictions in correct proportion until they become a third thing, more useful than either. Slow work; precise hand."
+  },
+  {
+    "id": "major-15",
+    "name": "The Devil",
+    "arcana": "major",
+    "number": 15,
+    "keywords": ["bondage", "compulsion", "shadow", "materialism", "attachment"],
+    "meaning": "The chains around the necks of the figures are loose enough to lift, and yet they are not lifted. The card names the seductive comfort of one's own captivity — the appetite, the contract, the habit that has begun to wear the face of a self. Liberation begins when the looseness of the chain is finally noticed."
+  },
+  {
+    "id": "major-16",
+    "name": "The Tower",
+    "arcana": "major",
+    "number": 16,
+    "keywords": ["collapse", "revelation", "rupture", "awakening", "shock"],
+    "meaning": "The structure that was built on a misalignment is struck by the very sky it tried to ignore. Sudden, unsubtle, often catastrophic — but the rubble clears a foundation that can finally be laid honestly. Truth arrives as lightning."
+  },
+  {
+    "id": "major-17",
+    "name": "The Star",
+    "arcana": "major",
+    "number": 17,
+    "keywords": ["hope", "renewal", "guidance", "serenity", "replenishment"],
+    "meaning": "After the Tower, the night sky. The figure kneels by water and pours without measuring, restored by what cannot be earned, only received. The light overhead is distant but reliable — orientation returns."
+  },
+  {
+    "id": "major-18",
+    "name": "The Moon",
+    "arcana": "major",
+    "number": 18,
+    "keywords": ["illusion", "subconscious", "dream", "uncertainty", "tide"],
+    "meaning": "The path is real, but it runs through territory whose features will not hold still. Things heard at this hour are not all to be believed, and yet they carry information. Trust the body's compass over the eye's report."
+  },
+  {
+    "id": "major-19",
+    "name": "The Sun",
+    "arcana": "major",
+    "number": 19,
+    "keywords": ["clarity", "vitality", "joy", "exposure", "warmth"],
+    "meaning": "Full daylight on everything. Nothing hidden, nothing needing to be. The simple, almost embarrassing gladness of being alive in a body under a generous sky — a gladness no irony can quite dismantle."
+  },
+  {
+    "id": "major-20",
+    "name": "Judgement",
+    "arcana": "major",
+    "number": 20,
+    "keywords": ["reckoning", "calling", "awakening", "absolution", "ascent"],
+    "meaning": "The horn sounds and the dead in their boxes sit up. A summoning — to a truer name, to a self that has been waiting under the lived one. The past is not erased; it is finally addressed."
+  },
+  {
+    "id": "major-21",
+    "name": "The World",
+    "arcana": "major",
+    "number": 21,
+    "keywords": ["completion", "wholeness", "integration", "return", "consummation"],
+    "meaning": "The dancer at the center of the wreath, encircled by the four living creatures of the corners. A cycle closes cleanly; what was scattered has been gathered. Arrival, briefly — and then, beneath it, the soft pressure of the next beginning."
+  },
+  {
+    "id": "wands-1",
+    "name": "Ace of Wands",
+    "arcana": "wands",
+    "number": 1,
+    "keywords": ["spark", "inception", "creative fire", "impulse", "potential"],
+    "meaning": "A hand offered out of the cloud, holding a branch that has not yet decided whether to burn or to bloom. The card is the first surge of will toward making — undirected, fierce, requiring a vessel. Take it before the moment closes."
+  },
+  {
+    "id": "wands-2",
+    "name": "Two of Wands",
+    "arcana": "wands",
+    "number": 2,
+    "keywords": ["planning", "horizon", "dominion", "decision", "scope"],
+    "meaning": "The figure stands on the parapet holding a globe, looking out over the territory of what might be done. The fire of the Ace has cooled into deliberation. A choice between the safe interior and the larger, more difficult country."
+  },
+  {
+    "id": "wands-3",
+    "name": "Three of Wands",
+    "arcana": "wands",
+    "number": 3,
+    "keywords": ["expansion", "foresight", "voyage", "expectation", "launched venture"],
+    "meaning": "The ships have left the harbor and the figure watches their sails recede. Effort has been committed; what returns is no longer fully in one's hands. A stance of confident patience while the world processes the offer."
+  },
+  {
+    "id": "wands-4",
+    "name": "Four of Wands",
+    "arcana": "wands",
+    "number": 4,
+    "keywords": ["celebration", "homecoming", "milestone", "shelter", "communal joy"],
+    "meaning": "A canopy of garlanded staves and figures lifting their hands beneath it. A discrete stretch of labor has reached a threshold worth marking. The card is permission to stop and let the work be received."
+  },
+  {
+    "id": "wands-5",
+    "name": "Five of Wands",
+    "arcana": "wands",
+    "number": 5,
+    "keywords": ["friction", "rivalry", "scuffle", "rehearsal", "competing voices"],
+    "meaning": "Five figures swinging staves that do not quite connect — half quarrel, half practice. Energies bumping at close quarters without the discipline of a shared aim. The disorder is generative if it can be organized; corrosive if it cannot."
+  },
+  {
+    "id": "wands-6",
+    "name": "Six of Wands",
+    "arcana": "wands",
+    "number": 6,
+    "keywords": ["victory", "recognition", "procession", "vindication", "public esteem"],
+    "meaning": "The rider returns crowned with laurel, the staves of the company raised in salute. A specific contest has been won and the win has been witnessed. Enjoy it cleanly, then dismount — the laurel is a moment, not a residence."
+  },
+  {
+    "id": "wands-7",
+    "name": "Seven of Wands",
+    "arcana": "wands",
+    "number": 7,
+    "keywords": ["defense", "high ground", "conviction", "perseverance", "embattled stance"],
+    "meaning": "One figure on the rise, six staves rising up against him from below. The position is defensible because it is elevated, but only as long as the legs hold. Stand for what is yours — and check, occasionally, that it is still worth standing for."
+  },
+  {
+    "id": "wands-8",
+    "name": "Eight of Wands",
+    "arcana": "wands",
+    "number": 8,
+    "keywords": ["swiftness", "transmission", "messages", "acceleration", "arrows in flight"],
+    "meaning": "Eight staves flying across the open sky, near the end of their arc. After a long delay, several things move at once. The window is brief; the correct action is the one that meets the speed of the air."
+  },
+  {
+    "id": "wands-9",
+    "name": "Nine of Wands",
+    "arcana": "wands",
+    "number": 9,
+    "keywords": ["resilience", "vigilance", "last stand", "wariness", "battered persistence"],
+    "meaning": "The figure leans on a staff with eight more arrayed behind him, bandaged and watching. He has been struck before and expects to be struck again, and still he is upright. The final stretch is the one that asks the most of what remains."
+  },
+  {
+    "id": "wands-10",
+    "name": "Ten of Wands",
+    "arcana": "wands",
+    "number": 10,
+    "keywords": ["burden", "overextension", "load", "duty", "weariness"],
+    "meaning": "A man bent under an armful of staves he can barely see around, walking toward a house that is still distant. The fire that began in the Ace has accreted obligations. Set some of the load down or carry it the rest of the way — but do not pretend it is light."
+  },
+  {
+    "id": "wands-page",
+    "name": "Page of Wands",
+    "arcana": "wands",
+    "number": 11,
+    "keywords": ["curiosity", "novelty", "messenger", "fledgling vision", "raw enthusiasm"],
+    "meaning": "A young figure regards a staff that has begun to put forth leaves. The first stirrings of a personal calling, still more wonder than craft. Encourage it; do not yet ask it to be useful."
+  },
+  {
+    "id": "wands-knight",
+    "name": "Knight of Wands",
+    "arcana": "wands",
+    "number": 12,
+    "keywords": ["adventure", "boldness", "impatience", "drive", "headlong motion"],
+    "meaning": "Armor and fire, a horse mid-rear, distance burning to be crossed. The Knight is the will to commit before deliberation is complete — magnificent in motion, costly when wrong. Best harnessed by an aim that genuinely deserves his speed."
+  },
+  {
+    "id": "wands-queen",
+    "name": "Queen of Wands",
+    "arcana": "wands",
+    "number": 13,
+    "keywords": ["confidence", "charisma", "warmth", "self-possession", "magnetism"],
+    "meaning": "She sits with sunflower and black cat, holding her staff without ceremony. Her authority is not granted; it is radiated. The card is the steady inner heat that draws others toward a purpose without demanding they come."
+  },
+  {
+    "id": "wands-king",
+    "name": "King of Wands",
+    "arcana": "wands",
+    "number": 14,
+    "keywords": ["vision", "leadership", "enterprise", "command", "directed fire"],
+    "meaning": "He holds the flowering staff like a question he has already answered. The element of fire, mastered: vision sustained over years, will refined into strategy. Leadership that builds something larger than the leader."
+  },
+  {
+    "id": "cups-1",
+    "name": "Ace of Cups",
+    "arcana": "cups",
+    "number": 1,
+    "keywords": ["love", "opening", "grace", "feeling", "overflow"],
+    "meaning": "A cup held out of the cloud, brimming, the dove descending toward it. The first lifting of the heart's lid in a long time. What pours from this vessel is not earned; it is received and then, if one is wise, passed along."
+  },
+  {
+    "id": "cups-2",
+    "name": "Two of Cups",
+    "arcana": "cups",
+    "number": 2,
+    "keywords": ["partnership", "attraction", "reciprocity", "covenant", "meeting"],
+    "meaning": "Two figures lift their cups toward each other under the winged lion's head. An exchange in which neither is diminished — what is offered is also received. The card of pact, not merely encounter."
+  },
+  {
+    "id": "cups-3",
+    "name": "Three of Cups",
+    "arcana": "cups",
+    "number": 3,
+    "keywords": ["community", "celebration", "friendship", "shared joy", "circle"],
+    "meaning": "Three figures raise their cups in a small ring under an open sky. Joy that requires more than one body to hold. The card argues that some happinesses are simply not solo events, and asks who is in the circle with you."
+  },
+  {
+    "id": "cups-4",
+    "name": "Four of Cups",
+    "arcana": "cups",
+    "number": 4,
+    "keywords": ["apathy", "discontent", "introspection", "overlooked gift", "weariness"],
+    "meaning": "A figure under a tree, arms folded, refusing the cup offered from the cloud. Three cups already in front of him and none of them satisfying. The card is the moment of melancholy that closes the door on the next thing — sometimes restorative, sometimes a habit it would be wise to break."
+  },
+  {
+    "id": "cups-5",
+    "name": "Five of Cups",
+    "arcana": "cups",
+    "number": 5,
+    "keywords": ["grief", "loss", "regret", "remaining choice", "spilled feeling"],
+    "meaning": "Three cups spilled in the foreground; two upright behind, unattended. The figure mourns what is gone and has not yet turned his head. Grief is correct here, but so is the eventual quiet question of what is still standing."
+  },
+  {
+    "id": "cups-6",
+    "name": "Six of Cups",
+    "arcana": "cups",
+    "number": 6,
+    "keywords": ["memory", "nostalgia", "innocence", "kindness", "returning"],
+    "meaning": "Two children among flower-filled cups in a sunlit courtyard. The past handed forward, simply, as a small gift. Tender — but watch that nostalgia does not become a place one moves into rather than visits."
+  },
+  {
+    "id": "cups-7",
+    "name": "Seven of Cups",
+    "arcana": "cups",
+    "number": 7,
+    "keywords": ["choices", "fantasy", "illusion", "options", "scattered desire"],
+    "meaning": "Seven cups float against the cloud, each holding a different vision — wealth, victory, a veiled figure, a serpent. The danger is not the imagining; it is the failure to choose. The work is to decide which of the offered futures one is actually willing to carry."
+  },
+  {
+    "id": "cups-8",
+    "name": "Eight of Cups",
+    "arcana": "cups",
+    "number": 8,
+    "keywords": ["departure", "renunciation", "deeper search", "leaving", "moonlit walk"],
+    "meaning": "A figure walks away from eight carefully arranged cups, under a moon that watches without comment. What was built is real and is no longer enough. The card is the quiet decision to seek what the visible inventory cannot supply."
+  },
+  {
+    "id": "cups-9",
+    "name": "Nine of Cups",
+    "arcana": "cups",
+    "number": 9,
+    "keywords": ["satisfaction", "contentment", "wish granted", "abundance", "fullness"],
+    "meaning": "A figure seated before nine cups arranged on a high shelf, hands folded, a small smile. The wish has been answered; the appetite is met. The card asks, gently, whether the next wish is being formed already, or whether one can simply sit with the having."
+  },
+  {
+    "id": "cups-10",
+    "name": "Ten of Cups",
+    "arcana": "cups",
+    "number": 10,
+    "keywords": ["harmony", "family", "belonging", "blessing", "shared life"],
+    "meaning": "The rainbow of cups arcs over a small household; figures lift their arms beneath it. Domestic happiness is not a smaller happiness than any other — when it is real, it is one of the larger ones. The card is the long, lit afternoon of a life that fits."
+  },
+  {
+    "id": "cups-page",
+    "name": "Page of Cups",
+    "arcana": "cups",
+    "number": 11,
+    "keywords": ["sensitivity", "imagination", "curiosity", "tender message", "young heart"],
+    "meaning": "A young figure by the sea holds a cup from which a fish has improbably emerged. The unguarded reception of what the inner world offers — strange gifts, sudden tendernesses, news that does not arrive through ordinary channels."
+  },
+  {
+    "id": "cups-knight",
+    "name": "Knight of Cups",
+    "arcana": "cups",
+    "number": 12,
+    "keywords": ["romance", "invitation", "quest of the heart", "idealism", "offering"],
+    "meaning": "A knight on a quiet horse, holding the cup forward like a question. Movement carried out at the pace of feeling, not urgency. The card is the offer extended — sometimes to another, sometimes to a calling that has begun to sound."
+  },
+  {
+    "id": "cups-queen",
+    "name": "Queen of Cups",
+    "arcana": "cups",
+    "number": 13,
+    "keywords": ["empathy", "depth", "intuition", "compassion", "receptivity"],
+    "meaning": "She gazes into an ornate covered cup that only she has opened. The element of water, mastered: feeling that has become wisdom, sensitivity that does not collapse under what it picks up. The card is the inner self large enough to hold another's weather without losing its own."
+  },
+  {
+    "id": "cups-king",
+    "name": "King of Cups",
+    "arcana": "cups",
+    "number": 14,
+    "keywords": ["composure", "emotional mastery", "diplomacy", "steady heart", "depth in command"],
+    "meaning": "He sits on a stone throne in a churning sea, cup in one hand, untroubled. The capacity to feel fully without being moved by every wave. Authority that comes not from suppressing emotion but from being on speaking terms with it."
+  },
+  {
+    "id": "swords-1",
+    "name": "Ace of Swords",
+    "arcana": "swords",
+    "number": 1,
+    "keywords": ["clarity", "breakthrough", "truth", "incision", "mental dawn"],
+    "meaning": "A hand from the cloud lifts a sword wreathed in laurel and palm. A clean idea, a single right word, the cut that separates what is from what merely pretended to be. Use it for the work; do not wave it around."
+  },
+  {
+    "id": "swords-2",
+    "name": "Two of Swords",
+    "arcana": "swords",
+    "number": 2,
+    "keywords": ["stalemate", "considered pause", "blindfold", "equilibrium", "withheld judgement"],
+    "meaning": "The blindfold is not concealment — it is concentration. Two equal pressures, held still while the right answer surfaces from a place the eyes cannot reach. The card honors the discipline of not yet deciding."
+  },
+  {
+    "id": "swords-3",
+    "name": "Three of Swords",
+    "arcana": "swords",
+    "number": 3,
+    "keywords": ["heartbreak", "sorrow", "honesty of pain", "rupture", "necessary grief"],
+    "meaning": "Three blades through a heart against a grey sky. There is no metaphor strong enough to soften it; the card sits with the seeker through a real hurt. The instruction is only this: do not deny the wound while it is still bleeding."
+  },
+  {
+    "id": "swords-4",
+    "name": "Four of Swords",
+    "arcana": "swords",
+    "number": 4,
+    "keywords": ["rest", "convalescence", "retreat", "stillness", "recuperation"],
+    "meaning": "A figure laid out on a tomb in an attitude of prayer, three swords on the wall and one beneath him. Not death — pause. The card prescribes withdrawal from the field long enough for the body and mind to knit."
+  },
+  {
+    "id": "swords-5",
+    "name": "Five of Swords",
+    "arcana": "swords",
+    "number": 5,
+    "keywords": ["hollow victory", "conflict", "discord", "cost", "winning poorly"],
+    "meaning": "A figure gathers swords with a small smile while two others walk away with their heads down. The argument was won; something else was lost. The card asks whether the prize was actually worth the way it was taken."
+  },
+  {
+    "id": "swords-6",
+    "name": "Six of Swords",
+    "arcana": "swords",
+    "number": 6,
+    "keywords": ["transition", "passage", "ferry", "moving on", "calmer waters"],
+    "meaning": "A ferryman moves figures across a stretch of grey water, six swords planted in the boat. Leaving without renouncing; the difficulty carried along, but to a place where it can be addressed. Quiet, deliberate motion away from harm."
+  },
+  {
+    "id": "swords-7",
+    "name": "Seven of Swords",
+    "arcana": "swords",
+    "number": 7,
+    "keywords": ["strategy", "stealth", "deception", "selective truth", "indirect approach"],
+    "meaning": "A figure tiptoes away from a camp with five swords, leaving two behind. The card is not simply theft; it is the use of indirection — sometimes shrewd, sometimes shabby. Examine whose interests the cleverness actually serves."
+  },
+  {
+    "id": "swords-8",
+    "name": "Eight of Swords",
+    "arcana": "swords",
+    "number": 8,
+    "keywords": ["restriction", "self-imposed limit", "feeling trapped", "narrow vision", "binding"],
+    "meaning": "A bound and blindfolded figure stands in mud, hemmed by eight planted swords — though there are gaps wide enough to walk through. The cage is partly a story the mind is telling. Find the gap; test the cloth on the eyes."
+  },
+  {
+    "id": "swords-9",
+    "name": "Nine of Swords",
+    "arcana": "swords",
+    "number": 9,
+    "keywords": ["anxiety", "anguish", "nightmare", "rumination", "the dark room"],
+    "meaning": "A figure sits up in bed with hands to face, nine swords on the black wall above. The hour at which fears compound and the mind rehearses every possible loss. The card is not denial of the dread — it is the reminder that dawn is still a real event."
+  },
+  {
+    "id": "swords-10",
+    "name": "Ten of Swords",
+    "arcana": "swords",
+    "number": 10,
+    "keywords": ["finality", "bottom", "ruin", "ending", "first light"],
+    "meaning": "A figure pinned face-down by ten swords beneath a black sky — and on the horizon, a yellow band of sunrise. The worst that this particular pattern can do has been done. Nothing remains except to rise into a different shape."
+  },
+  {
+    "id": "swords-page",
+    "name": "Page of Swords",
+    "arcana": "swords",
+    "number": 11,
+    "keywords": ["watchfulness", "inquiry", "sharp wit", "vigilance", "fresh ideas"],
+    "meaning": "A young figure on a windswept hill holds a sword aloft, hair whipping behind. The mind newly armed, restless to test itself on the world. Brilliant; not yet seasoned. Watch the tendency to cut for the pleasure of cutting."
+  },
+  {
+    "id": "swords-knight",
+    "name": "Knight of Swords",
+    "arcana": "swords",
+    "number": 12,
+    "keywords": ["charge", "intellect in motion", "haste", "argument", "decisive force"],
+    "meaning": "Armor, drawn sword, a horse at full gallop. The thought aimed at the target and committed before second thought can intervene. Magnificent on the right battlefield, dangerous in a parlor. Aim well."
+  },
+  {
+    "id": "swords-queen",
+    "name": "Queen of Swords",
+    "arcana": "swords",
+    "number": 13,
+    "keywords": ["discernment", "candor", "independence", "clarity earned", "principled mind"],
+    "meaning": "She sits on a throne above the clouds, one hand raised in measured welcome, the other holding the sword upright. The element of air, mastered: thought refined by what she has survived. She is not unkind; she is simply unwilling to lie."
+  },
+  {
+    "id": "swords-king",
+    "name": "King of Swords",
+    "arcana": "swords",
+    "number": 14,
+    "keywords": ["judgement", "authority", "intellectual command", "law", "principled rule"],
+    "meaning": "He sits frontal and steady, the sword held vertically between him and the world. Authority that derives from the disciplined use of mind — fair, exact, willing to be unpopular. The card is the judge in the chair the situation has been waiting for."
+  },
+  {
+    "id": "pentacles-1",
+    "name": "Ace of Pentacles",
+    "arcana": "pentacles",
+    "number": 1,
+    "keywords": ["opportunity", "seed", "tangible gift", "prosperity", "beginning of substance"],
+    "meaning": "A hand from the cloud offers a single golden disc above a garden gate. A real beginning in the physical world — a sum, an offer, a piece of ground. The card asks that the gift be honored by being used, not merely admired."
+  },
+  {
+    "id": "pentacles-2",
+    "name": "Two of Pentacles",
+    "arcana": "pentacles",
+    "number": 2,
+    "keywords": ["balance", "juggling", "adaptability", "flux", "managed motion"],
+    "meaning": "A figure dances while keeping two pentacles aloft in a lemniscate, ships rocking on the swell behind him. Multiple demands held in motion by accepting that none can be set down for long. Grace under continuous adjustment."
+  },
+  {
+    "id": "pentacles-3",
+    "name": "Three of Pentacles",
+    "arcana": "pentacles",
+    "number": 3,
+    "keywords": ["craft", "collaboration", "competence", "apprenticeship", "skilled labor"],
+    "meaning": "A mason consults with two figures holding the plans, three pentacles set into the arch above. Work in which each role is genuinely needed and the quality of the whole reflects the quality of the cooperation. The card honors the unsung discipline of doing the job well."
+  },
+  {
+    "id": "pentacles-4",
+    "name": "Four of Pentacles",
+    "arcana": "pentacles",
+    "number": 4,
+    "keywords": ["holding", "security", "possessiveness", "conservation", "tight grip"],
+    "meaning": "A crowned figure clutches one pentacle to his chest, two underfoot, one on his head. Security obtained by closing the hand. Useful in the short term; in the long term, a posture that prevents both giving and receiving. Notice what you are unable to set down."
+  },
+  {
+    "id": "pentacles-5",
+    "name": "Five of Pentacles",
+    "arcana": "pentacles",
+    "number": 5,
+    "keywords": ["hardship", "exclusion", "scarcity", "lit window", "endurance"],
+    "meaning": "Two figures pass beneath a stained-glass window in the snow, one of them limping. The card sits with material lack and the colder loneliness of feeling outside the warmth. The window is real; the door is also real, if the seeker is willing to ask for it."
+  },
+  {
+    "id": "pentacles-6",
+    "name": "Six of Pentacles",
+    "arcana": "pentacles",
+    "number": 6,
+    "keywords": ["generosity", "exchange", "balance of giving", "patronage", "fairness"],
+    "meaning": "A merchant weighs coins with a scale and drops them into the hands of two kneeling figures. The card is the ethics of flow — when to give, how much, and the unsettling question of who holds the scale today and who will hold it tomorrow."
+  },
+  {
+    "id": "pentacles-7",
+    "name": "Seven of Pentacles",
+    "arcana": "pentacles",
+    "number": 7,
+    "keywords": ["assessment", "patience", "long view", "tending", "yield in progress"],
+    "meaning": "A farmer leans on his hoe and looks at the pentacles ripening on the vine. Not the harvest — the pause before the harvest, the honest accounting of what the labor has so far produced. Time itself is part of the crop."
+  },
+  {
+    "id": "pentacles-8",
+    "name": "Eight of Pentacles",
+    "arcana": "pentacles",
+    "number": 8,
+    "keywords": ["diligence", "practice", "mastery in motion", "focus", "the workshop"],
+    "meaning": "A craftsman seated at his bench, striking the same disc again and again, the finished ones hung neatly beside him. The card is the unglamorous truth that excellence is largely repetition done with attention. The work itself is the teacher."
+  },
+  {
+    "id": "pentacles-9",
+    "name": "Nine of Pentacles",
+    "arcana": "pentacles",
+    "number": 9,
+    "keywords": ["self-sufficiency", "earned ease", "refinement", "garden", "solitary plenty"],
+    "meaning": "A figure stands in a vineyard with a hooded falcon on her gloved hand. The wealth around her is the result of long discipline and is hers in a way no inheritance could be. The card is the quiet, well-lit pleasure of a life arranged by one's own hand."
+  },
+  {
+    "id": "pentacles-10",
+    "name": "Ten of Pentacles",
+    "arcana": "pentacles",
+    "number": 10,
+    "keywords": ["legacy", "lineage", "establishment", "inheritance", "rooted abundance"],
+    "meaning": "An elder, a couple, a child, and dogs beneath an archway hung with ten pentacles. Wealth not as an event but as a structure that holds multiple generations. The card asks what is being built that will outlast the builder."
+  },
+  {
+    "id": "pentacles-page",
+    "name": "Page of Pentacles",
+    "arcana": "pentacles",
+    "number": 11,
+    "keywords": ["study", "apprenticeship", "diligence", "earnestness", "new venture"],
+    "meaning": "A young figure stands in a green field, contemplating a single pentacle held in both hands like a problem worth taking seriously. The willingness to begin at the beginning, learn the materials, and not skip steps. Modest; promising."
+  },
+  {
+    "id": "pentacles-knight",
+    "name": "Knight of Pentacles",
+    "arcana": "pentacles",
+    "number": 12,
+    "keywords": ["perseverance", "method", "reliability", "patient labor", "stewardship"],
+    "meaning": "A knight on a stationary horse, the pentacle held forward, a ploughed field behind him. He moves at the pace the work actually requires, not faster. The card is the unglamorous virtue of finishing what was started, on a schedule the world can count on."
+  },
+  {
+    "id": "pentacles-queen",
+    "name": "Queen of Pentacles",
+    "arcana": "pentacles",
+    "number": 13,
+    "keywords": ["nurture", "practicality", "abundance", "embodied wisdom", "tended life"],
+    "meaning": "She sits in a flowering bower, the pentacle resting in her lap like a sleeping animal. The element of earth, mastered: care that takes the form of food on the table, a clean room, a body looked after. The card is the home as a working ecosystem."
+  },
+  {
+    "id": "pentacles-king",
+    "name": "King of Pentacles",
+    "arcana": "pentacles",
+    "number": 14,
+    "keywords": ["prosperity", "provision", "command of resources", "established mastery", "steady hand"],
+    "meaning": "He sits enthroned among vines, the pentacle balanced on his knee, his castle visible behind him. The result of decades of competent work in the visible world — wealth that supports more than its owner. The card is the elder who has learned to make the material serve."
+  }
+]

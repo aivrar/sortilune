@@ -1,0 +1,128 @@
+/* Sortilune design tokens.
+ * Three themes, applied via [data-theme] on <html>.
+ * All chamber CSS reads from these — never hardcode hex.
+ */
+
+:root,
+[data-theme='cosmic-dark'] {
+  /* Surfaces */
+  --bg: #0a0e14;
+  --surface: #141923;
+  --surface-raised: #1a2030;
+  --border: #1f2630;
+  --border-strong: #2a3342;
+
+  /* Ink */
+  --text-primary: #e8ecf1;
+  --text-secondary: #8b94a3;
+  --text-faint: #5a6373;
+
+  /* Accents */
+  --accent: #d4a574;       /* sodium-vapor amber */
+  --accent-soft: rgba(212, 165, 116, 0.16);
+  --highlight: #7fb3d5;    /* starlight blue */
+  --highlight-soft: rgba(127, 179, 213, 0.14);
+  --danger: #c97171;
+  --success: #8db58a;
+
+  /* Effects */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.02), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 30px rgba(0, 0, 0, 0.55);
+  --inset-1: inset 0 0 0 1px var(--border);
+
+  /* Type scale */
+  --font-sans: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  --size-xs: 11px;
+  --size-sm: 12px;
+  --size-base: 14px;
+  --size-md: 15px;
+  --size-lg: 18px;
+  --size-xl: 22px;
+  --size-2xl: 28px;
+  --size-3xl: 38px;
+  --size-4xl: 56px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Radii */
+  --radius-1: 3px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --radius-4: 16px;
+
+  /* Easing & timing — slow, deliberate */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 180ms;
+  --t-base: 320ms;
+  --t-slow: 800ms;
+  --t-reveal: 1200ms;
+
+  /* Layout */
+  --content-max: 960px;
+  --topbar-h: 56px;
+}
+
+[data-theme='cosmic-light'] {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-raised: #fbfaf6;
+  --border: #e3dfd4;
+  --border-strong: #c8c2b3;
+
+  --text-primary: #1a1d24;
+  --text-secondary: #555c69;
+  --text-faint: #8a909b;
+
+  --accent: #b6863f;
+  --accent-soft: rgba(182, 134, 63, 0.12);
+  --highlight: #3c7aa3;
+  --highlight-soft: rgba(60, 122, 163, 0.10);
+  --danger: #a44545;
+  --success: #5b8055;
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 1px 0 rgba(0, 0, 0, 0.03), 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='high-contrast'] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-raised: #141414;
+  --border: #ffffff;
+  --border-strong: #ffffff;
+
+  --text-primary: #ffffff;
+  --text-secondary: #d6d6d6;
+  --text-faint: #a0a0a0;
+
+  --accent: #ff8a1a;
+  --accent-soft: rgba(255, 138, 26, 0.20);
+  --highlight: #ffffff;
+  --highlight-soft: rgba(255, 255, 255, 0.10);
+  --danger: #ff4d4d;
+  --success: #4dff88;
+
+  --shadow-1: 0 0 0 1px #ffffff;
+  --shadow-2: 0 0 0 2px #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+    --t-reveal: 0ms;
+  }
+}
