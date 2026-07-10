@@ -4,7 +4,7 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem } from './_shared.js';
+import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
 
 export const id = 'number';
 export const label = 'Number';
@@ -92,6 +92,7 @@ export async function mount(rootEl, ctx, opts) {
       buildProvenance(r.provenance),
       h('div', { class: 'row center' }, [
         h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
+        receiptButton(ceremony, { type: 'number', summary: `[${r.lo}, ${r.hi}] → ${r.values.join(', ')}`, drawn_at: r.drawn_at, provenance: r.provenance }),
       ]),
     ]);
   }

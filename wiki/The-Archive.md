@@ -14,7 +14,7 @@ Sortilune's archive is **not a database**. It's a folder of plain JSON and Markd
 | macOS | `~/Library/Application Support/com.sortilune.desktop/archive/` |
 | Linux | `~/.local/share/com.sortilune.desktop/archive/` |
 
-In Sortilune, **Settings → Archive** shows the exact path for your platform.
+In Sortilune, **Settings → Archive** shows the path for your platform and provides an **Open archive folder** button.
 
 ---
 
@@ -127,9 +127,13 @@ See [The Entropy Engine — Provenance — what's in extra](The-Entropy-Engine#p
 Inside Sortilune, the **Archive** button (icon top-right of the topbar) opens a unified timeline view across all 8 chambers:
 
 - A chronological list of all archived items
-- A chamber-type filter (Tarot draws / Decisions / Diary entries / etc.)
+- Chamber and entropy-source filters
+- Search across summaries, item types, and filenames
+- Optional from/to date filtering
 - Click any item to see its detail in the right panel (parsed payload, full provenance, raw JSON viewer for power users)
 - A **Reload** button to re-scan the folder after external edits
+
+Unreadable JSON or Markdown files are left untouched and reported in the UI instead of being silently hidden.
 
 The browser reads the same files Sortilune writes — so external edits (e.g. tweaking a diary entry in VS Code) are picked up on reload.
 

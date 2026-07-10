@@ -31,7 +31,7 @@ Pickers use the same entropy engine but with different *timing* and *output*:
 |-------|-----------|------------|
 | **Quick** | 100 ms — basically instant | "I just need a coin, hurry up" |
 | **Ritual** | 2–3 s — full animation, full provenance reveal | "I want to feel this" |
-| **Receipt** | Same animation as Ritual *plus* generates a shareable PNG certificate suitable for proving the roll to someone else | Raffles, group decisions, anything where the *receipt* matters |
+| **Receipt** | Same timing as Ritual plus an **Export receipt PNG** action | Raffles, group decisions, and sharing a readable result summary |
 
 The ceremony chooser is a segmented pill in the top-right of the chamber. The current selection applies to whichever picker is active.
 
@@ -137,7 +137,7 @@ Etc.
 ## Tips
 
 - **Default to Ritual ceremony**, not Quick. Quick is for impatience; Ritual is for using the app the way it was designed.
-- **The PNG export on Receipt-level** is useful for sharing a wheel-of-options result on Slack ("the wheel chose X") with full provenance visible.
+- **The PNG export on Receipt-level** is useful for sharing a readable result summary. The archive JSON contains complete, untruncated provenance.
 - **The Names picker is genuinely the best raffle tool in the world** — full source provenance plus a copy-able JSON record. Use it for actual prize draws.
 - **Coin flips are the cheapest entropy operation** in Sortilune — one byte. Reach for the coin whenever you would have used `Math.random()`.
 - **The recent panel disappears on close**, which is sometimes a relief — most of these decisions don't deserve a permanent record. Save the ones that do.
@@ -146,6 +146,6 @@ Etc.
 
 ## Related
 
-- [The Decider](The-Decider) — for *weighted* choices and decisions that warrant the full Decision Certificate
+- [The Decider](The-Decider) — for *weighted* choices and a dedicated Decision Receipt
 - [The Entropy Engine](The-Entropy-Engine) — what "preferred chain" means, how Quick / Ritual / Receipt differ only in timing
 - [The Archive](The-Archive) — file format reference for every saved roll

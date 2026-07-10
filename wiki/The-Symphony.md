@@ -123,7 +123,7 @@ The polling continues only while Symphony is playing. Stop the chamber and all t
 }
 ```
 
-The audio itself is **not** recorded — that would bloat archives. But the synthesis engine is deterministic given a log of events, so you could (in principle) replay a saved session by re-feeding the events to the engine. That replay feature is on the roadmap.
+The audio itself is **not** recorded. Current logs are readable session histories, but they omit synthesis details and the engine still contains unseeded variation, so they cannot reproduce the exact audio. Versioned deterministic replay and WAV/MIDI export are roadmap work, not current behavior.
 
 ---
 

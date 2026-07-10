@@ -60,7 +60,7 @@ A Tauri command in [`src-tauri/src/wallpaper.rs`](https://github.com/aivrar/sort
 
 1. The frontend renders the SVG to a 4K PNG on an offscreen canvas.
 2. The PNG bytes are sent to Rust via `invoke('set_wallpaper', { bytes })`.
-3. Rust writes the bytes to `<app-data>/wallpaper/sortilune-<timestamp>.png`.
+3. Rust validates the PNG and writes it to `<app-data>/wallpaper/sortilune-current.png`, replacing the prior generated wallpaper instead of accumulating files.
 4. Rust calls `wallpaper::set_from_path()` from the `wallpaper` crate.
 5. The OS wallpaper changes.
 

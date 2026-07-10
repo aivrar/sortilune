@@ -61,8 +61,8 @@ export function convert(bytes, { kind, count = 1, range, choices }) {
     const vals = [];
     for (let i = 0; i < count; i++) {
       const u = reader.readUint64();
-      // divide by 2^64 to land in [0, 1)
-      const f = Number(u) / 18446744073709551616;
+      // Keep the top 53 bits so every representable result remains in [0, 1).
+      const f = Number(u >> 11n) / 9007199254740992;
       vals.push(f);
     }
     return finalize(vals, count, reader);

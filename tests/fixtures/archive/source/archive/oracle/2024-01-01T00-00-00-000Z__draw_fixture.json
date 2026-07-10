@@ -1,0 +1,25 @@
+{
+  "human_summary": "Oracle (cosmic) draw: past=The Synthetic Moon",
+  "type": "oracle-draw",
+  "id": "fixture-oracle-0001",
+  "deckId": "cosmic",
+  "drawn_at": "2024-01-01T00:00:00.000Z",
+  "cards": [
+    {
+      "position": "past",
+      "card": {
+        "id": "synthetic-moon",
+        "name": "The Synthetic Moon"
+      }
+    }
+  ],
+  "provenance": {
+    "source_id": "fixture-v1",
+    "source_name": "Synthetic fixture",
+    "fetched_at": "2024-01-01T00:00:00.000Z",
+    "raw": "00010203"
+  },
+  "future_unknown_field": {
+    "preserve_on_read": true
+  }
+}

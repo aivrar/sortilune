@@ -65,7 +65,7 @@
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .tab:hover { color: var(--text-primary); background: var(--surface-raised); }
-.tab[aria-current='true'] {
+.tab[aria-selected='true'] {
   background: var(--surface-raised);
   color: var(--accent);
   box-shadow: var(--inset-1);

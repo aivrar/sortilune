@@ -17,9 +17,9 @@ Double-click `sortilune.exe`. That's the whole installation procedure.
 ### What it needs at runtime
 
 - **Windows 10 (version 1803, April 2018) or newer**, or **Windows 11**.
-- **Microsoft WebView2 runtime** — preinstalled on those versions of Windows. If for some reason it's missing, the .exe will offer to install it on first launch via Microsoft's official bootstrapper.
+- **Microsoft WebView2 runtime** — preinstalled on those versions of Windows. The portable `.exe` requires it to already be present; use an installer bundle when WebView2 bootstrap installation is needed.
 - **No admin rights.** No Python. No Docker. No Node. No GPU. No `.NET`. No installer.
-- An internet connection is *recommended* (so the entropy engine can reach NIST, USGS, etc.) but not required — Sortilune always falls back to honest local randomness when offline.
+- An internet connection is *recommended* (so the entropy engine can reach NIST, USGS, etc.). Chambers using the preferred chain may fall back to labeled system randomness; chambers that explicitly require NIST, such as Beacon and high-stakes Decider, fail closed while offline.
 
 ### Where the archive lives
 

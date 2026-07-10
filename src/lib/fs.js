@@ -1,11 +1,10 @@
 /**
  * Archive read/write helpers. Wraps the Tauri fs plugin.
  * All paths are relative to the app data directory; the plugin resolves to:
- *  - Windows: %APPDATA%/Sortilune/
- *  - macOS:   ~/Library/Application Support/Sortilune/
- *  - Linux:   ~/.local/share/Sortilune/
+ * The exact application-data root is resolved by Tauri from the configured
+ * com.sortilune.desktop identifier; callers never construct that root.
  *
- * In dev or when running outside Tauri, these methods no-op safely.
+ * Read probes degrade safely outside Tauri; writes report an explicit error.
  */
 
 let _fs = null;
@@ -27,24 +26,8 @@ async function getFS() {
   return _fs;
 }
 
-export async function ensureDir(rel) {
-  const fs = await getFS();
-  if (!fs) return;
-  try {
-    await fs.mkdir(rel, { baseDir: _baseDir, recursive: true });
-  } catch (e) {
-    // If it already exists, that's fine.
-    if (!/exists/i.test(String(e))) throw e;
-  }
-}
-
 export async function writeText(rel, text) {
-  const fs = await getFS();
-  if (!fs) return null;
-  const dir = rel.replace(/[^/]+$/, '').replace(/\/$/, '');
-  if (dir) await ensureDir(dir);
-  await fs.writeTextFile(rel, text, { baseDir: _baseDir });
-  return rel;
+  return writeBytes(rel, new TextEncoder().encode(text));
 }
 
 export async function writeJSON(rel, obj) {
@@ -52,12 +35,11 @@ export async function writeJSON(rel, obj) {
 }
 
 export async function writeBytes(rel, bytes) {
-  const fs = await getFS();
-  if (!fs) return null;
-  const dir = rel.replace(/[^/]+$/, '').replace(/\/$/, '');
-  if (dir) await ensureDir(dir);
-  await fs.writeFile(rel, bytes, { baseDir: _baseDir });
-  return rel;
+  if (!window.__TAURI_INTERNALS__) {
+    throw new Error('Archive storage is available only in the desktop build');
+  }
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke('write_archive', { rel, bytes: Array.from(bytes) });
 }
 
 export async function readText(rel) {
@@ -98,4 +80,12 @@ export async function archiveRoot() {
 
 export async function isAvailable() {
   return !!(await getFS());
+}
+
+export async function revealArchive() {
+  if (!window.__TAURI_INTERNALS__) {
+    throw new Error('The archive folder can be opened only in the desktop build');
+  }
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke('reveal_archive');
 }

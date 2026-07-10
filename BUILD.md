@@ -7,7 +7,7 @@ Sortilune is a Tauri 2.x desktop app. The release output is a **single portable 
 | | Windows | macOS | Linux |
 |---|---|---|---|
 | Rust | 1.75+ via [rustup](https://rustup.rs) | same | same |
-| Node | 18+ | same | same |
+| Node | 20.19+ or 22.12+ | same | same |
 | C toolchain | [Microsoft C++ Build Tools](https://aka.ms/vs/17/release/vs_BuildTools.exe) | Xcode CLT (`xcode-select --install`) | `build-essential`, `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `libssl-dev` |
 | WebView | **Microsoft WebView2** (preinstalled on Windows 10 1803+ / Windows 11) | WKWebView (system) | WebKitGTK (provided by libwebkit2gtk-4.1-dev) |
 
@@ -44,7 +44,7 @@ That .exe is **portable**: copy it to any folder, USB stick, or another Windows 
 
 ### What it depends on at runtime
 
-- **WebView2 Runtime** — preinstalled on Windows 10 1803+ and Windows 11. If a target machine somehow lacks it, double-clicking the .exe will trigger the Tauri bootstrapper which silently fetches it. If you need fully offline distribution, set `bundle.windows.webviewInstallMode.type = "embedBootstrapper"` in `src-tauri/tauri.conf.json` and the bootstrapper will be embedded into the bundle (the standalone .exe itself remains small).
+- **WebView2 Runtime** — preinstalled on Windows 10 1803+ and Windows 11. The raw portable `.exe` requires it to already be present; it cannot run an installer bootstrapper before its own UI starts. Distribute one of the generated installers when automatic WebView2 installation is required. For offline installer distribution, configure Tauri's `webviewInstallMode` on the installer bundle.
 
 ### With installers
 
@@ -52,10 +52,10 @@ That .exe is **portable**: copy it to any folder, USB stick, or another Windows 
 npm run tauri:build
 ```
 
-This produces, in addition to the portable .exe:
+On Windows this produces, in addition to the portable `.exe`:
 
 - `src-tauri/target/release/bundle/nsis/Sortilune_0.1.0_x64-setup.exe` — NSIS installer
-- (optionally `.msi` if the `wix` target is added back in tauri.conf.json)
+- `src-tauri/target/release/bundle/msi/Sortilune_0.1.0_x64_en-US.msi` — MSI installer
 
 ### Cross-platform notes
 
@@ -71,9 +71,9 @@ src-tauri\target\release\sortilune.exe
 
 The window should open within ~2 seconds, show the **Sortilune** brand at top-left, eight chamber tabs in the center pill, and the theme switcher at the right. Clicking any chamber tab should swap the placeholder content. Switching themes should restyle everything in place.
 
-## Wallpaper-setting (Phase 6)
+## Wallpaper-setting
 
-The Canvas chamber will set the desktop wallpaper through a platform-specific Tauri command. Windows uses `SystemParametersInfo(SPI_SETDESKWALLPAPER, ...)`; macOS uses `osascript` / `NSWorkspace`; Linux uses `gsettings` for GNOME or `feh` etc. Details when Phase 6 lands.
+The Canvas chamber exports a validated PNG to the app-data directory and asks the cross-platform `wallpaper` Rust crate to apply it. Desktop-environment support depends on that crate and the host OS.
 
 ## App icon
 

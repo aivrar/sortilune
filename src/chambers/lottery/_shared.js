@@ -4,9 +4,13 @@
  * toast notifications.
  */
 
-import { h, svg } from '../../lib/dom.js';
+import { h } from '../../lib/dom.js';
 import { fileSafeISO, humanDate, shortHash } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
+import { toast } from '../../lib/notify.js';
+import { exportLotteryReceipt } from './receipt.js';
+
+export { toast };
 
 export const CEREMONY = {
   quick:   { drawDelay: 100,  revealDelay: 0    },
@@ -17,7 +21,7 @@ export const CEREMONY = {
 /** Slow down a draw to the requested ceremony timing.
  *  Runs drawFn and a delay in parallel; the longer wins. */
 export async function ceremoniously(level, drawFn) {
-  const t = CEREMONY[level] || CEREMONY.ritual;
+  const t = reducedMotion() ? { drawDelay: 0 } : (CEREMONY[level] || CEREMONY.ritual);
   const result = await Promise.all([
     drawFn(),
     new Promise((r) => setTimeout(r, t.drawDelay)),
@@ -27,8 +31,12 @@ export async function ceremoniously(level, drawFn) {
 
 /** Wait the post-reveal beat. */
 export function settleAfter(level) {
-  const t = CEREMONY[level] || CEREMONY.ritual;
+  const t = reducedMotion() ? { revealDelay: 0 } : (CEREMONY[level] || CEREMONY.ritual);
   return new Promise((r) => setTimeout(r, t.revealDelay));
+}
+
+function reducedMotion() {
+  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** Build a provenance block for any draw. */
@@ -86,6 +94,9 @@ export async function saveLotteryItem(ctx, type, payload) {
   try {
     await ctx.archive.writeJSON(rel, body);
     toast(`Saved → ${rel}`, 'success');
+    document.dispatchEvent(new CustomEvent('lottery-item-saved', {
+      detail: { drawnAt, type, path: rel },
+    }));
     return rel;
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
@@ -93,18 +104,19 @@ export async function saveLotteryItem(ctx, type, payload) {
   }
 }
 
-/** Flash a toast message. */
-export function toast(msg, kind = 'info') {
-  const el = h('div', { class: `toast toast-${kind}` }, [msg]);
-  document.body.appendChild(el);
-  // force reflow then mark visible
-  // eslint-disable-next-line no-unused-expressions
-  el.offsetWidth;
-  el.classList.add('visible');
-  setTimeout(() => {
-    el.classList.remove('visible');
-    setTimeout(() => el.remove(), 300);
-  }, 2800);
+/** Receipt-level export action shared by all pickers. */
+export function receiptButton(level, item) {
+  if (level !== 'receipt') return null;
+  return h('button', {
+    class: 'btn btn-primary',
+    onclick: async () => {
+      try {
+        await exportLotteryReceipt(item);
+      } catch (e) {
+        toast(`Receipt export failed: ${e.message || e}`, 'danger');
+      }
+    },
+  }, ['Export receipt PNG']);
 }
 
 /** Build the "Recent" side panel showing prior rolls in this session. */

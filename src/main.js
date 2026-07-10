@@ -11,7 +11,6 @@ import * as nav from './lib/nav.js';
 import * as starfield from './lib/starfield.js';
 import entropy from './lib/entropy/index.js';
 import * as archive from './lib/fs.js';
-import * as archiveBrowser from './archive/browser.js';
 import * as settings from './settings/index.js';
 
 const THEMES = [
@@ -51,8 +50,11 @@ function buildTabs(onSelect) {
       class: 'tab',
       role: 'tab',
       'data-id': c.id,
+      'aria-selected': 'false',
+      tabindex: -1,
       title: `${c.displayName} — ${c.tagline}`,
       onclick: () => onSelect(c.id),
+      onkeydown: (event) => handleTabKey(event, onSelect),
     }, [
       h('span', { class: 'tab-icon' }, [svg(c.icon)]),
       h('span', { class: 'tab-label' }, [c.displayName.replace(/^The\s+/, '')]),
@@ -61,11 +63,26 @@ function buildTabs(onSelect) {
   return tabs;
 }
 
+function handleTabKey(event, onSelect) {
+  const tabs = Array.from(document.querySelectorAll('.tab[data-id]'));
+  const current = tabs.indexOf(event.currentTarget);
+  let next = null;
+  if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+  if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+  if (event.key === 'Home') next = 0;
+  if (event.key === 'End') next = tabs.length - 1;
+  if (next == null) return;
+  event.preventDefault();
+  tabs[next].focus();
+  onSelect(tabs[next].getAttribute('data-id'));
+}
+
 function buildThemeSwitch() {
   const wrap = h('div', { class: 'theme-switch', role: 'group', 'aria-label': 'Theme' },
     THEMES.map((t) => h('button', {
       'data-theme-id': t.id,
       title: t.label,
+      'aria-label': `${t.label} theme`,
       onclick: () => { setState({ theme: t.id }); applyTheme(t.id); refreshThemeSwitch(); },
     }, [svg(t.icon)]))
   );
@@ -82,15 +99,14 @@ function refreshThemeSwitch() {
 function refreshTabs() {
   const current = getState().currentChamber;
   document.querySelectorAll('.tab[data-id]').forEach((btn) => {
-    btn.setAttribute('aria-current', btn.getAttribute('data-id') === current ? 'true' : 'false');
+    const selected = btn.getAttribute('data-id') === current;
+    btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+    btn.tabIndex = selected ? 0 : -1;
   });
 }
 
-let _archiveActive = false;
-
 async function go(id) {
   try {
-    _archiveActive = false;
     await nav.go(id);
     refreshTabs();
   } catch (e) {
@@ -99,11 +115,16 @@ async function go(id) {
 }
 
 async function showArchive() {
-  const root = document.getElementById('chamber-root');
-  if (!root) return;
-  _archiveActive = true;
-  document.querySelectorAll('.tab[data-id]').forEach((b) => b.setAttribute('aria-current', 'false'));
-  await archiveBrowser.mount(root);
+  document.querySelectorAll('.tab[data-id]').forEach((b) => {
+    b.setAttribute('aria-selected', 'false');
+    b.tabIndex = -1;
+  });
+  try {
+    await nav.go('archive');
+  } catch (e) {
+    console.error('Failed to open archive', e);
+    refreshTabs();
+  }
 }
 
 function buildShell(app) {
@@ -120,8 +141,8 @@ function buildShell(app) {
     tabs,
     h('div', { class: 'topbar-right' }, [
       themeSwitch,
-      h('button', { class: 'btn btn-ghost btn-icon', title: 'Archive', onclick: () => showArchive() }, [svg(archiveIcon())]),
-      h('button', { class: 'btn btn-ghost btn-icon', title: 'Settings', onclick: () => settings.open() }, [svg(settingsIcon())]),
+      h('button', { class: 'btn btn-ghost btn-icon', title: 'Archive', 'aria-label': 'Open archive', onclick: () => showArchive() }, [svg(archiveIcon())]),
+      h('button', { class: 'btn btn-ghost btn-icon', title: 'Settings', 'aria-label': 'Open settings', onclick: () => settings.open() }, [svg(settingsIcon())]),
     ]),
   ]);
 
@@ -152,11 +173,12 @@ async function init() {
   refreshThemeSwitch();
   // Wire enabled-sources to the entropy engine
   entropy.setEnabled?.(initial.enabledSources || {});
+  entropy.setPreferred?.(initial.preferredEntropySource);
   await go(initial.currentChamber || 'oracle');
   refreshTabs();
 
   // Starfield (best-effort)
-  if (initial.starfield) {
+  if (initial.starfield && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     try { starfield.start(document.getElementById('starfield')); } catch (e) { console.warn('starfield disabled', e); }
   }
 

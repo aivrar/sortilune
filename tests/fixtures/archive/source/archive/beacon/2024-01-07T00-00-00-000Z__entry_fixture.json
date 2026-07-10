@@ -1,0 +1,12 @@
+{
+  "human_summary": "Synthetic Beacon checksum entry",
+  "type": "beacon-entry",
+  "sealed_at": "2024-01-07T00:00:00.000Z",
+  "entry_text": "synthetic fixture",
+  "entry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pulse": {
+    "chainIndex": 1,
+    "pulseIndex": 1,
+    "outputValue": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}

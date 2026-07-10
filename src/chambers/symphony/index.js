@@ -32,7 +32,10 @@ const symphonyState = {
   engine: null,
   display: null,
   running: false,
+  sessionId: 0,
   startedAt: null,
+  stoppedAt: null,
+  lastPulseIndex: null,
   volume: 0.6,
   seenQuakes: new Set(),
   log: [],
@@ -142,7 +145,10 @@ function start() {
     return;
   }
   symphonyState.running = true;
+  symphonyState.sessionId++;
   symphonyState.startedAt = new Date().toISOString();
+  symphonyState.stoppedAt = null;
+  symphonyState.lastPulseIndex = null;
   symphonyState.seenQuakes = new Set();
   symphonyState.log = [];
 
@@ -164,12 +170,16 @@ function stop() {
   for (const t of symphonyState.pollTimers) clearInterval(t);
   symphonyState.pollTimers = [];
   symphonyState.running = false;
+  symphonyState.sessionId++;
+  symphonyState.stoppedAt = new Date().toISOString();
   appendLog({ time: Date.now(), text: 'session closed.' });
 }
 
 async function pollQuakes() {
+  const sessionId = symphonyState.sessionId;
   try {
     const data = await fetchJSON(USGS);
+    if (!symphonyState.running || sessionId !== symphonyState.sessionId) return;
     const features = Array.isArray(data?.features) ? data.features : [];
     const fresh = features.filter((f) => !symphonyState.seenQuakes.has(f.id));
     // First poll: register everything as seen, then play the 3 most significant
@@ -195,7 +205,7 @@ async function pollQuakes() {
         .slice(0, 3);
       opening.forEach((f, i) => {
         setTimeout(() => {
-          if (!symphonyState.running || !symphonyState.engine) return;
+          if (!symphonyState.running || !symphonyState.engine || sessionId !== symphonyState.sessionId) return;
           const lat = f.geometry.coordinates[1];
           const lon = f.geometry.coordinates[0];
           const depth = f.geometry.coordinates[2];
@@ -233,25 +243,33 @@ async function pollQuakes() {
     }));
     if (symphonyState.display) symphonyState.display.setQuakes(list);
   } catch (e) {
-    appendLog({ time: Date.now(), text: `quake feed unreachable: ${e.message || e}` });
+    if (symphonyState.running && sessionId === symphonyState.sessionId) {
+      appendLog({ time: Date.now(), text: `quake feed unreachable: ${e.message || e}` });
+    }
   }
 }
 
 async function pollBeacon() {
   if (!symphonyState.engine) return;
+  const sessionId = symphonyState.sessionId;
   try {
     const data = await fetchJSON(NIST_LAST);
-    if (data?.pulse?.pulseIndex) {
+    if (!symphonyState.running || sessionId !== symphonyState.sessionId) return;
+    if (data?.pulse?.pulseIndex != null && data.pulse.pulseIndex !== symphonyState.lastPulseIndex) {
+      symphonyState.lastPulseIndex = data.pulse.pulseIndex;
       symphonyState.engine.playChime();
       appendLog({ time: Date.now(), text: `beacon pulse #${data.pulse.pulseIndex}` });
     }
   } catch (e) {
-    appendLog({ time: Date.now(), text: `beacon unreachable: ${e.message || e}` });
+    if (symphonyState.running && sessionId === symphonyState.sessionId) {
+      appendLog({ time: Date.now(), text: `beacon unreachable: ${e.message || e}` });
+    }
   }
 }
 
 async function pollWeather() {
   if (!symphonyState.engine) return;
+  const sessionId = symphonyState.sessionId;
   try {
     const winds = {};
     let totalSpeed = 0; let count = 0;
@@ -260,8 +278,9 @@ async function pollWeather() {
         const data = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=wind_speed_10m`);
         const w = data?.current?.wind_speed_10m;
         if (typeof w === 'number') { winds[c.name] = w; totalSpeed += w; count++; }
-      } catch {}
+      } catch { /* one unavailable city should not fail the global average */ }
     }));
+    if (!symphonyState.running || sessionId !== symphonyState.sessionId) return;
     if (count > 0) {
       const avg = totalSpeed / count;
       symphonyState.engine.setWindLevel(avg);
@@ -269,7 +288,9 @@ async function pollWeather() {
       appendLog({ time: Date.now(), text: `wind average ${avg.toFixed(1)} m/s across ${count} cities.` });
     }
   } catch (e) {
-    appendLog({ time: Date.now(), text: `weather unreachable: ${e.message || e}` });
+    if (symphonyState.running && sessionId === symphonyState.sessionId) {
+      appendLog({ time: Date.now(), text: `weather unreachable: ${e.message || e}` });
+    }
   }
 }
 
@@ -313,7 +334,8 @@ async function saveSession() {
       human_summary: `Symphony session of ${symphonyState.log.length} events, started ${humanDate(symphonyState.startedAt || new Date().toISOString())}`,
       type: 'symphony-session',
       started_at: symphonyState.startedAt,
-      stopped_at: new Date().toISOString(),
+      stopped_at: symphonyState.stoppedAt,
+      snapshot_at: new Date().toISOString(),
       events: symphonyState.log,
     });
     toast(`Saved → ${rel}`, 'success');

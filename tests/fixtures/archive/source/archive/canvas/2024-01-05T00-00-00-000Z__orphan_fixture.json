@@ -1,0 +1,9 @@
+{
+  "human_summary": "Synthetic orphaned Canvas metadata",
+  "type": "canvas-work",
+  "id": "fixture-canvas-orphan",
+  "drawn_at": "2024-01-05T00:00:00.000Z",
+  "generator": "constellation",
+  "svg_path": "archive/canvas/missing-sibling.svg",
+  "provenance": {"source_id": "fixture-v1", "raw": "05ff"}
+}

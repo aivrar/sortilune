@@ -20,8 +20,8 @@ const CITIES = [
 
 const FIELDS = 'temperature_2m,wind_speed_10m,pressure_msl,relative_humidity_2m';
 
-export async function fetchRaw(byteCount) {
-  const results = await Promise.all(CITIES.map(fetchCity));
+export async function fetchRaw(byteCount, { signal } = {}) {
+  const results = await Promise.all(CITIES.map((city) => fetchCity(city, signal)));
   const okCities = results.filter((r) => r);
   if (okCities.length === 0) throw new Error('Open-Meteo: all city requests failed');
 
@@ -45,10 +45,10 @@ export async function fetchRaw(byteCount) {
   };
 }
 
-async function fetchCity(city) {
+async function fetchCity(city, signal) {
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=${FIELDS}`;
-    const data = await fetchJSON(url);
+    const data = await fetchJSON(url, { signal });
     if (!data?.current) return null;
     return { name: city.name, current: data.current };
   } catch {

@@ -108,9 +108,9 @@ export class Engine {
   stop() {
     if (!this.running) return;
     const t = this.ctx.currentTime;
-    try { this.padGain.gain.cancelScheduledValues(t); this.padGain.gain.linearRampToValueAtTime(0, t + 1.2); } catch {}
+    try { this.padGain.gain.cancelScheduledValues(t); this.padGain.gain.linearRampToValueAtTime(0, t + 1.2); } catch { /* audio context may already be closed */ }
     const oldCtx = this.ctx;
-    setTimeout(() => { try { oldCtx.close(); } catch {} }, 1400);
+    setTimeout(() => { try { oldCtx.close(); } catch { /* already closed */ } }, 1400);
     this.running = false;
     this.ctx = null;
     this.master = null;

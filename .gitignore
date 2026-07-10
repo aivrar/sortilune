@@ -29,3 +29,6 @@ src-tauri/.cargo/
 # Playwright MCP cache
 .playwright-mcp/
 
+# Reproducible local benchmark and fixture output
+.tmp/
+

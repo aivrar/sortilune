@@ -4,7 +4,7 @@
 
 ![The Decider in high-stakes mode](https://raw.githubusercontent.com/aivrar/sortilune/main/screenshots/07-decider.png)
 
-The Decider is a decision-maker. You pose a question, list 2–N options, optionally weight them, optionally lock in "high stakes" mode (which pins the NIST Beacon as the source), and click **Decide**. The result includes a full **Decision Certificate** you can export as a PNG.
+The Decider is a decision-maker. You pose a question, list 2–N options, optionally weight them, optionally lock in "high stakes" mode (which strictly requires the NIST Beacon), and click **Decide**. The result includes a shareable **Decision Receipt** you can export as a PNG.
 
 ---
 
@@ -31,9 +31,9 @@ The result panel slides in on the right (or below, on narrow screens).
 
 ---
 
-## The Decision Certificate
+## The Decision Receipt
 
-Every decision produces a certificate panel showing:
+Every decision produces a receipt panel showing:
 
 - The **question** as you wrote it
 - The **full option list** with the chosen one marked
@@ -44,7 +44,7 @@ Every decision produces a certificate panel showing:
 You get three buttons:
 
 - **Save to archive** — writes a JSON file with everything above
-- **Export as image** — renders a 1600×1000 PNG certificate suitable for sharing or printing (subtle starfield, gold border, monospace provenance footer)
+- **Export receipt image** — renders a 1600×1000 PNG summary suitable for sharing or printing. The archive JSON remains the complete machine-readable record.
 - **Clear** — discards the result and lets you start over
 
 ---
@@ -53,7 +53,7 @@ You get three buttons:
 
 You can absolutely re-roll. The Decider lets you click **Decide again** as many times as you want.
 
-**Critical honesty rule**: when you re-roll, the previous draw stays in your archive too. If you save the new decision, the previous one is also saved (with `rerolled_to` pointing at the new one's ID, and the new one carrying `rerolled_from` pointing back). You can't pretend a draw never happened. This is intentional — randomness is sacred to this app; cherry-picking would undermine the entire premise.
+**Critical honesty rule**: before a re-roll starts, the visible previous draw is written to the archive. After the new draw completes, the records are linked with `rerolled_to` and `rerolled_from`. If preservation fails, the re-roll is stopped.
 
 ---
 
@@ -62,10 +62,9 @@ You can absolutely re-roll. The Decider lets you click **Decide again** as many 
 When you flip **Stakes → High stakes**:
 
 - The source pin is forced to `nist-beacon` and the dropdown is disabled.
-- The result includes the NIST pulse's `pulseIndex` and `signatureValue` in the provenance, so the decision is anchored to a cryptographically signed public moment.
-- The exported PNG certificate prominently shows the pulse index and timestamp.
-
-What this gets you: a decision artifact that anyone, anywhere, can verify *was made at or after a specific public moment*. The pulse signature proves NIST published it. The decision ID hashes your inputs against that pulse. If anyone later claims you decided differently, the certificate is mathematical evidence.
+- The result includes the NIST pulse's `pulseIndex` and `signatureValue` as provenance metadata.
+- The PNG is a human-readable receipt, not a third-party timestamp or mathematical proof of when the decision occurred.
+- The archive JSON contains the complete inputs and untruncated provenance.
 
 For most decisions this is overkill. For high-stakes, witness-y decisions — irrevocable commitments, public claims, contract resolutions — it's exactly the right shape.
 
@@ -81,7 +80,7 @@ When **weighted** is enabled, each option has an integer weight field. The Decid
 
 So weights `[3, 1, 1]` mean the first option is three times more likely than each of the others. Weights `[10, 1, 1, 1, 1]` mean the first is ~71%, each other is ~7%.
 
-The certificate shows the weights you used so the result is auditable. The expanded-array technique avoids floating-point comparisons entirely; everything is integer arithmetic.
+The receipt and archive JSON show the weights you used. The expanded-array technique avoids floating-point comparisons entirely; everything is integer arithmetic.
 
 ---
 
@@ -113,7 +112,7 @@ The certificate shows the weights you used so the result is auditable. The expan
 
 ## Tips
 
-- **Phrase the question well.** "Should I X or Y" is better than "X?" because the certificate reads cleanly.
+- **Phrase the question well.** "Should I X or Y" is better than "X?" because the receipt reads cleanly.
 - **For real decisions**, use *Casual* mode — the result is less ceremonial but the practical outcome is identical and you don't risk a NIST outage blocking you.
 - **Save reroll history.** It's tempting to discard "bad" rolls; resist.
 - **The PNG export** uses your current theme's colors but writes them as absolute hex (so the image looks correct anywhere it's viewed).
@@ -122,6 +121,6 @@ The certificate shows the weights you used so the result is auditable. The expan
 
 ## Related
 
-- [The Beacon](The-Beacon) — full cryptographic timestamping (the Decider's high-stakes mode is essentially a Beacon-anchored choice)
+- [The Beacon](The-Beacon) — public-pulse checksum recipes and their explicit security limits
 - [The Lottery](The-Lottery) — for low-stakes, "I just need a coin" moments
 - [The Entropy Engine](The-Entropy-Engine) — source priority, fallback, the meaning of "preferred"

@@ -24,7 +24,7 @@ export const CHAMBERS = [
     id: 'decider',
     displayName: 'The Decider',
     tagline: 'A choice cast by entropy.',
-    description: 'Pose a question, list the options, pick a source. The universe answers. NIST-anchored "high stakes" mode generates a cryptographically signed decision certificate.',
+    description: 'Pose a question, list the options, pick a source. High-stakes mode requires NIST with no silent fallback and generates a shareable decision receipt.',
     phase: 3,
     icon: `<svg viewBox="0 0 24 24" ${stroke}>
       <line x1="3" y1="9" x2="21" y2="9"/>
@@ -80,7 +80,7 @@ export const CHAMBERS = [
     id: 'symphony',
     displayName: 'The Symphony',
     tagline: 'Live sound from a living planet.',
-    description: 'Earthquakes, weather, beacon pulses interpreted as tones in D Dorian. The planet is the orchestra. Save a session log; replay deterministically.',
+    description: 'Earthquakes, weather, and beacon pulses interpreted as tones in D Dorian. The planet is the orchestra. Save a readable session event log; exact audio replay is not yet implemented.',
     phase: 7,
     icon: `<svg viewBox="0 0 24 24" ${stroke}>
       <path d="M4 12 A8 8 0 0 1 20 12"/>
@@ -92,8 +92,8 @@ export const CHAMBERS = [
   {
     id: 'beacon',
     displayName: 'The Beacon',
-    tagline: 'Tamper-evident timestamps.',
-    description: 'Write an entry. Seal it against a NIST beacon pulse with SHA-256. Anyone can verify, later, that you wrote it before that public, unforgeable moment. Proves timing, not secrecy.',
+    tagline: 'Public-pulse checksum recipes.',
+    description: 'Bind text to a public NIST pulse with SHA-256 and later recompute the checksum. This checks internal consistency; it does not prove when the text was written.',
     phase: 5,
     icon: `<svg viewBox="0 0 24 24" ${stroke}>
       <line x1="3" y1="12" x2="6" y2="12"/>

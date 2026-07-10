@@ -1,8 +1,8 @@
 /**
- * Decision Certificate: render a beautiful PNG certificate for a decision
- * result. The PNG is suitable for sharing or printing.
+ * Decision receipt: render a PNG summary of a decision result.
+ * The complete machine-readable record remains the archive JSON.
  *
- * Output: 1600x1000 px (16:10), dark amber/blue palette. The certificate
+ * Output: 1600x1000 px (16:10), dark amber/blue palette. The receipt
  * shows the question, the chosen option, full provenance, the decision ID,
  * and verification instructions.
  */
@@ -21,7 +21,7 @@ const PALETTE = {
   highlight: '#7fb3d5',
 };
 
-export function renderCertificate(decision) {
+export function renderDecisionReceipt(decision) {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -49,7 +49,7 @@ export function renderCertificate(decision) {
 
   c.fillStyle = PALETTE.faint;
   c.font = '14px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
-  c.fillText('DECISION  CERTIFICATE', 80, 112);
+  c.fillText('DECISION  RECEIPT', 80, 112);
 
   // date right
   c.textAlign = 'right';
@@ -85,10 +85,16 @@ export function renderCertificate(decision) {
   const optsToShow = opts.slice(0, 8);
   optsToShow.forEach((o, i) => {
     const text = o.text + (o.weight && o.weight !== 1 ? `  ·  weight ${o.weight}` : '');
-    const isChosen = o.text === decision.chosen;
+    const isChosen = Number.isInteger(decision.chosen_index)
+      ? decision.chosen_index === i
+      : o.text === decision.chosen;
     c.fillStyle = isChosen ? PALETTE.accent : PALETTE.text;
     c.fillText((isChosen ? '◆  ' : '○  ') + text, 80, 420 + i * optLineH);
   });
+  if (opts.length > optsToShow.length) {
+    c.fillStyle = PALETTE.faint;
+    c.fillText(`+ ${opts.length - optsToShow.length} more option${opts.length - optsToShow.length === 1 ? '' : 's'} in archive JSON`, 80, 420 + optsToShow.length * optLineH);
+  }
 
   // tick
   c.strokeStyle = PALETTE.border;
@@ -117,6 +123,7 @@ export function renderCertificate(decision) {
   c.font = '12px "JetBrains Mono", monospace';
   const provLines = [
     `decision_id     ${decision.id || ''}`,
+    `receipt_hash    ${shortHash(decision.verification_hash || '', 24)}`,
     `source          ${decision.provenance?.source_id || ''}`,
     `fetched_at      ${decision.provenance?.fetched_at || ''}`,
     `raw             ${shortHash(decision.provenance?.raw || '', 24)}`,
@@ -132,16 +139,16 @@ export function renderCertificate(decision) {
   // verify line
   c.textAlign = 'right';
   c.fillStyle = PALETTE.faint;
-  c.fillText('verify against the source at the URL above · sortilune', W - 80, 940);
+  c.fillText('Full inputs and provenance are stored in the archive JSON · sortilune', W - 80, 940);
 
   return canvas;
 }
 
 /** Export the canvas to a PNG blob and trigger a download. */
-export async function exportCertificate(decision, filename) {
-  const canvas = renderCertificate(decision);
+export async function exportDecisionReceipt(decision, filename) {
+  const canvas = renderDecisionReceipt(decision);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('certificate export failed');
+  if (!blob) throw new Error('receipt export failed');
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

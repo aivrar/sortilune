@@ -11,10 +11,11 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { fileSafeISO, humanDate, shortHash, hexToBytes } from '../../lib/format.js';
+import { fileSafeISO, hexToBytes, bytesToHex } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { makeIllustration } from './illustration.js';
+import { selectSpreadIndices, spreadSelectionByteCount } from './selection.js';
 
 const meta = CHAMBER_BY_ID['oracle'];
 export const id = 'oracle';
@@ -75,6 +76,7 @@ let _drawing = false;
 let _drawingStatus = '';
 let _lastDraw = null;
 let _reflection = '';
+let _revealTimer = null;
 let _deckCache = {};
 
 export async function mount(rootEl, ctx) {
@@ -87,6 +89,10 @@ export async function mount(rootEl, ctx) {
 }
 
 export function unmount() {
+  if (_revealTimer) {
+    clearTimeout(_revealTimer);
+    _revealTimer = null;
+  }
   _ctx = null;
 }
 
@@ -170,7 +176,9 @@ function buildSpreadRow(rootEl) {
           type: 'text', class: 'input', placeholder: 'Position names, comma separated (e.g. body, mind, spirit)',
           style: { marginLeft: '12px', flex: '1' },
           value: _customPositions.join(', '),
-          oninput: (e) => { _customPositions = e.target.value.split(',').map((s) => s.trim()).filter(Boolean); },
+          oninput: (e) => {
+            _customPositions = e.target.value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 12);
+          },
         })
       : null,
   ]);
@@ -191,7 +199,7 @@ function buildStage(rootEl) {
       h('p', { class: 'oracle-deck-blurb-text' }, [deck.blurb]),
     ]),
     h('div', { class: 'oracle-card-backs' },
-      Array.from({ length: positionCount }, (_, i) => cardBack(_drawing, _deck))
+      Array.from({ length: positionCount }, () => cardBack(_drawing, _deck))
     ),
     h('div', { class: 'oracle-stage-action' }, [
       _drawing
@@ -354,33 +362,35 @@ async function doDraw(rootEl) {
     : SPREADS[_spread].positions;
 
   const cards = [];
-  const drawnIndices = new Set();
   try {
+    const deckIndices = Array.from({ length: deck.length }, (_, index) => index);
+    const selectionByteCount = spreadSelectionByteCount(deckIndices.length);
+    const illustrationByteCount = positions.length * 64;
+    _drawingStatus = 'querying entropy source for the complete spread…';
+    render(rootEl);
+    const result = await _ctx.entropy.request({
+      kind: 'bytes',
+      count: selectionByteCount + illustrationByteCount,
+      source: 'preferred',
+    });
+    const rawBytes = hexToBytes(result.provenance.raw);
+    const selectedIndices = selectSpreadIndices(rawBytes, deckIndices.length, positions.length);
     for (let i = 0; i < positions.length; i++) {
-      _drawingStatus = `${positions[i]}: querying entropy source…`;
-      render(rootEl);
-      let pickIdx;
-      let attempts = 0;
-      let result;
-      while (true) {
-        attempts++;
-        result = await _ctx.entropy.request({ kind: 'integer', range: [0, deck.length - 1], source: 'preferred' });
-        pickIdx = result.value;
-        if (!drawnIndices.has(pickIdx) || attempts > 20) break;
-      }
-      drawnIndices.add(pickIdx);
+      _drawingStatus = `${positions[i]}: composing illustration…`;
+      const pickIdx = selectedIndices[i];
       const card = deck[pickIdx];
-      const rawBytes = hexToBytes(result.provenance.raw);
-      const illustration = makeIllustration({ rawBytes, deck: _deck, card, size: 380 });
+      const artStart = selectionByteCount + i * 64;
+      const artBytes = rawBytes.subarray(artStart, artStart + 64);
+      const illustration = makeIllustration({ rawBytes: artBytes, deck: _deck, card, size: 380 });
       cards.push({
         position: positions[i],
         card,
         provenance: result.provenance,
         illustration,
-        raw_hex: result.provenance.raw,
+        raw_hex: bytesToHex(artBytes),
       });
     }
-    const drawId = (await sha256Hex(JSON.stringify(cards.map((c) => c.raw_hex)))).slice(0, 12);
+    const drawId = (await sha256Hex(result.provenance.raw)).slice(0, 12);
     _lastDraw = {
       deckId: _deck,
       spread: _useCustom ? 'custom' : _spread,
@@ -390,14 +400,17 @@ async function doDraw(rootEl) {
       id: drawId,
     };
   } catch (e) {
-    toast(`Draw failed: ${e.message || e}`, 'danger');
+    if (_ctx) toast(`Draw failed: ${e.message || e}`, 'danger');
     console.error('oracle draw failed', e);
   }
   _drawing = false;
   _drawingStatus = '';
+  if (!_ctx) return;
   render(rootEl);
   // Smooth-scroll the first card panel into view so the reveal is obvious.
-  setTimeout(() => {
+  _revealTimer = setTimeout(() => {
+    _revealTimer = null;
+    if (!_ctx) return;
     const first = document.querySelector('.oracle-result .oracle-card');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 80);

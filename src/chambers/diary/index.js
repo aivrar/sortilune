@@ -7,8 +7,9 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { localDateKey, humanDate, hexToBytes } from '../../lib/format.js';
+import { localDateKey, hexToBytes } from '../../lib/format.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
+import { convert } from '../../lib/entropy/convert.js';
 
 const meta = CHAMBER_BY_ID['diary'];
 export const id = 'diary';
@@ -33,13 +34,21 @@ let _entriesIndex = {};       // date → { hasPrompt, hasText }
 
 export async function mount(rootEl, ctx) {
   _ctx = ctx;
+  const previousToday = _today;
+  _today = localDateKey();
+  if (_selectedDate === previousToday) _selectedDate = _today;
   await loadLibraries();
   hydrateFromLocal();
   render(rootEl);
 }
 
-export function unmount() {
-  if (_saveTimer) clearTimeout(_saveTimer);
+export async function unmount() {
+  if (_saveTimer) {
+    clearTimeout(_saveTimer);
+    _saveTimer = null;
+    persistEntry(_selectedDate, _entryText);
+    if (_todayPrompt) await saveToArchive({ silent: true });
+  }
   _ctx = null;
 }
 
@@ -192,7 +201,7 @@ function buildEntryArea() {
   return h('section', { class: 'diary-entry-area' }, [
     h('div', { class: 'spread' }, [
       h('div', { class: 'label' }, ['Entry']),
-      h('div', { class: 'small muted' }, ['autosaves locally · written to archive on save']),
+      h('div', { class: 'small muted' }, ['autosaves locally and to archive']),
     ]),
     h('textarea', {
       class: 'textarea diary-textarea',
@@ -227,9 +236,14 @@ function buildTimeline(rootEl) {
   ]);
 }
 
-function switchDate(rootEl, date) {
+async function switchDate(rootEl, date) {
   // Persist any pending in-flight text
-  if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; persistEntry(_selectedDate, _entryText); }
+  if (_saveTimer) {
+    clearTimeout(_saveTimer);
+    _saveTimer = null;
+    persistEntry(_selectedDate, _entryText);
+    if (_todayPrompt) await saveToArchive({ silent: true });
+  }
   _selectedDate = date;
   hydrateFromLocal();
   render(rootEl);
@@ -239,9 +253,10 @@ function onInputEntry(val) {
   _entryText = val;
   _entriesIndex[_selectedDate] = { ..._entriesIndex[_selectedDate], hasText: !!val };
   if (_saveTimer) clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(() => {
+  _saveTimer = setTimeout(async () => {
     persistEntry(_selectedDate, _entryText);
     _saveTimer = null;
+    if (_todayPrompt) await saveToArchive({ silent: true });
   }, 1500);
 }
 
@@ -250,19 +265,17 @@ async function doDraw(rootEl) {
   _drawing = true;
   render(rootEl);
   try {
-    // 16 bytes used for the prompt's components (well within one pulse).
-    const result = await _ctx.entropy.request({ kind: 'bytes', count: 16, source: 'nist-beacon' });
-    const bytes = Array.isArray(result.value) ? result.value : (result.value instanceof Uint8Array ? Array.from(result.value) : [result.value]);
-    // Fallback if returned as a single byte
+    // Allocate independent byte windows and use the engine's unbiased converter.
+    const result = await _ctx.entropy.request({ kind: 'bytes', count: 64, source: 'nist-beacon' });
     const rawBytes = hexToBytes(result.provenance.raw);
 
-    const qIdx = rawBytes.length >= 2 ? ((rawBytes[0] << 8) | rawBytes[1]) % Math.max(1, _prompts.length) : 0;
-    const wIdx = rawBytes.length >= 4 ? ((rawBytes[2] << 8) | rawBytes[3]) % Math.max(1, _words.length) : 0;
-    const number = rawBytes.length >= 5 ? (rawBytes[4] % 100) + 1 : 0;
-    const dirIdx = rawBytes.length >= 6 ? rawBytes[5] % DIRECTIONS.length : 0;
-    const r = rawBytes[6] ?? 128;
-    const g = rawBytes[7] ?? 128;
-    const b = rawBytes[8] ?? 128;
+    const qIdx = _prompts.length ? convert(rawBytes.subarray(0, 8), { kind: 'integer', range: [0, _prompts.length - 1] }).value : 0;
+    const wIdx = _words.length ? convert(rawBytes.subarray(8, 16), { kind: 'integer', range: [0, _words.length - 1] }).value : 0;
+    const number = convert(rawBytes.subarray(16, 24), { kind: 'integer', range: [1, 100] }).value;
+    const dirIdx = convert(rawBytes.subarray(24, 32), { kind: 'integer', range: [0, DIRECTIONS.length - 1] }).value;
+    const r = rawBytes[32] ?? 128;
+    const g = rawBytes[33] ?? 128;
+    const b = rawBytes[34] ?? 128;
     const color = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
     const question = _prompts.length ? _prompts[qIdx] : 'What did today insist on, that you almost overlooked?';
     const word = _words.length ? _words[wIdx] : 'lacuna';
@@ -278,13 +291,14 @@ async function doDraw(rootEl) {
     persistPrompt(_selectedDate, _todayPrompt);
     _entriesIndex[_selectedDate] = { ...(_entriesIndex[_selectedDate] || {}), hasPrompt: true };
   } catch (e) {
-    toast(`Draw failed: ${e.message || e}`, 'danger');
+    if (_ctx) toast(`Draw failed: ${e.message || e}`, 'danger');
   }
   _drawing = false;
+  if (!_ctx) return;
   render(rootEl);
 }
 
-async function saveToArchive() {
+async function saveToArchive({ silent = false } = {}) {
   if (!_ctx?.archive || !_todayPrompt) return;
   const rel = `archive/diary/${_selectedDate}.md`;
   const frontmatter = [
@@ -312,9 +326,9 @@ async function saveToArchive() {
 
   try {
     await _ctx.archive.writeText(rel, frontmatter + '\n' + (_entryText || ''));
-    toast(`Saved → ${rel}`, 'success');
+    if (!silent) toast(`Saved → ${rel}`, 'success');
   } catch (e) {
-    toast(`Save failed: ${e.message || e}`, 'danger');
+    toast(`${silent ? 'Autosave' : 'Save'} failed: ${e.message || e}`, 'danger');
   }
 }
 

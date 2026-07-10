@@ -6,7 +6,7 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem } from './_shared.js';
+import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
 
 export const id = 'coin';
 export const label = 'Coin';
@@ -85,6 +85,7 @@ export async function mount(rootEl, ctx, opts) {
       buildProvenance(r.provenance),
       h('div', { class: 'row center', style: { gap: '12px' } }, [
         h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
+        receiptButton(ceremony, { type: 'coin', summary: `Coin flip: ${r.side}`, drawn_at: r.drawn_at, provenance: r.provenance }),
       ]),
     ]);
   }

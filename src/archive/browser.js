@@ -5,16 +5,25 @@
  */
 
 import { h, clear } from '../lib/dom.js';
-import { listDir, readJSON, readText, archiveRoot, isAvailable } from '../lib/fs.js';
-import { humanDate, shortHash } from '../lib/format.js';
+import { listDir, readJSON, readText, archiveRoot, isAvailable, revealArchive } from '../lib/fs.js';
+import { humanDate } from '../lib/format.js';
+import { toast } from '../lib/notify.js';
+import { normalizeLegacyDiary, normalizeLegacyJson } from './legacy.js';
+
+export const id = 'archive';
 
 const CHAMBER_DIRS = ['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery'];
 
 let _rootEl = null;
 let _items = [];
 let _filterChamber = 'all';
+let _filterSource = 'all';
+let _dateFrom = '';
+let _dateTo = '';
+let _search = '';
 let _loading = false;
 let _selectedItem = null;
+let _loadErrors = 0;
 
 export async function mount(rootEl) {
   _rootEl = rootEl;
@@ -28,7 +37,9 @@ export function unmount() {
 }
 
 async function load() {
+  const selectedPath = _selectedItem?.path || null;
   _loading = true;
+  _loadErrors = 0;
   render();
   _items = [];
   if (!(await isAvailable())) {
@@ -46,31 +57,14 @@ async function load() {
           try {
             const data = await readJSON(fullPath);
             if (!data) continue;
-            _items.push({
-              chamber: dir,
-              filename: e.name,
-              path: fullPath,
-              summary: data.human_summary || `${data.type || dir} entry`,
-              type: data.type || dir,
-              at: data.drawn_at || data.sealed_at || data.started_at || extractDate(e.name),
-              data,
-            });
-          } catch {}
+            _items.push(normalizeLegacyJson(dir, e.name, fullPath, data));
+          } catch { _loadErrors++; }
         } else if (e.name.endsWith('.md') && dir === 'diary') {
           try {
             const text = await readText(fullPath);
             if (text == null) continue;
-            const { meta, body } = parseFrontmatter(text);
-            _items.push({
-              chamber: dir,
-              filename: e.name,
-              path: fullPath,
-              summary: meta.question ? `Diary: "${truncate(meta.question, 60)}"` : `Diary entry for ${meta.date || e.name.replace('.md', '')}`,
-              type: 'diary-entry',
-              at: meta.drawn_at || meta.date || extractDate(e.name),
-              data: { ...meta, body, type: 'diary-entry' },
-            });
-          } catch {}
+            _items.push(normalizeLegacyDiary(e.name, fullPath, text));
+          } catch { _loadErrors++; }
         }
       }
     } catch {
@@ -78,6 +72,7 @@ async function load() {
     }
   }
   _items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  _selectedItem = selectedPath ? _items.find((item) => item.path === selectedPath) || null : null;
   _loading = false;
   render();
 }
@@ -94,7 +89,10 @@ function render() {
           _loading ? 'reading…' : `${_items.length} item${_items.length === 1 ? '' : 's'} across all chambers`,
         ]),
       ]),
-      h('button', { class: 'btn btn-ghost', onclick: () => load() }, ['Reload']),
+      h('div', { class: 'row' }, [
+        h('button', { class: 'btn btn-ghost', onclick: openArchiveFolder }, ['Open folder']),
+        h('button', { class: 'btn btn-ghost', onclick: () => load() }, ['Reload']),
+      ]),
     ]),
     h('div', { class: 'archive-filter row' }, [
       h('span', { class: 'label', style: { marginBottom: 0 } }, ['Filter']),
@@ -106,6 +104,38 @@ function render() {
         }, [c]))
       ),
     ]),
+    h('div', { class: 'archive-filter row', style: { flexWrap: 'wrap' } }, [
+      h('input', {
+        class: 'input', type: 'search', placeholder: 'Search archive', value: _search,
+        'data-archive-search': 'true',
+        style: { maxWidth: '260px' },
+        oninput: (e) => {
+          _search = e.target.value;
+          const caret = e.target.selectionStart;
+          render();
+          const replacement = _rootEl?.querySelector('[data-archive-search="true"]');
+          replacement?.focus();
+          replacement?.setSelectionRange?.(caret, caret);
+        },
+      }),
+      h('select', {
+        class: 'select', value: _filterSource, style: { maxWidth: '240px' },
+        onchange: (e) => { _filterSource = e.target.value; render(); },
+      }, sourceOptions().map(([value, label]) => h('option', {
+        value, selected: value === _filterSource ? true : null,
+      }, [label]))),
+      h('label', { class: 'row small muted' }, ['From', h('input', {
+        class: 'input', type: 'date', value: _dateFrom,
+        onchange: (e) => { _dateFrom = e.target.value; render(); },
+      })]),
+      h('label', { class: 'row small muted' }, ['To', h('input', {
+        class: 'input', type: 'date', value: _dateTo,
+        onchange: (e) => { _dateTo = e.target.value; render(); },
+      })]),
+    ]),
+    _loadErrors ? h('p', { class: 'small bad' }, [
+      `${_loadErrors} archive file${_loadErrors === 1 ? '' : 's'} could not be read. The files were left untouched.`,
+    ]) : null,
     h('div', { class: 'archive-body' }, [
       buildTimeline(),
       _selectedItem ? buildDetail() : h('aside', { class: 'archive-detail-empty muted small center' }, ['Pick an item to see details.']),
@@ -114,10 +144,26 @@ function render() {
   _rootEl.appendChild(frame);
 }
 
+async function openArchiveFolder() {
+  try {
+    const path = await revealArchive();
+    toast(`Opened ${path}`, 'success');
+  } catch (e) {
+    toast(`Could not open archive: ${e.message || e}`, 'danger');
+  }
+}
+
 function buildTimeline() {
-  const filtered = _filterChamber === 'all'
-    ? _items
-    : _items.filter((it) => it.chamber === _filterChamber);
+  const query = _search.trim().toLowerCase();
+  const filtered = _items.filter((it) => {
+    if (_filterChamber !== 'all' && it.chamber !== _filterChamber) return false;
+    if (_filterSource !== 'all' && sourceForItem(it) !== _filterSource) return false;
+    const date = String(it.at || '').slice(0, 10);
+    if (_dateFrom && date < _dateFrom) return false;
+    if (_dateTo && date > _dateTo) return false;
+    if (query && !`${it.summary} ${it.type} ${it.filename}`.toLowerCase().includes(query)) return false;
+    return true;
+  });
 
   if (_loading) {
     return h('div', { class: 'archive-list' }, [h('div', { class: 'loading-line' })]);
@@ -131,12 +177,33 @@ function buildTimeline() {
   }
   return h('ul', { class: 'archive-list' }, filtered.map((it) => h('li', {
     class: 'archive-row' + (_selectedItem?.path === it.path ? ' active' : ''),
+    role: 'button',
+    tabindex: 0,
     onclick: () => { _selectedItem = it; render(); },
+    onkeydown: (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        _selectedItem = it;
+        render();
+      }
+    },
   }, [
     h('span', { class: 'archive-chamber mono small' }, [it.chamber]),
     h('span', { class: 'archive-summary' }, [it.summary]),
     h('span', { class: 'archive-time small muted mono' }, [it.at ? humanDate(it.at) : '—']),
   ])));
+}
+
+function sourceOptions() {
+  const sources = new Set(_items.map(sourceForItem).filter(Boolean));
+  return [['all', 'All sources'], ...Array.from(sources).sort().map((source) => [source, source])];
+}
+
+function sourceForItem(item) {
+  return item.data?.provenance?.source_id
+    || item.data?.cards?.[0]?.provenance?.source_id
+    || item.data?.prompt?.provenance?.source_id
+    || '';
 }
 
 function buildDetail() {
@@ -163,27 +230,7 @@ function buildDetail() {
   ]);
 }
 
-function parseFrontmatter(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) return { meta: {}, body: text };
-  const meta = {};
-  for (const line of m[1].split('\n')) {
-    const mm = line.match(/^(\w+):\s*(.*)$/);
-    if (!mm) continue;
-    let v = mm[2].trim();
-    // strip surrounding quotes
-    if (v.startsWith('"') && v.endsWith('"')) {
-      try { v = JSON.parse(v); } catch {}
-    }
-    meta[mm[1]] = v;
-  }
-  return { meta, body: m[2].trim() };
-}
-
-function truncate(s, n) { return String(s).length <= n ? s : String(s).slice(0, n - 1) + '…'; }
-function extractDate(filename) {
-  const m = String(filename).match(/^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d+Z)/);
-  if (m) return m[1].replace(/-(\d{2})-(\d{2})-(\d+)Z/, ':$1:$2.$3Z');
-  const d = String(filename).match(/^(\d{4}-\d{2}-\d{2})/);
-  return d ? d[1] + 'T00:00:00Z' : '';
+function truncate(value, length) {
+  const text = String(value);
+  return text.length <= length ? text : `${text.slice(0, length - 1)}…`;
 }

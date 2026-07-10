@@ -1,0 +1,49 @@
+{
+  "schema": "sortilune.phase0-startup-measurement",
+  "schema_version": 1,
+  "measured_at_utc": "2026-07-10T22:52:58.8038989Z",
+  "reference_os": "Microsoft Windows 10 Pro 10.0.19045 x64",
+  "executable_bytes": 6413824,
+  "samples": [
+    {
+      "sample": 1,
+      "classification": "first-after-build",
+      "process_to_window_ms": 519.37,
+      "working_set_bytes": 21385216,
+      "private_memory_bytes": 4849664
+    },
+    {
+      "sample": 2,
+      "classification": "warm",
+      "process_to_window_ms": 95.63,
+      "working_set_bytes": 21467136,
+      "private_memory_bytes": 4812800
+    },
+    {
+      "sample": 3,
+      "classification": "warm",
+      "process_to_window_ms": 68.97,
+      "working_set_bytes": 21397504,
+      "private_memory_bytes": 4796416
+    },
+    {
+      "sample": 4,
+      "classification": "warm",
+      "process_to_window_ms": 80.54,
+      "working_set_bytes": 21446656,
+      "private_memory_bytes": 4857856
+    },
+    {
+      "sample": 5,
+      "classification": "warm",
+      "process_to_window_ms": 155.76,
+      "working_set_bytes": 21368832,
+      "private_memory_bytes": 4837376
+    }
+  ],
+  "warm_process_to_window_average_ms": 100.22,
+  "warm_process_to_window_max_ms": 155.76,
+  "idle_working_set_average_bytes": 21413069,
+  "idle_private_memory_average_bytes": 4830822,
+  "measurement_semantics": "Process start until MainWindowHandle became non-zero; memory sampled after three idle seconds. This is not a visual-ready metric."
+}

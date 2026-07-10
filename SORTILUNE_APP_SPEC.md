@@ -1,4 +1,6 @@
-# Sortilune — Build Specification
+# Sortilune — Original Build Specification
+
+> **Security correction (July 2026):** This is a historical design document. The timestamp construction originally proposed for The Beacon does not prove when text existed because the pulse is public before the entry hash is created and the hash is not externally committed. The shipped chamber is now described only as a reproducible public-pulse checksum. Current behavior and security claims are defined by the README and wiki, not the superseded claims in section 4.7 below.
 
 A desktop application that lets the user consult, decide, journal, and create with **physical randomness**: numbers drawn from atmospheric noise, quantum vacuum fluctuations, atomic clocks, public-beacon timestamps, planetary weather, and seismic activity. Every result the app produces is traceable to a real-world source. The randomness isn't an implementation detail — it's the entire point.
 

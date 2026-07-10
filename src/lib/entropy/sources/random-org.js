@@ -9,10 +9,10 @@ export const id = 'random-org';
 export const displayName = 'random.org Atmospheric Noise';
 export const flavor = 'atmospheric';
 
-export async function fetchRaw(byteCount) {
+export async function fetchRaw(byteCount, { signal } = {}) {
   const n = Math.max(1, byteCount | 0);
   const url = `https://www.random.org/integers/?num=${n}&min=0&max=255&col=1&base=10&format=plain&rnd=new`;
-  const text = await fetchText(url);
+  const text = await fetchText(url, { signal });
   if (/Error/i.test(text)) {
     throw new Error(`random.org returned an error response: ${text.slice(0, 80)}`);
   }

@@ -159,7 +159,7 @@ const PREFERRED_ORDER = [
 ];
 ```
 
-For `source: 'preferred'`, the engine tries each in order, catching errors and continuing. For an explicit source ID, the chosen source is tried first, then the rest of the chain as a safety net (except `system` — explicit `system` skips fallback entirely).
+For `source: 'preferred'`, the engine tries each enabled source in order, catching errors and continuing. The preferred source can be moved to the front in Settings. An explicit source ID is strict: if that source is disabled or unavailable, the request fails instead of silently switching. Callers must opt into `fallback: true` when their UI explicitly promises “if available.”
 
 The user can disable any source in **Settings → Entropy sources**. Disabled sources are filtered out of the chain before each request. `system` is always at the bottom; if you disable everything else, you get honest local randomness with appropriate labeling.
 
@@ -246,12 +246,12 @@ Writing a new source is six fields and one function. See [`src/lib/entropy/sourc
 
 ## Dev test page
 
-`src/test-entropy.html` is a developer-only page that lets you exercise the engine directly: test all sources, draw integers in arbitrary ranges, run the conversion suite. It ships with the .exe but is not surfaced in the normal user navigation; reach it via the dev server or by navigating directly in DevTools.
+`src/test-entropy.html` is a developer-only page that lets you exercise the engine directly: test all sources, draw integers in arbitrary ranges, and run the conversion suite. It is available from the Vite development server and is not included in the production entry bundle.
 
 ---
 
 ## Related
 
-- [The Beacon](The-Beacon) — the chamber that *requires* NIST (no fallback) for cryptographic anchoring
+- [The Beacon](The-Beacon) — the chamber that requires NIST (no fallback) for a reproducible public-pulse checksum
 - [The Archive](The-Archive) — how provenance objects get written to disk
 - [FAQ — "Why these sources?"](FAQ#why-these-sources)

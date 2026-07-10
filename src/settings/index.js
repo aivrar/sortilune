@@ -6,24 +6,54 @@ import { h, clear } from '../lib/dom.js';
 import { getState, setState } from '../lib/state.js';
 import entropy from '../lib/entropy/index.js';
 import { humanDate } from '../lib/format.js';
+import { revealArchive } from '../lib/fs.js';
+import { toast } from '../lib/notify.js';
 
 const SOURCE_IDS = ['nist-beacon', 'usgs-seismic', 'open-meteo', 'random-org', 'anu-quantum', 'system'];
 
 let _root = null;
 let _testing = false;
 let _statusByID = {};
+let _previousFocus = null;
 
 export function open() {
   if (_root) return;
+  _previousFocus = document.activeElement;
   _root = document.createElement('div');
   _root.className = 'settings-overlay';
   _root.addEventListener('click', (e) => { if (e.target === _root) close(); });
+  document.addEventListener('keydown', onDialogKeydown);
   document.body.appendChild(_root);
   render();
+  _root.querySelector('.settings-panel')?.focus();
 }
 
 export function close() {
-  if (_root) { _root.remove(); _root = null; }
+  if (_root) {
+    _root.remove();
+    _root = null;
+    document.removeEventListener('keydown', onDialogKeydown);
+    _previousFocus?.focus?.();
+    _previousFocus = null;
+  }
+}
+
+function onDialogKeydown(event) {
+  if (!_root) return;
+  if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+  if (event.key !== 'Tab') return;
+  const focusable = Array.from(_root.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+    .filter((el) => !el.disabled);
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!focusable.includes(document.activeElement)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+    return;
+  }
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 }
 
 function render() {
@@ -32,16 +62,44 @@ function render() {
   const state = getState();
   const status = entropy.getSourceStatus();
   for (const s of status) _statusByID[s.id] = s;
-  const panel = h('div', { class: 'settings-panel' }, [
+  const panel = h('div', {
+    class: 'settings-panel',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-labelledby': 'settings-title',
+    tabindex: -1,
+  }, [
     h('div', { class: 'spread' }, [
-      h('h2', { class: 'chamber-title' }, ['Settings']),
-      h('button', { class: 'btn btn-ghost btn-icon', onclick: close, title: 'Close' }, ['×']),
+      h('h2', { class: 'chamber-title', id: 'settings-title' }, ['Settings']),
+      h('button', { class: 'btn btn-ghost btn-icon', onclick: close, title: 'Close', 'aria-label': 'Close settings' }, ['×']),
     ]),
 
     section('Entropy sources', [
       h('p', { class: 'muted small' }, [
         'NIST is the gold standard for provenance and should always be enabled. ',
         'Disable any source you don’t want consulted as part of the fallback chain.',
+      ]),
+      h('label', { class: 'stack-1', style: { marginBottom: '14px' } }, [
+        h('span', { class: 'label' }, ['Preferred source']),
+        h('select', {
+          class: 'select',
+          value: state.preferredEntropySource,
+          onchange: (e) => {
+            setState({ preferredEntropySource: e.target.value });
+            entropy.setPreferred?.(e.target.value);
+          },
+        }, [
+          ['preferred', 'Automatic priority'],
+          ['nist-beacon', 'NIST Beacon'],
+          ['usgs-seismic', 'USGS earthquakes'],
+          ['open-meteo', 'Open-Meteo weather'],
+          ['random-org', 'random.org'],
+          ['anu-quantum', 'ANU Quantum'],
+          ['system', 'System randomness'],
+        ].map(([value, label]) => h('option', {
+          value,
+          selected: value === state.preferredEntropySource ? true : null,
+        }, [label]))),
       ]),
       h('ul', { class: 'sources-list' },
         SOURCE_IDS.map((id) => {
@@ -107,6 +165,7 @@ function render() {
       h('p', { class: 'small muted' }, [
         'Files are plain JSON and Markdown — readable in any editor even without Sortilune installed.',
       ]),
+      h('button', { class: 'btn', onclick: openArchiveFolder }, ['Open archive folder']),
     ]),
 
     section('About', [
@@ -115,7 +174,7 @@ function render() {
         ' — moon-cast lots, divination by physical randomness.',
       ]),
       h('p', { class: 'small muted' }, [
-        'No telemetry. No cloud. No accounts. The app phones home zero times after install.',
+        'No telemetry, accounts, or Sortilune-operated cloud. Network access is limited to the credited public entropy and planetary-data services.',
       ]),
       h('h4', { style: { marginTop: '16px' } }, ['Credits']),
       h('p', { class: 'small' }, [
@@ -153,4 +212,13 @@ async function testSources() {
   }
   _testing = false;
   render();
+}
+
+async function openArchiveFolder() {
+  try {
+    const path = await revealArchive();
+    toast(`Opened ${path}`, 'success');
+  } catch (e) {
+    toast(`Could not open archive: ${e.message || e}`, 'danger');
+  }
 }

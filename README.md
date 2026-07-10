@@ -2,7 +2,7 @@
 
 ![Sortilune — Oracle landing](screenshots/00-hero-oracle-intro.png)
 
-**Desktop divination by physical randomness** — Tarot, I-Ching, Runes, a custom cosmic deck, a decision-maker with cryptographic certificates, a daily journal anchored to a NIST beacon pulse, a generative artwork studio, a live planetary soundscape, and a tamper-evident timestamp tool. Every random value is traceable to a real-world source: atmospheric noise, quantum vacuum fluctuations, atomic clocks, public-beacon timestamps, planetary weather, seismic activity. No install. No accounts. No telemetry. **One 6 MB .exe.**
+**Desktop divination by physical randomness** — Tarot, I-Ching, Runes, a custom cosmic deck, decision receipts, a daily journal driven by a NIST beacon pulse, a generative artwork studio, a live planetary soundscape, and a public-pulse checksum tool. Every random value carries source provenance: atmospheric noise, quantum vacuum fluctuations, public-beacon values, planetary weather, seismic activity, or the local system fallback. No accounts and no telemetry. **One small desktop app.**
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
@@ -23,12 +23,12 @@ The name *Sortilune* (sortilege + lune) means "moon-cast lots" — divination by
 | Chamber | What it does | Sources used |
 |---------|-------------|--------------|
 | **The Oracle** | Daily card-style draw from Tarot (78), I-Ching (64), Runes (24), or an original Cosmic deck (36). Each draw renders a unique entropy-seeded SVG illustration. | NIST Beacon, fallback chain |
-| **The Decider** | Make a choice with full provenance. *High-stakes* mode pins NIST Beacon for cryptographic anchoring. Export the result as a 1600×1000 PNG **Decision Certificate**. Re-rolls are saved too — honesty stays in the archive. | NIST Beacon (high-stakes) or user-pinned |
+| **The Decider** | Make a choice with full provenance. *High-stakes* mode strictly requires NIST and fails rather than falling back. Export a 1600×1000 PNG decision receipt; full data stays in archive JSON. Re-rolls are preserved. | NIST Beacon (high-stakes) or user-pinned |
 | **The Diary** | Daily journal where each day's entry is anchored to a NIST pulse that hands you a *question* (one of 206 reflective prompts), a *word* (one of 658 evocative single words), a *number* 1–100, a *color*, and a *cardinal direction* to write against. Markdown autosave to plain `.md` files. | NIST Beacon |
 | **The Constraint** | A short discipline drawn at random — Oblique-Strategies-style. ~250 items across creative / behavioral / perceptual / linguistic / whimsical categories. Accept, pass, or close — both accepts and passes are archived. | Preferred chain |
 | **The Canvas** | Generative scientific-illustration artwork: constellation, stellar spectrum, particle traces, Lissajous, Voronoi cells, wave interference. Six generators. 4K PNG export. Set as desktop wallpaper. | Quantum (preferred), full chain |
 | **The Symphony** | Live ambient soundscape from planetary activity. Earthquakes trigger sine tones (depth → pitch, magnitude → loudness, longitude → stereo pan). Wind speed modulates a low pad's filter. NIST pulses ring as bell-like chimes. World map shows it all. | USGS, Open-Meteo, NIST (live polling) |
-| **The Beacon** | Cryptographically tamper-evident timestamp. Write a prediction, vow, or decision. *Seal* it: SHA-256 of `(your text + the current NIST pulse value)` becomes your entry hash. Anyone, anytime, can re-fetch that pulse from NIST's public archive and verify your hash. Proves *when*, not *what*. | NIST Beacon (mandatory) |
+| **The Beacon** | Creates a reproducible SHA-256 checksum from `(your text + a current NIST pulse value)`. Re-fetching the pulse can confirm internal consistency. It does **not** prove when the text was created and is not an adversarial timestamp. | NIST Beacon (mandatory) |
 | **The Lottery** | Six pickers: coin, dice, wheel, name-picker, random number, list shuffle. Three ceremony levels: Quick / Ritual / Receipt. Recent rolls visible in a session panel. | Preferred chain |
 
 ### The Entropy Engine
@@ -70,7 +70,7 @@ Each chamber gets a subfolder. JSON files have a `human_summary` field at the to
 | | |
 |---|---|
 | ![Oracle](screenshots/01-oracle-cosmic.png) | ![Decider](screenshots/07-decider.png) |
-| **The Oracle** drawing a Cosmic card. Real NIST pulse signature in the provenance. | **The Decider** in high-stakes mode. NIST-anchored. Exportable as a PNG certificate. |
+| **The Oracle** drawing a Cosmic card. Real NIST pulse metadata in the provenance. | **The Decider** in high-stakes mode. Strictly NIST-sourced and exportable as a PNG receipt. |
 | ![Diary](screenshots/08-diary.png) | ![Constraint](screenshots/09-constraint.png) |
 | **The Diary** with the day's five-part prompt (question/word/number/direction/color). | **The Constraint** drawn from the Whimsical category. |
 | ![Canvas](screenshots/10-canvas-constellation.png) | ![Symphony](screenshots/13-symphony.png) |
@@ -84,7 +84,7 @@ Each chamber gets a subfolder. JSON files have a `human_summary` field at the to
 
 ### 1. Download
 
-Grab `sortilune.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest), or use the one in this repo's root (`sortilune.exe`, 6.13 MB).
+Grab `sortilune.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest), or build a fresh portable executable from source.
 
 ### 2. Run
 
@@ -97,7 +97,7 @@ That's it. No install, no admin rights, no system Python, no Docker, no account.
 ### 3. First-time use
 
 - The Oracle is the default landing chamber. Pick a deck (Tarot / I-Ching / Runes / Cosmic), then click **Draw**.
-- Hit **F12** any time to open DevTools and inspect what's happening under the hood.
+- For development inspection, run `npm run tauri:dev`; production builds intentionally disable DevTools.
 - Open **Settings** (gear icon top-right) → **Test all sources** to verify the entropy sources are reachable from your network.
 - Switch themes via the sun/moon/contrast pills in the topbar.
 

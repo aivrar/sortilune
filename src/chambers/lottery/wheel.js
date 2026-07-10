@@ -4,7 +4,7 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem } from './_shared.js';
+import { settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
 
 export const id = 'wheel';
 export const label = 'Wheel';
@@ -49,10 +49,18 @@ export async function mount(rootEl, ctx, opts) {
       const result = await ctx.entropy.request({ kind: 'integer', range: [0, items.length - 1], source: 'preferred' });
       const winnerIdx = result.value;
       const segAngle = 360 / items.length;
-      const targetDeg = 360 * 4 + (360 - (winnerIdx * segAngle + segAngle / 2));
+      const previousRotation = rotation;
+      const desiredAngle = (360 - (winnerIdx * segAngle + segAngle / 2)) % 360;
+      const currentAngle = ((previousRotation % 360) + 360) % 360;
+      const landingDelta = (desiredAngle - currentAngle + 360) % 360;
+      const targetDeg = previousRotation + (360 * 4) + landingDelta;
       rotation = targetDeg;
       render();
-      await new Promise((r) => setTimeout(r, ceremony === 'quick' ? 100 : 1800));
+      const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 0
+        : (ceremony === 'quick' ? 100 : 1800);
+      animateWheel(rootEl, previousRotation, targetDeg, duration);
+      await new Promise((r) => setTimeout(r, duration));
       last = {
         items: items.slice(),
         winner: items[winnerIdx],
@@ -90,6 +98,7 @@ export async function mount(rootEl, ctx, opts) {
       buildProvenance(r.provenance),
       h('div', { class: 'row center' }, [
         h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
+        receiptButton(ceremony, { type: 'wheel', summary: `Wheel landed on: ${r.winner}`, drawn_at: r.drawn_at, provenance: r.provenance }),
       ]),
     ]);
   }
@@ -105,10 +114,25 @@ export async function mount(rootEl, ctx, opts) {
   render();
 }
 
+function animateWheel(rootEl, from, to, duration) {
+  const group = rootEl.querySelector('.wheel-svg g');
+  if (!group) return;
+  group.style.transition = 'none';
+  group.style.transform = `rotate(${from}deg)`;
+  if (duration === 0) {
+    group.style.transform = `rotate(${to}deg)`;
+    return;
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    group.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0.95, 0.32, 1)`;
+    group.style.transform = `rotate(${to}deg)`;
+  }));
+}
+
 export function unmount() { /* */ }
 
 function parseList(text) {
-  return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 100);
 }
 
 function wheelSVG(items, rotation, winner) {
@@ -139,7 +163,7 @@ function wheelSVG(items, rotation, winner) {
       transform="rotate(${midA + 90} ${lx.toFixed(1)} ${ly.toFixed(1)})">${escape(items[i])}</text>`);
   }
   return svg(`<svg viewBox="0 0 300 320" class="wheel-svg">
-    <g style="transform-origin:${cx}px ${cy}px;transform:rotate(${rotation}deg);transition:transform 1.6s cubic-bezier(0.2, 0.95, 0.32, 1);">
+    <g style="transform-origin:${cx}px ${cy}px;transform:rotate(${rotation}deg);">
       <circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="var(--border)" stroke-width="1"/>
       ${segs.join('')}
       <circle cx="${cx}" cy="${cy}" r="14" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>

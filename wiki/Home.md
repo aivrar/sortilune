@@ -24,7 +24,7 @@ This wiki is the long-form reference. The short version is the [README](https://
 | [The Constraint](The-Constraint) | A small discipline drawn at random |
 | [The Canvas](The-Canvas) | Generative scientific artwork from real entropy |
 | [The Symphony](The-Symphony) | Live ambient sound from planetary activity |
-| [The Beacon](The-Beacon) | Cryptographically tamper-evident timestamps |
+| [The Beacon](The-Beacon) | Reproducible checksums bound to public NIST pulses; not a trusted timestamp |
 | [The Lottery](The-Lottery) | Coins, dice, wheels, name pickers |
 
 ## Reference

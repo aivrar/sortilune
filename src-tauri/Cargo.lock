@@ -3229,6 +3229,7 @@ dependencies = [
  "tauri-plugin-fs",
  "tauri-plugin-http",
  "wallpaper",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

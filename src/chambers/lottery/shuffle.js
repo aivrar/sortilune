@@ -4,7 +4,7 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem } from './_shared.js';
+import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
 
 export const id = 'shuffle';
 export const label = 'Shuffle';
@@ -87,6 +87,7 @@ export async function mount(rootEl, ctx, opts) {
       buildProvenance(r.provenance),
       h('div', { class: 'row center' }, [
         h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
+        receiptButton(ceremony, { type: 'shuffle', summary: `Shuffled ${r.count} items: ${r.after.slice(0, 8).join(', ')}`, drawn_at: r.drawn_at, provenance: r.provenance }),
       ]),
     ]);
   }
@@ -105,5 +106,5 @@ export async function mount(rootEl, ctx, opts) {
 export function unmount() { /* */ }
 
 function parseList(text) {
-  return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 1000);
 }

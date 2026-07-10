@@ -1,0 +1,12 @@
+{
+  "human_summary": "Constraint accepted (creative): synthetic constraint",
+  "type": "constraint",
+  "id": "fixture-constraint-0001",
+  "drawn_at": "2024-01-03T00:00:00.000Z",
+  "category": "creative",
+  "text": "Use only synthetic fixture material.",
+  "accepted": true,
+  "passed": false,
+  "disposition_at": "2024-01-03T00:00:01.000Z",
+  "provenance": {"source_id": "fixture-v1", "raw": "03"}
+}

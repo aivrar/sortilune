@@ -1,0 +1,9 @@
+{
+  "human_summary": "Synthetic Canvas pair",
+  "type": "canvas-work",
+  "id": "fixture-canvas-0001",
+  "drawn_at": "2024-01-05T00:00:00.000Z",
+  "generator": "constellation",
+  "svg_path": "archive/canvas/2024-01-05T00-00-00-000Z__work_fixture.svg",
+  "provenance": {"source_id": "fixture-v1", "raw": "05"}
+}

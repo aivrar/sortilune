@@ -9,7 +9,7 @@ Sortilune is a Tauri 2.x desktop app. The frontend is vanilla JS bundled with Vi
 | | Windows | macOS | Linux |
 |---|---------|-------|-------|
 | **Rust** | 1.75+ via [rustup](https://rustup.rs) | same | same |
-| **Node** | 18+ | same | same |
+| **Node** | 20.19+ or 22.12+ | same | same |
 | **C/C++ toolchain** | [Microsoft C++ Build Tools](https://aka.ms/vs/17/release/vs_BuildTools.exe) | `xcode-select --install` | `build-essential` |
 | **System libs** | — | — | `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `libssl-dev` |
 | **WebView at runtime** | WebView2 (preinstalled on Win10 1803+ / Win11) | WKWebView (system) | WebKitGTK (provided by libwebkit2gtk-4.1-dev) |
@@ -36,7 +36,7 @@ npm run tauri:dev
 
 Vite boots a dev server on `localhost:1420`. Tauri compiles the Rust side (slow on first run, fast on subsequent — Rust is incremental) and opens the desktop window pointing at the dev server. Frontend hot-reload works; Rust changes require a re-run.
 
-DevTools: press **F12** inside the running app, or right-click → Inspect.
+DevTools are available in `npm run tauri:dev`. Production builds intentionally disable them.
 
 ---
 
@@ -66,6 +66,7 @@ This additionally produces:
 
 ```
 src-tauri/target/release/bundle/nsis/Sortilune_<version>_x64-setup.exe
+src-tauri/target/release/bundle/msi/Sortilune_<version>_x64_en-US.msi
 ```
 
 The portable .exe is still in `target/release/`.

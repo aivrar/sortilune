@@ -23,17 +23,42 @@ const defaults = {
   starfield: true,
 };
 
+const CHAMBER_IDS = new Set(['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery']);
+const THEME_IDS = new Set(['cosmic-dark', 'cosmic-light', 'high-contrast']);
+const DECK_IDS = new Set(['tarot', 'i-ching', 'runes', 'cosmic']);
+const SOURCE_IDS = new Set(['preferred', ...Object.keys(defaults.enabledSources)]);
+
 let state = load();
 const listeners = new Set();
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...defaults };
-    return { ...defaults, ...JSON.parse(raw) };
+    if (!raw) return normalize(defaults);
+    return normalize(JSON.parse(raw));
   } catch {
-    return { ...defaults };
+    return normalize(defaults);
   }
+}
+
+function normalize(candidate) {
+  const input = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};
+  const enabledInput = input.enabledSources && typeof input.enabledSources === 'object' && !Array.isArray(input.enabledSources)
+    ? input.enabledSources
+    : {};
+  const enabledSources = {};
+  for (const [id, defaultValue] of Object.entries(defaults.enabledSources)) {
+    enabledSources[id] = typeof enabledInput[id] === 'boolean' ? enabledInput[id] : defaultValue;
+  }
+  const normalized = {
+    currentChamber: CHAMBER_IDS.has(input.currentChamber) ? input.currentChamber : defaults.currentChamber,
+    theme: THEME_IDS.has(input.theme) ? input.theme : defaults.theme,
+    lastUsedDeck: DECK_IDS.has(input.lastUsedDeck) ? input.lastUsedDeck : defaults.lastUsedDeck,
+    preferredEntropySource: SOURCE_IDS.has(input.preferredEntropySource) ? input.preferredEntropySource : defaults.preferredEntropySource,
+    enabledSources: Object.freeze(enabledSources),
+    starfield: typeof input.starfield === 'boolean' ? input.starfield : defaults.starfield,
+  };
+  return Object.freeze(normalized);
 }
 
 function persist() {
@@ -50,7 +75,7 @@ export function getState() {
 
 export function setState(patch) {
   const before = state;
-  state = { ...state, ...patch };
+  state = normalize({ ...state, ...patch });
   persist();
   for (const fn of listeners) {
     try { fn(state, before); } catch (e) { console.error('state listener failed', e); }

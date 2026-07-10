@@ -4,7 +4,7 @@
 
 ## What is Sortilune?
 
-A 6 MB portable desktop application with eight chambers, each using real physical randomness (from public scientific services) for a different purpose: card draws, decisions, journaling, generative artwork, cryptographic timestamps, live planetary soundscapes, coin flips, and constraint discipline. The randomness is always traceable to its real-world source, and that provenance is shown to you and archived alongside every result.
+A small portable desktop application with eight chambers, each using physical or system randomness for a different purpose: card draws, decisions, journaling, generative artwork, public-pulse checksums, live planetary soundscapes, coin flips, and constraint discipline. Source provenance is shown and archived alongside saved results.
 
 The name *Sortilune* = sortilege + lune = "moon-cast lots."
 
@@ -38,9 +38,9 @@ See [The Entropy Engine](The-Entropy-Engine) for the priority order and fallback
 
 ## Why not just use the system's `crypto.getRandomValues`?
 
-Sortilune *does* — as the last fallback in its chain, honestly labeled. If you see "Local system randomness (no external source reachable)" in a provenance panel, it means *every external source failed* and Sortilune fell back to your local CSPRNG to give you a value.
+Sortilune *does* — as the last fallback in its chain, honestly labeled. If you see "Local system randomness (no external source reachable)" in a provenance panel, it means either every enabled external source failed or you explicitly selected the System source.
 
-That is the only situation where Sortilune uses system randomness. It is never silently primary, because then the whole premise collapses.
+It is never silently primary. A chamber that explicitly requires a remote source fails closed unless that chamber deliberately opts into fallback.
 
 ---
 

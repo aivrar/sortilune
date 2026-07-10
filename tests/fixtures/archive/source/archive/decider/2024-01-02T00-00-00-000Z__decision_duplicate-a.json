@@ -1,0 +1,11 @@
+{
+  "human_summary": "Decision fixture A",
+  "type": "decider-decision",
+  "id": "fixture-duplicate-id",
+  "drawn_at": "2024-01-02T00:00:00.000Z",
+  "question": "Which synthetic path?",
+  "chosen": "A",
+  "chosen_index": 0,
+  "options": ["A", "B"],
+  "provenance": {"source_id": "fixture-v1", "raw": "01"}
+}

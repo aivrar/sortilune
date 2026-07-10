@@ -1,16 +1,16 @@
 /**
  * The Decider chamber.
  * Pose a question. List options. Pick a source / stakes. Decide.
- * High-stakes mode pins NIST Beacon for cryptographic provenance.
+ * High-stakes mode requires NIST Beacon without silent fallback.
  * Re-rolling is allowed; the previous draw is also saved with a re-roll note.
  */
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { humanDate, fileSafeISO, shortHash } from '../../lib/format.js';
+import { humanDate, fileSafeISO } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
-import { renderCertificate, exportCertificate } from './certificate.js';
+import { exportDecisionReceipt } from './certificate.js';
 
 const meta = CHAMBER_BY_ID['decider'];
 export const id = 'decider';
@@ -29,6 +29,7 @@ let _source = 'preferred';
 let _useWeights = false;
 let _last = null;           // most recent decision result (saved or not)
 let _prior = null;          // previous decision (for re-roll receipt)
+let _deciding = false;
 
 export function mount(rootEl, ctx) {
   _ctx = ctx;
@@ -53,7 +54,8 @@ function render(rootEl) {
       h('span', { class: 'label' }, ['Your question']),
       h('textarea', {
         class: 'textarea', rows: 3, placeholder: 'What needs deciding?',
-        oninput: (e) => { _question = e.target.value; },
+        maxlength: 2000,
+        oninput: (e) => { _question = e.target.value.slice(0, 2000); },
         value: _question,
       }),
     ]),
@@ -69,10 +71,14 @@ function render(rootEl) {
         ]),
       ]),
       h('div', { class: 'option-list' },
-        _options.map((opt, idx) => optionRow(opt, idx, rootEl))
+        _options.map((opt, idx) => optionRow(opt, idx))
       ),
       h('div', { class: 'row', style: { gap: '8px' } }, [
-        h('button', { class: 'btn btn-ghost small', onclick: () => { _options.push({ text: '', weight: 1 }); render(rootEl); } }, ['+ option']),
+        h('button', {
+          class: 'btn btn-ghost small',
+          disabled: _options.length >= 100,
+          onclick: () => { _options.push({ text: '', weight: 1 }); render(rootEl); },
+        }, ['+ option']),
         _options.length > 2
           ? h('button', { class: 'btn btn-ghost small', onclick: () => { _options.pop(); render(rootEl); } }, ['− remove last'])
           : null,
@@ -111,7 +117,8 @@ function render(rootEl) {
       h('button', {
         class: 'btn btn-primary btn-big',
         onclick: () => decide(rootEl),
-      }, [_last ? 'Decide again' : 'Decide']),
+        disabled: _deciding,
+      }, [_deciding ? 'deciding…' : (_last ? 'Decide again' : 'Decide')]),
     ]),
   ]);
 
@@ -132,19 +139,20 @@ function render(rootEl) {
   rootEl.appendChild(frame);
 }
 
-function optionRow(opt, idx, rootEl) {
+function optionRow(opt, idx) {
   return h('div', { class: 'option-row' }, [
     h('span', { class: 'option-tick mono small' }, [String(idx + 1).padStart(2, '0')]),
     h('input', {
       class: 'input', type: 'text', placeholder: `Option ${idx + 1}`,
-      oninput: (e) => { _options[idx].text = e.target.value; },
+      maxlength: 500,
+      oninput: (e) => { _options[idx].text = e.target.value.slice(0, 500); },
       value: opt.text,
     }),
     _useWeights
       ? h('input', {
           class: 'input', type: 'number', min: 1, max: 999, value: String(opt.weight),
           style: { width: '90px' },
-          oninput: (e) => { _options[idx].weight = Math.max(1, parseInt(e.target.value, 10) || 1); },
+          oninput: (e) => { _options[idx].weight = Math.max(1, Math.min(999, parseInt(e.target.value, 10) || 1)); },
         })
       : null,
   ]);
@@ -170,25 +178,43 @@ function buildEmptyResult() {
 }
 
 async function decide(rootEl) {
+  if (_deciding) return;
+  const context = _ctx;
+  if (!context?.entropy || !context?.archive) { toast('Decision services are unavailable', 'danger'); return; }
   const opts = _options.filter((o) => o.text.trim());
   if (opts.length < 2) { toast('Need at least 2 options', 'danger'); return; }
   if (!_question.trim()) { toast('Add a question first', 'danger'); return; }
 
-  // record the prior for re-roll honesty
-  if (_last) _prior = _last;
+  _deciding = true;
+  render(rootEl);
+
+  // Persist the visible result before a re-roll so a later draw cannot erase it.
+  const prior = _last;
+  if (prior) {
+    try {
+      await writeDecision(prior, {
+        outcome_status: 'reroll-pending',
+        rerolled_from: prior.rerolled_from || (_prior ? decisionRef(_prior) : null),
+      }, context.archive);
+    } catch (e) {
+      _deciding = false;
+      if (_ctx) toast(`Could not preserve the previous draw: ${e.message || e}`, 'danger');
+      if (!_ctx) return;
+      render(rootEl);
+      return;
+    }
+  }
 
   try {
     const source = _stakes === 'high' ? 'nist-beacon' : _source;
     let chosenIdx;
     let result;
     if (_useWeights) {
-      // Build a weighted-by-count expansion (each option appears weight times)
-      const expanded = [];
-      opts.forEach((o, i) => { for (let k = 0; k < o.weight; k++) expanded.push(i); });
-      result = await _ctx.entropy.request({ kind: 'integer', range: [0, expanded.length - 1], source });
-      chosenIdx = expanded[result.value];
+      const totalWeight = opts.reduce((sum, option) => sum + option.weight, 0);
+      result = await context.entropy.request({ kind: 'integer', range: [1, totalWeight], source });
+      chosenIdx = weightedIndex(opts, result.value);
     } else {
-      result = await _ctx.entropy.request({ kind: 'integer', range: [0, opts.length - 1], source });
+      result = await context.entropy.request({ kind: 'integer', range: [0, opts.length - 1], source });
       chosenIdx = result.value;
     }
     const chosenText = opts[chosenIdx].text;
@@ -196,29 +222,71 @@ async function decide(rootEl) {
       question: _question,
       options: opts.map((o) => ({ text: o.text, weight: _useWeights ? o.weight : 1 })),
       chosen: chosenText,
+      chosen_index: chosenIdx,
       stakes: _stakes,
       source: result.provenance.source_id,
       drawn_at: new Date().toISOString(),
       provenance: result.provenance,
+      rerolled_from: prior ? decisionRef(prior) : null,
     };
-    decisionInputs.id = await deterministicId(decisionInputs);
+    decisionInputs.verification_hash = await deterministicHash(decisionInputs);
+    decisionInputs.id = decisionInputs.verification_hash.slice(0, 12);
+    _prior = prior;
     _last = decisionInputs;
+
+    if (prior) {
+      try {
+        await writeDecision(prior, {
+          outcome_status: 'rerolled',
+          rerolled_from: prior.rerolled_from || null,
+          rerolled_to: decisionRef(decisionInputs),
+        }, context.archive);
+      } catch (e) {
+        if (_ctx) toast(`New draw completed, but the re-roll link could not be updated: ${e.message || e}`, 'danger');
+      }
+    }
   } catch (e) {
-    toast(`Decide failed: ${e.message || e}`, 'danger');
-    return;
+    if (_ctx) toast(`Decide failed: ${e.message || e}`, 'danger');
+    if (prior) {
+      try {
+        await writeDecision(prior, {
+          outcome_status: 'saved',
+          rerolled_from: prior.rerolled_from || (_prior ? decisionRef(_prior) : null),
+        }, context.archive);
+      } catch (restoreError) {
+        if (_ctx) toast(`Previous draw remains marked pending: ${restoreError.message || restoreError}`, 'danger');
+      }
+    }
   }
+  _deciding = false;
+  if (!_ctx) return;
   render(rootEl);
 }
 
-async function deterministicId(d) {
+export function weightedIndex(options, ticket) {
+  if (!Array.isArray(options) || options.length < 1) throw new TypeError('weighted options must be a non-empty array');
+  const total = options.reduce((sum, option) => {
+    if (!Number.isSafeInteger(option?.weight) || option.weight < 1) throw new TypeError('weights must be positive safe integers');
+    return sum + option.weight;
+  }, 0);
+  if (!Number.isSafeInteger(total) || !Number.isSafeInteger(ticket) || ticket < 1 || ticket > total) {
+    throw new RangeError('weighted ticket is outside the available weight range');
+  }
+  let cursor = ticket;
+  return options.findIndex((option) => {
+    cursor -= option.weight;
+    return cursor <= 0;
+  });
+}
+
+async function deterministicHash(d) {
   const seed = [d.question, JSON.stringify(d.options), d.chosen, d.drawn_at, d.provenance?.raw].join('|');
-  const hex = await sha256Hex(seed);
-  return hex.slice(0, 12);
+  return sha256Hex(seed);
 }
 
 function buildResultPanel(decision, prior, rootEl) {
   const lines = [
-    h('div', { class: 'cert-tagline' }, ['DECISION  CERTIFICATE']),
+    h('div', { class: 'cert-tagline' }, ['DECISION  RECEIPT']),
     h('div', { class: 'spread' }, [
       h('div', { class: 'mono small muted' }, [decision.drawn_at]),
       h('div', { class: 'mono small muted' }, [`id ${decision.id}`]),
@@ -228,10 +296,10 @@ function buildResultPanel(decision, prior, rootEl) {
     h('p', { class: 'cert-question' }, [decision.question]),
     h('div', { class: 'label', style: { marginTop: '20px' } }, ['Options']),
     h('ul', { class: 'cert-options' },
-      decision.options.map((o) => h('li', {
-        class: o.text === decision.chosen ? 'is-chosen' : '',
+      decision.options.map((o, index) => h('li', {
+        class: isChosenOption(decision, o, index) ? 'is-chosen' : '',
       }, [
-        h('span', { class: 'cert-mark' }, [o.text === decision.chosen ? '◆' : '○']),
+        h('span', { class: 'cert-mark' }, [isChosenOption(decision, o, index) ? '◆' : '○']),
         h('span', null, [o.text]),
         o.weight && o.weight !== 1 ? h('span', { class: 'small muted' }, [` · weight ${o.weight}`]) : null,
       ]))
@@ -253,36 +321,56 @@ function buildResultPanel(decision, prior, rootEl) {
     ]) : null,
     h('div', { class: 'row center', style: { marginTop: '20px', gap: '12px' } }, [
       h('button', { class: 'btn', onclick: () => saveDecision(decision, prior) }, ['Save to archive']),
-      h('button', { class: 'btn', onclick: () => exportCertificate(decision) }, ['Export as image']),
+      h('button', { class: 'btn', onclick: () => exportReceipt(decision) }, ['Export receipt image']),
       h('button', { class: 'btn btn-ghost', onclick: () => { _last = null; _prior = null; render(rootEl); } }, ['Clear']),
     ]),
   ];
   return h('div', { class: 'cert reveal' }, lines);
 }
 
+async function exportReceipt(decision) {
+  try {
+    await exportDecisionReceipt(decision);
+  } catch (e) {
+    toast(`Receipt export failed: ${e.message || e}`, 'danger');
+  }
+}
+
+function isChosenOption(decision, option, index) {
+  return Number.isInteger(decision.chosen_index)
+    ? decision.chosen_index === index
+    : option.text === decision.chosen;
+}
+
 async function saveDecision(decision, prior) {
-  if (!_ctx?.archive) return;
+  if (!_ctx?.archive) { toast('Archive not available', 'danger'); return; }
+  try {
+    const rel = await writeDecision(decision, {
+      outcome_status: 'saved',
+      rerolled_from: decision.rerolled_from || (prior ? decisionRef(prior) : null),
+    });
+    toast(`Saved → ${rel}`, 'success');
+  } catch (e) {
+    toast(`Save failed: ${e.message || e}`, 'danger');
+  }
+}
+
+function decisionRef(decision) {
+  return decision ? { id: decision.id, chosen: decision.chosen, drawn_at: decision.drawn_at } : null;
+}
+
+async function writeDecision(decision, links = {}, repository = _ctx?.archive) {
+  if (!repository) throw new Error('archive is not available');
   const stamp = fileSafeISO(new Date(decision.drawn_at));
   const rel = `archive/decider/${stamp}__decision_${decision.id}.json`;
   const body = {
     human_summary: `Decision: "${decision.question}" → ${decision.chosen} (${decision.provenance.source_id})`,
     type: 'decider-decision',
     ...decision,
-    rerolled_from: prior ? { id: prior.id, chosen: prior.chosen, drawn_at: prior.drawn_at } : null,
+    outcome_status: links.outcome_status || 'saved',
+    rerolled_from: links.rerolled_from || null,
+    rerolled_to: links.rerolled_to || null,
   };
-  try {
-    await _ctx.archive.writeJSON(rel, body);
-    toast(`Saved → ${rel}`, 'success');
-    if (prior) {
-      const priorRel = `archive/decider/${fileSafeISO(new Date(prior.drawn_at))}__decision_${prior.id}.json`;
-      await _ctx.archive.writeJSON(priorRel, {
-        human_summary: `Decision: "${prior.question}" → ${prior.chosen} (re-rolled)`,
-        type: 'decider-decision',
-        ...prior,
-        rerolled_to: { id: decision.id, chosen: decision.chosen, drawn_at: decision.drawn_at },
-      });
-    }
-  } catch (e) {
-    toast(`Save failed: ${e.message || e}`, 'danger');
-  }
+  await repository.writeJSON(rel, body);
+  return rel;
 }

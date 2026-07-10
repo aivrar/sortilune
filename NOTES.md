@@ -51,7 +51,7 @@ Subagent-curated libraries are tagged in NOTES as "v1 starter sets" — quality 
 
 ### Phase 3 — Lottery + Decider
 - **Lottery**: six pickers (coin, dice, wheel, name-picker, number, shuffle), three ceremony levels (Quick / Ritual / Receipt), in-session recent rolls panel
-- **Decider**: weighted options, Casual / High-stakes selector (high-stakes pins NIST Beacon), source picker, animated reveal, **PNG certificate export** (1600×1000), re-roll honesty (previous draw saved with re-roll note)
+- **Decider**: weighted options, Casual / High-stakes selector (high-stakes strictly requires NIST), source picker, **PNG receipt export** (1600×1000), re-roll honesty (previous draw saved before replacement)
 - Archive writes for both chamber types
 
 ### Phase 4 — Oracle + Constraint
@@ -60,7 +60,7 @@ Subagent-curated libraries are tagged in NOTES as "v1 starter sets" — quality 
 
 ### Phase 5 — Diary + Beacon
 - **Diary**: NIST-anchored daily-sticky prompts (question + word + number + color + cardinal direction), Markdown entries with autosave to localStorage and `.md` files (YAML frontmatter), calendar/timeline sidebar
-- **Beacon**: write → seal against current NIST pulse → SHA-256 entry hash → archive; cryptographic verification UI that re-fetches the pulse and recomputes the hash
+- **Beacon**: write → bind to current NIST pulse → SHA-256 checksum → archive; consistency UI that re-fetches the pulse and recomputes the hash. This is explicitly not a trusted timestamp.
 
 ### Phase 6 — Canvas + wallpaper
 - Six generators: Constellation, Spectral, Particles, Lissajous, Voronoi, Wave Interference — each entropy-seeded, monochrome + accent, scientific-illustration aesthetic
@@ -102,7 +102,7 @@ Currently broad — full app-data fs access + http defaults — to keep developm
 1. ✅ App launches in under 3 seconds (≈1–2 s observed at 6 MB)
 2. ✅ All 8 chambers render and complete their primary action
 3. ⚠️ Source health is environment-dependent; the engine returns *something* (system fallback is the floor)
-4. ✅ NIST-anchored decisions export as PNG certificates with pulse number + timestamp
+4. ✅ Strictly NIST-sourced decisions export as PNG receipts with provenance metadata
 5. ✅ Beacon entries verify against re-fetched NIST pulses (see `src/chambers/beacon/verify.js`)
 6. ✅ Archive is plain Markdown / JSON, readable without Sortilune (every JSON has a `human_summary` field)
 7. ✅ Canvas wallpaper-setting works on Windows; macOS/Linux supported via the same `wallpaper` crate

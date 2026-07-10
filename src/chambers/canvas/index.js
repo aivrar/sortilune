@@ -7,7 +7,7 @@
  * Actions: save to archive (svg + json), export PNG at 4K, set as wallpaper.
  */
 
-import { h, svg, clear } from '../../lib/dom.js';
+import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
 import { fileSafeISO, hexToBytes, shortHash } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
@@ -116,7 +116,12 @@ async function generate(rootEl) {
     const gen = GENERATORS[typeId];
 
     // Draw 64 bytes of entropy
-    const entropy = await _ctx.entropy.request({ kind: 'bytes', count: 64, source: _source });
+    const entropy = await _ctx.entropy.request({
+      kind: 'bytes',
+      count: 64,
+      source: _source,
+      fallback: _source === 'quantum',
+    });
     const bytes = hexToBytes(entropy.provenance.raw);
 
     const svgStr = gen.generate(bytes, { width: 1600, height: 1000 });
@@ -132,9 +137,10 @@ async function generate(rootEl) {
       title: titleFor(typeId, entropy.provenance),
     };
   } catch (e) {
-    toast(`Generation failed: ${e.message || e}`, 'danger');
+    if (_ctx) toast(`Generation failed: ${e.message || e}`, 'danger');
   }
   _generating = false;
+  if (!_ctx) return;
   render(rootEl);
 }
 
@@ -250,7 +256,7 @@ function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = (e) => reject(new Error('image decode failed'));
+    img.onerror = () => reject(new Error('image decode failed'));
     img.src = src;
   });
 }

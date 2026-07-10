@@ -4,7 +4,7 @@
  * its library via physical entropy. Accept, pass, or close.
  */
 
-import { h, svg, clear } from '../../lib/dom.js';
+import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
 import { humanDate, fileSafeISO } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
@@ -164,6 +164,7 @@ async function draw(rootEl) {
     _last = { error: String(e?.message || e) };
   }
   _drawing = false;
+  if (!_ctx) return;
   render(rootEl);
 }
 
@@ -180,7 +181,7 @@ function buildResultPanel(r, rootEl) {
     buildProvenance(r.provenance),
     h('div', { class: 'row center', style: { gap: '12px' } }, [
       h('button', { class: 'btn btn-primary', onclick: () => accept(r) }, ['Accept and archive']),
-      h('button', { class: 'btn', onclick: () => draw(rootEl) }, ['Pass (draw another)']),
+      h('button', { class: 'btn', onclick: () => pass(r, rootEl) }, ['Pass (archive and draw another)']),
       h('button', { class: 'btn btn-ghost', onclick: () => { _last = null; render(rootEl); } }, ['Just close']),
     ]),
   ]);
@@ -188,16 +189,36 @@ function buildResultPanel(r, rootEl) {
 
 async function accept(r) {
   if (!_ctx?.archive) { toast('Archive not available', 'danger'); return; }
-  const stamp = fileSafeISO(new Date(r.drawn_at));
-  const rel = `archive/constraint/${stamp}__constraint_${r.id}.json`;
   try {
-    await _ctx.archive.writeJSON(rel, {
-      human_summary: `Constraint accepted (${r.category}): "${r.text}"`,
-      type: 'constraint',
-      ...r,
-    });
+    const rel = await writeConstraint(r, { accepted: true, passed: false });
     toast(`Saved → ${rel}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
   }
+}
+
+async function pass(r, rootEl) {
+  if (!_ctx?.archive) { toast('Archive not available; pass was not recorded', 'danger'); return; }
+  try {
+    await writeConstraint(r, { accepted: false, passed: true });
+    toast('Passed constraint archived.', 'success');
+  } catch (e) {
+    toast(`Could not archive the pass: ${e.message || e}`, 'danger');
+    return;
+  }
+  await draw(rootEl);
+}
+
+async function writeConstraint(r, disposition) {
+  const stamp = fileSafeISO(new Date(r.drawn_at));
+  const rel = `archive/constraint/${stamp}__constraint_${r.id}.json`;
+  const verb = disposition.passed ? 'passed' : 'accepted';
+  await _ctx.archive.writeJSON(rel, {
+    human_summary: `Constraint ${verb} (${r.category}): "${r.text}"`,
+    type: 'constraint',
+    ...r,
+    ...disposition,
+    disposition_at: new Date().toISOString(),
+  });
+  return rel;
 }
