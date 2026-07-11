@@ -1,6 +1,6 @@
 # Phase 0 Independent Post-Smoke Self-Audit
 
-Status: code/integration audit passed after repairs; Phase 0 visual gate remains open
+Status: passed after post-render repairs and full re-verification
 
 Audited: 2026-07-10
 
@@ -61,16 +61,47 @@ Settings removes its document key handler and restores focus; Lottery removes it
 | Active Symphony copy claimed exact deterministic replay despite unseeded synthesis | inaccurate product promise | current UI/wiki now explicitly says exact replay is not implemented | claim search and roadmap Phase 9 |
 | Fixture tests shared one output directory | concurrent test deletion race | per-process bounded output directory | concurrent failure reproduced, then suite passed |
 
-## 3. Remaining Phase 0 gate
+## 3. Independent post-render delta audit
 
-No unresolved code finding from this audit is being waived. Phase 0 nevertheless remains incomplete because the in-app browser surface was unavailable, preventing fresh screenshots, visual-ready timing, first-navigation timing, and direct keyboard/theme/viewport smoke evidence. Historical screenshots are not substituted.
+The frozen screenshot matrix was then executed from an optimized binary under the isolated
+`com.sortilune.desktop.baseline` identity. The audit did not treat 227 green screenshots as proof by
+themselves: it re-read the capture harness, app-data boundaries, route/error contracts, HTTP
+initialization, transient-state setup, generated report, and representative pixels.
 
-When the browser is available, the remaining sequence is:
+| Finding missed by the first command gate | Repair | Re-verification |
+|---|---|---|
+| Theme changes made inside Settings did not refresh the header’s pressed indicator | theme subscription now refreshes both document theme and switch state | 227 layout records contain zero theme mismatches |
+| Concurrent first HTTP calls could observe initialization-in-progress as failure and fall back to CSP-blocked browser fetch | one shared initialization promise serializes the Tauri HTTP import | native offline Symphony probe and final capture contain zero unexpected console errors |
+| A transport that ignored `AbortSignal` could hang forever | timeout now rejects through `Promise.race` as well as aborting the transport | dedicated non-cooperative transport regression test; 27/27 tests |
+| Beacon’s checksum button stayed disabled after typing because module state changed without rerendering the existing button | input handler updates the identified action’s disabled state | native live NIST checksum creation captured in all themes |
+| Settings error toasts rendered behind the modal | toast layer raised above the Settings overlay | archive-open failure is visibly present in all three theme captures |
+| Archive’s malformed-file warning ignored the bounded content container | dedicated bounded warning style | standard, minimum, and 200% screenshots reviewed |
+| Symphony request errors forced horizontal scrolling and clipped essential URLs | horizontal overflow removed and message text wraps anywhere | failure screenshot reviewed; zero document/chamber horizontal overflow records |
+| Constraint source errors were unlabeled and below the screenshot viewport | persistent `role="alert"` panel with stable class; harness scrolls it into view | alert visible in dark/light/high-contrast evidence |
+| Transient failure captures could accidentally reuse a previous chamber’s toast or lose it before later themes | each transient failure is newly triggered and uniquely detected per theme; persistent errors use their actual panel contract | Oracle, Decider, Diary, Canvas, and Settings failure pixels reviewed in all themes |
+| Diary and Beacon happy states initially survived on stale WebView2 localStorage | baseline now cleans WebView2 local data; Diary uses an explicitly labeled deterministic visual fixture; Beacon success is a separate clean live-NIST adjunct | clean bootstrap starts on Oracle; report records offline and live runs separately |
+| Cleanup covered `%APPDATA%` but not WebView2 `%LOCALAPPDATA%` | exact-path validation and before/after cleanup for both roots | both report fields are `complete` and both directories are absent after exit |
+| The live NIST adjunct was a brittle one-shot dependency | bounded three-attempt checksum/verification retries with hard failure and diagnostic text | final one-command reproduction completed both passes and exited zero |
+| Legacy screenshot scripts launched a stale root executable and could pollute the normal app identity | obsolete scripts removed; the isolated harness is the sole screenshot path | no tracked script references the root executable or hard-coded workspace path |
+| `simplify-land.mjs` hard-coded this workstation and scripts were only selectively linted | repository-relative paths and lint coverage for the entire scripts directory | full lint passes and the repository search has no hard-coded workspace path |
+| The Diary autosave-failure fixture temporarily replaced an existing isolated record | fixture backs up and restores the record before later Archive captures | responsive Archive evidence contains the restored Diary detail |
+| Raw expected failures were indistinguishable from regressions | report retains raw errors and separately classifies expected/unexpected console and request failures | four expected console errors, one expected blocked-chunk request, zero unexpected errors |
 
-1. capture every required initial/result/theme/viewport state;
-2. record visual-ready and first-navigation timings;
-3. run keyboard, focus, theme, Archive, Settings, and chamber smoke paths;
-4. review screenshots for clipping, contrast, state mismatch, and stale claims;
-5. repair any findings and rerun all affected checks;
-6. rebuild the final portable candidate;
-7. repeat this post-smoke audit delta before marking Phase 0 complete and committing its boundary.
+## 4. Closure evidence and verdict
+
+- Clean frontend gate: `npm ci`, 27/27 tests, lint, production build, zero audit vulnerabilities,
+  fixture generation/restore, and regenerated dependency census.
+- Native gate: Rust format, locked check, clippy with warnings denied, 7/7 tests, and optimized portable
+  production build.
+- Renderer gate: one-command offline plus live-NIST capture, 227 PNGs/227 layout records, all theme
+  and scaling profiles, eight route timing series, zero layout-gate findings, and zero unexpected
+  console/page/request errors.
+- Isolation gate: baseline roaming and local data cleanup complete; both directories absent; normal
+  production archive unchanged at two pre-existing files.
+- Native accessibility evidence: Computer Use exposed named tabs, theme toggles, Archive/Settings,
+  headings, form controls, and chamber actions. Windows 10 native screenshot capture remained
+  unavailable, so pixel evidence is from the same embedded native WebView2 renderer through CDP.
+
+No Phase 0 code, integration, evidence, or reproduction finding remains open or waived. Planned
+visual-system, architecture, and test-foundation work remains explicitly assigned to later roadmap
+phases and is not misrepresented as already complete.

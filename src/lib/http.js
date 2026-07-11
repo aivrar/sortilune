@@ -5,20 +5,30 @@
  */
 
 let _tauriFetch = null;
-let _initTried = false;
+let _initPromise = null;
 
 async function getFetch() {
-  if (_initTried) return _tauriFetch || window.fetch.bind(window);
-  _initTried = true;
-  try {
-    if (window.__TAURI_INTERNALS__) {
-      const mod = await import('@tauri-apps/plugin-http');
-      _tauriFetch = mod.fetch;
-    }
-  } catch {
-    _tauriFetch = null;
+  if (!_initPromise) {
+    _initPromise = (async () => {
+      try {
+        if (window.__TAURI_INTERNALS__) {
+          const mod = await import('@tauri-apps/plugin-http');
+          _tauriFetch = mod.fetch;
+        }
+      } catch {
+        _tauriFetch = null;
+      }
+      return _tauriFetch || window.fetch.bind(window);
+    })();
   }
-  return _tauriFetch || window.fetch.bind(window);
+  try {
+    return await _initPromise;
+  } catch {
+    // The initializer is deliberately non-throwing, but retain a safe web
+    // fallback if a future edit changes that contract.
+    _initPromise = null;
+    return window.fetch.bind(window);
+  }
 }
 
 const DEFAULT_HEADERS = {
@@ -72,9 +82,17 @@ async function timedFetch(opts, operation) {
   const abortFromParent = () => controller.abort(opts.signal?.reason);
   if (opts.signal?.aborted) abortFromParent();
   else opts.signal?.addEventListener('abort', abortFromParent, { once: true });
-  const timer = setTimeout(() => controller.abort(new Error(`HTTP request timed out after ${timeoutMs}ms`)), timeoutMs);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(`HTTP request timed out after ${timeoutMs}ms`);
+      controller.abort(error);
+      reject(error);
+    }, timeoutMs);
+  });
+  const running = Promise.resolve().then(() => operation(controller.signal));
   try {
-    return await operation(controller.signal);
+    return await Promise.race([running, timeout]);
   } finally {
     clearTimeout(timer);
     opts.signal?.removeEventListener('abort', abortFromParent);

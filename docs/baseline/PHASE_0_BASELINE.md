@@ -1,6 +1,6 @@
 # Phase 0 Baseline and Reproduction Record
 
-Status: in progress; the rendered screenshot/navigation gate is pending browser availability
+Status: complete; command gate, rendered evidence, isolation checks, and independent code audit passed
 
 Recorded: 2026-07-10
 
@@ -41,6 +41,7 @@ Rendered evidence contract: [SCREENSHOT_AND_INTERACTION_MATRIX.md](SCREENSHOT_AN
 | ESLint | 10.6.0 | static analysis | MIT |
 | @eslint/js | 10.0.1 | ESLint rules | MIT |
 | globals | 17.7.0 | ESLint environment declarations | MIT |
+| puppeteer-core | 24.43.1 | WebView2 renderer baseline capture | Apache-2.0 |
 
 ### Native application
 
@@ -55,7 +56,7 @@ Rendered evidence contract: [SCREENSHOT_AND_INTERACTION_MATRIX.md](SCREENSHOT_AN
 | wallpaper | 3.2.0 | Canvas wallpaper action | MIT |
 | windows-sys | 0.61.2 | Windows atomic replace support | Apache-2.0 OR MIT |
 
-The [full dependency license census](DEPENDENCY_LICENSE_CENSUS.md) found 92 installed npm packages and 502 target-inclusive Cargo packages. The application itself is MIT and now declares that license in both package manifests. No dependency was found with a mandatory GPL/AGPL license. MPL-2.0 dependencies are recorded for notice/source-file obligations; `r-efi` offers permissive MIT/Apache alternatives in addition to LGPL. Re-run the census whenever a lockfile changes.
+The [full dependency license census](DEPENDENCY_LICENSE_CENSUS.md) found 168 installed npm packages and 502 target-inclusive Cargo packages. The application itself is MIT and now declares that license in both package manifests. No dependency was found with a mandatory GPL/AGPL license. MPL-2.0 dependencies are recorded for notice/source-file obligations; packages offering permissive alternatives alongside LGPL remain eligible under a listed permissive choice. Re-run `npm run baseline:licenses` whenever a lockfile changes.
 
 ## 3. Platform prerequisites
 
@@ -99,9 +100,9 @@ Measured after a clean successful optimized portable build on the reference mach
 | Metric | Baseline |
 |---|---:|
 | Vite production build | 86 modules, 35 output files |
-| Frontend output | 344,134 bytes |
-| Main CSS | 37.65 kB, 7.21 kB gzip |
-| Main renderer chunk | 38.61 kB, 14.36 kB gzip |
+| Frontend output | 344,748 bytes |
+| Main CSS | 37.81 kB, 7.26 kB gzip |
+| Main renderer chunk | 39.77 kB, 14.75 kB gzip |
 | Optimized portable executable | 6,413,824 bytes |
 | Warm frontend-only build | 1.05 seconds |
 | Optimized native rebuild in this run | 4 minutes 00 seconds |
@@ -111,13 +112,32 @@ Measured after a clean successful optimized portable build on the reference mach
 | Idle working set average after 3 seconds | 21,413,069 bytes |
 | Idle private memory average after 3 seconds | 4,830,822 bytes |
 
-These process measurements use five launches through `scripts/measure-startup.ps1`; “window” means the native process exposed a non-zero main-window handle, not that every webview pixel was proven painted. This definition keeps the number reproducible and prevents it from being mislabeled as visual ready time. First navigation and visual-ready measurements remain pending until a controllable rendered surface is available; they must not be estimated.
+Renderer navigation was measured from a production-optimized binary built with the isolated
+`com.sortilune.desktop.baseline` identifier. “Interactive” is the `chamber-changed` event after
+the lazy module has mounted; “visual ready” additionally waits until every route-level reveal is
+fully opaque and two animation frames have completed.
+
+| Route | Cold interactive | Cold visual ready | Warm interactive median / p95 | Warm visual-ready median / p95 / max |
+|---|---:|---:|---:|---:|
+| Oracle | 4.2 ms | 1,127.1 ms | 3.5 / 3.9 ms | 1,129.4 / 1,130.7 / 1,130.7 ms |
+| Decider | 3.6 ms | 1,127.2 ms | 4.6 / 5.3 ms | 1,129.2 / 1,129.9 / 1,129.9 ms |
+| Diary | 4.9 ms | 1,126.6 ms | 4.7 / 6.2 ms | 1,128.9 / 1,130.2 / 1,130.2 ms |
+| Constraint | 3.6 ms | 1,129.7 ms | 3.6 / 14.1 ms | 1,128.4 / 1,136.6 / 1,136.6 ms |
+| Canvas | 6.1 ms | 1,130.1 ms | 6.8 / 9.5 ms | 1,131.2 / 1,146.7 / 1,146.7 ms |
+| Symphony | 8.0 ms | 1,127.5 ms | 5.8 / 10.2 ms | 1,130.1 / 1,132.3 / 1,132.3 ms |
+| Beacon | 6.8 ms | 1,328.9 ms | 4.9 / 7.2 ms | 1,311.8 / 1,328.7 / 1,328.7 ms |
+| Lottery | 4.0 ms | 1,128.9 ms | 3.8 / 6.1 ms | 1,128.9 / 1,129.6 / 1,129.6 ms |
+
+Mounting is fast; visual readiness is dominated by the current 1,200 ms reveal token. This is a
+recorded Phase 2 design/performance input, not evidence that module loading takes one second.
+
+These process measurements use five launches through `scripts/measure-startup.ps1`; “window” means the native process exposed a non-zero main-window handle, not that every webview pixel was proven painted. This definition keeps the number reproducible and prevents it from being mislabeled as visual-ready time. Renderer navigation and visual-ready measurements are separately recorded above from the optimized embedded WebView2 surface.
 
 ## 7. Current verification baseline
 
 The following passed on the reference machine before Phase 1 work:
 
-- `npm test`: 26/26 tests;
+- `npm test`: 27/27 tests;
 - `npm run lint`;
 - `npm run build`;
 - `npm audit --audit-level=moderate`: zero vulnerabilities;
@@ -149,6 +169,45 @@ The committed fixture set covers all eight current chamber directories, malforme
 
 ## 9. Screenshot evidence
 
-Fresh evidence must cover the initial and result states for Oracle, Lottery, Decider, Diary, Constraint, Canvas, Symphony, Beacon, Archive, and Settings in all three themes at the viewport/scaling matrix appropriate to the state. Existing May 2026 screenshots are historical references and do not satisfy this gate.
+`npm run baseline:build` produces an optimized binary with the isolated
+`com.sortilune.desktop.baseline` identifier under `.tmp/phase0-target`. `npm run baseline:capture`
+first records the deterministic offline matrix, then runs an idempotent live-NIST Beacon adjunct for
+checksum/verification success. It confines synthetic archives to the exact baseline identifier,
+cleans both `%APPDATA%` and WebView2 `%LOCALAPPDATA%` baseline directories before and after each run,
+and refuses any cleanup path outside those exact directories. The production
+`com.sortilune.desktop` archive remained unchanged at two pre-existing files.
 
-Current state: pending because the in-app browser was unavailable on 2026-07-10. Phase 0 remains open until fresh evidence is captured and reviewed.
+The evidence set contains 227 lossless PNG states plus
+`phase0-renderer-baseline.json`. The primary matrix is captured in all three themes at 1480 × 920;
+41 additional stress captures cover 960 × 620 at 100%, 1024 × 768 at 125%, 1480 × 920 at 150% and
+200%, and 1920 × 1080 at 100%.
+
+| Surface | Captures | Covered states |
+|---|---:|---|
+| Oracle | 22 | initial; Cosmic one-card; Tarot three-card; I-Ching; Runes; source failure; responsive stress |
+| Decider | 22 | initial; casual; weighted; reroll relation; receipt actions; strict-NIST failure; responsive stress |
+| Diary | 19 | empty; labeled deterministic prompt fixture; edited; historical; real autosave failure; responsive stress |
+| Constraint | 16 | initial; drawn; passed; accepted; persistent source-failure alert; responsive stress |
+| Canvas | 18 | initial; constellation; Voronoi; particles; real wallpaper failure; responsive stress |
+| Symphony | 14 | initial; running; stopped; offline native-request log; responsive stress |
+| Beacon | 24 | initial/source failure; live checksum; live verification success/mismatch; malformed/oversized input; responsive stress |
+| Lottery | 36 | all six pickers; Receipt controls; saved recent item; invalid list/range; responsive stress |
+| Archive | 26 | empty/mixed; search/filter; JSON and Diary details; malformed warning; narrow and scaling layouts |
+| Settings | 19 | default; source health; first/last focus; real archive-open failure; responsive stress |
+| Shell | 11 | blocked lazy-route error; reduced-motion focus; every scale profile |
+
+Automated review found zero document or chamber horizontal overflow states, theme-indicator
+mismatches, layout gate failures, page errors, unexpected console errors, or unexpected request
+failures. Four console errors and one request failure are explicitly classified as expected because
+the harness deliberately exercises Oracle source failure three times and blocks one Beacon lazy
+chunk to render the shell error state. Below-fold controls are recorded separately and were directly
+reviewed as vertically scrollable. Representative failure, focus, Archive detail, and responsive
+screenshots were opened and inspected after capture.
+
+Native Computer Use independently exposed the optimized app’s named tabs, theme toggles,
+Archive/Settings controls, chamber headings, and actions through the Windows accessibility tree.
+Its Windows 10 screenshot API remained unavailable, so pixel evidence comes from the same native
+WebView2 renderer through the DevTools protocol. The physical Escape key stopped the final repeated
+Computer Use startup check after the production build; the optimized production executable itself
+built successfully, while the earlier baseline executable’s native tree is the recorded accessibility
+evidence.

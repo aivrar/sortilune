@@ -16,11 +16,19 @@ export default [
     },
   },
   {
-    files: ['tests/**/*.js', 'eslint.config.js', 'scripts/archive-fixtures.mjs', 'scripts/fixture-integrity.mjs', 'vite.config.js'],
+    files: ['tests/**/*.js', 'eslint.config.js', 'scripts/**/*.mjs', 'vite.config.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: globals.node,
+    },
+  },
+  {
+    files: ['scripts/phase0-baseline.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.node, ...globals.browser },
     },
   },
 ];

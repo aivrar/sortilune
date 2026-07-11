@@ -1,12 +1,16 @@
 # Dependency License Census
 
-Generated: 2026-07-10
+Generated: 2026-07-11
 
 This target-inclusive census is generated from the exact installed npm tree and Cargo.lock-resolved metadata. The lockfiles remain the authority for checksums and dependency graph. Re-run after every lockfile change. OR expressions permit selecting a listed license; this report does not replace review of license texts or distribution notices.
 
-## npm packages (92)
+## npm packages (168)
 
-### Apache-2.0 (13)
+### 0BSD (1)
+
+- `tslib@2.8.1`
+
+### Apache-2.0 (25)
 
 - `@eslint/config-array@0.23.5`
 - `@eslint/config-helpers@0.6.0`
@@ -18,9 +22,21 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `@humanfs/types@0.15.0`
 - `@humanwhocodes/module-importer@1.0.1`
 - `@humanwhocodes/retry@0.4.3`
+- `@puppeteer/browsers@2.13.2`
+- `b4a@1.8.1`
+- `bare-events@2.9.1`
+- `bare-fs@4.7.4`
+- `bare-path@3.1.1`
+- `bare-stream@2.13.3`
+- `bare-url@2.4.5`
+- `chromium-bidi@14.0.0`
 - `detect-libc@2.1.2`
 - `eslint-visitor-keys@3.4.3`
 - `eslint-visitor-keys@5.0.1`
+- `events-universal@1.0.1`
+- `puppeteer-core@24.43.1`
+- `text-decoder@1.2.7`
+- `webdriver-bidi-protocol@0.4.1`
 
 ### Apache-2.0 OR MIT (3)
 
@@ -32,60 +48,97 @@ This target-inclusive census is generated from the exact installed npm tree and 
 
 - `minimatch@10.2.5`
 
-### BSD-2-Clause (6)
+### BSD-2-Clause (9)
 
+- `escodegen@2.1.0`
 - `eslint-scope@9.1.2`
 - `espree@11.2.0`
+- `esprima@4.0.1`
 - `esrecurse@4.3.0`
 - `estraverse@5.3.0`
 - `esutils@2.0.3`
+- `extract-zip@2.0.1`
 - `uri-js@4.4.1`
 
-### BSD-3-Clause (2)
+### BSD-3-Clause (4)
 
+- `devtools-protocol@0.0.1608973`
 - `esquery@1.7.0`
+- `source-map@0.6.1`
 - `source-map-js@1.2.1`
 
-### ISC (5)
+### ISC (13)
 
+- `cliui@8.0.1`
 - `flatted@3.4.2`
+- `get-caller-file@2.0.5`
 - `glob-parent@6.0.2`
 - `isexe@2.0.0`
+- `lru-cache@7.18.3`
+- `once@1.4.0`
 - `picocolors@1.1.1`
+- `semver@7.8.5`
 - `which@2.0.2`
+- `wrappy@1.0.2`
+- `y18n@5.0.8`
+- `yargs-parser@21.1.1`
 
-### MIT (58)
+### MIT (108)
 
-- `@eslint/js@10.0.1`
 - `@eslint-community/eslint-utils@4.9.1`
 - `@eslint-community/regexpp@4.12.2`
+- `@eslint/js@10.0.1`
 - `@oxc-project/types@0.139.0`
 - `@rolldown/binding-win32-x64-msvc@1.1.5`
 - `@rolldown/pluginutils@1.0.1`
+- `@tootallnate/quickjs-emscripten@0.23.0`
 - `@types/esrecurse@4.3.1`
 - `@types/estree@1.0.8`
 - `@types/json-schema@7.0.15`
+- `@types/node@26.1.1`
+- `@types/yauzl@2.10.3`
 - `acorn@8.17.0`
 - `acorn-jsx@5.3.2`
+- `agent-base@7.1.4`
 - `ajv@6.15.0`
+- `ansi-regex@5.0.1`
+- `ansi-styles@4.3.0`
+- `ast-types@0.13.4`
 - `balanced-match@4.0.4`
+- `basic-ftp@5.3.1`
 - `brace-expansion@5.0.7`
+- `buffer-crc32@0.2.13`
+- `color-convert@2.0.1`
+- `color-name@1.1.4`
 - `cross-spawn@7.0.6`
+- `data-uri-to-buffer@6.0.2`
 - `debug@4.4.3`
 - `deep-is@0.1.4`
+- `degenerator@5.0.1`
+- `emoji-regex@8.0.0`
+- `end-of-stream@1.4.5`
+- `escalade@3.2.0`
 - `escape-string-regexp@4.0.0`
 - `eslint@10.6.0`
 - `fast-deep-equal@3.1.3`
+- `fast-fifo@1.3.2`
 - `fast-json-stable-stringify@2.1.0`
 - `fast-levenshtein@2.0.6`
+- `fd-slicer@1.1.0`
 - `fdir@6.5.0`
 - `file-entry-cache@8.0.0`
 - `find-up@5.0.0`
 - `flat-cache@4.0.1`
+- `get-stream@5.2.0`
+- `get-uri@6.0.5`
 - `globals@17.7.0`
+- `http-proxy-agent@7.0.2`
+- `https-proxy-agent@7.0.6`
 - `ignore@5.3.2`
 - `imurmurhash@0.1.4`
+- `ip-address@10.2.0`
 - `is-extglob@2.1.1`
+- `is-fullwidth-code-point@3.0.0`
 - `is-glob@4.0.3`
 - `json-buffer@3.0.1`
 - `json-schema-traverse@0.4.1`
@@ -93,27 +146,53 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `keyv@4.5.4`
 - `levn@0.4.1`
 - `locate-path@6.0.0`
+- `mitt@3.0.1`
 - `ms@2.1.3`
 - `nanoid@3.3.15`
 - `natural-compare@1.4.0`
+- `netmask@2.1.1`
 - `optionator@0.9.4`
-- `path-exists@4.0.0`
-- `path-key@3.1.1`
-- `picomatch@4.0.5`
 - `p-limit@3.1.0`
 - `p-locate@5.0.0`
+- `pac-proxy-agent@7.2.0`
+- `pac-resolver@7.0.1`
+- `path-exists@4.0.0`
+- `path-key@3.1.1`
+- `pend@1.2.0`
+- `picomatch@4.0.5`
 - `postcss@8.5.16`
 - `prelude-ls@1.2.1`
+- `progress@2.0.3`
+- `proxy-agent@6.5.0`
+- `proxy-from-env@1.1.0`
+- `pump@3.0.4`
 - `punycode@2.3.1`
+- `require-directory@2.1.1`
 - `rolldown@1.1.5`
 - `shebang-command@2.0.0`
 - `shebang-regex@3.0.0`
+- `smart-buffer@4.2.0`
+- `socks@2.8.9`
+- `socks-proxy-agent@8.0.5`
 - `sortilune@0.1.0`
+- `streamx@2.28.0`
+- `string-width@4.2.3`
+- `strip-ansi@6.0.1`
+- `tar-fs@3.1.3`
+- `tar-stream@3.2.0`
+- `teex@1.0.1`
 - `tinyglobby@0.2.17`
 - `type-check@0.4.0`
+- `typed-query-selector@2.12.2`
+- `undici-types@8.3.0`
 - `vite@8.1.4`
 - `word-wrap@1.2.5`
+- `wrap-ansi@7.0.0`
+- `ws@8.21.0`
+- `yargs@17.7.3`
+- `yauzl@2.10.0`
 - `yocto-queue@0.1.0`
+- `zod@3.25.76`
 
 ### MIT OR Apache-2.0 (2)
 
@@ -312,8 +391,8 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `glib-sys@0.18.1`
 - `gobject-sys@0.18.0`
 - `gtk@0.18.2`
-- `gtk3-macros@0.18.2`
 - `gtk-sys@0.18.2`
+- `gtk3-macros@0.18.2`
 - `h2@0.4.14`
 - `http-body@1.0.1`
 - `http-body-util@0.1.3`
@@ -459,8 +538,8 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `jni-sys@0.3.1`
 - `jni-sys@0.4.1`
 - `jni-sys-macros@0.4.1`
-- `jsonptr@0.6.3`
 - `js-sys@0.3.98`
+- `jsonptr@0.6.3`
 - `keyboard-types@0.7.0`
 - `leb128fmt@0.1.0`
 - `libc@0.2.186`
@@ -483,12 +562,12 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `powerfmt@0.2.0`
 - `ppv-lite86@0.2.21`
 - `prettyplease@0.2.37`
-- `proc-macro2@1.0.106`
 - `proc-macro-crate@1.3.1`
 - `proc-macro-crate@2.0.2`
 - `proc-macro-crate@3.5.0`
 - `proc-macro-error@1.0.4`
 - `proc-macro-error-attr@1.0.4`
+- `proc-macro2@1.0.106`
 - `quinn@0.11.9`
 - `quinn-proto@0.11.14`
 - `quinn-udp@0.5.14`
@@ -742,4 +821,4 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - No package has missing license metadata in this census; both Sortilune manifests declare MIT.
 - No mandatory GPL or AGPL dependency was found.
 - MPL-2.0 components retain their file-level obligations.
-- r-efi declares MIT OR Apache-2.0 OR LGPL-2.1-or-later; distribution uses a permissive alternative.
+- Packages offering permissive alternatives alongside LGPL remain eligible for distribution under a listed permissive alternative.

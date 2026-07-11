@@ -17,6 +17,12 @@
   flex-wrap: wrap;
 }
 
+.archive-warning {
+  max-width: 1200px;
+  margin: var(--space-3) auto 0;
+  padding: 0 var(--space-5);
+}
+
 .archive-body {
   max-width: 1200px;
   margin: var(--space-5) auto;

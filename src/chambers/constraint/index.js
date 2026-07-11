@@ -170,7 +170,11 @@ async function draw(rootEl) {
 
 function buildResultPanel(r, rootEl) {
   if (r.error) {
-    return h('div', { class: 'panel', style: { color: 'var(--danger)' } }, [r.error]);
+    return h('div', {
+      class: 'panel constraint-error',
+      role: 'alert',
+      style: { color: 'var(--danger)' },
+    }, [r.error]);
   }
   return h('div', { class: 'constraint-result panel reveal stack-4' }, [
     h('div', { class: 'small muted center-x' }, [

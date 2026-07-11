@@ -102,13 +102,18 @@ function buildCompose(rootEl) {
         class: 'textarea beacon-textarea', rows: 12,
         maxlength: 100000,
         placeholder: 'Markdown is fine. Whatever you write here will be hashed verbatim.',
-        oninput: (e) => { _entryText = e.target.value.slice(0, 100_000); },
+        oninput: (e) => {
+          _entryText = e.target.value.slice(0, 100_000);
+          const action = e.currentTarget.closest('.beacon-panel')?.querySelector('[data-action="create-checksum"]');
+          if (action) action.disabled = _sealing || !_entryText.trim();
+        },
         value: _entryText,
       }),
     ]),
     h('div', { class: 'row center', style: { gap: '12px', marginTop: '20px' } }, [
       h('button', {
         class: 'btn btn-primary btn-big',
+        'data-action': 'create-checksum',
         onclick: () => doSeal(rootEl),
         disabled: _sealing || !_entryText.trim(),
       }, [_sealing ? 'creating…' : 'Create checksum']),

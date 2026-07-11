@@ -133,7 +133,7 @@ function render() {
         onchange: (e) => { _dateTo = e.target.value; render(); },
       })]),
     ]),
-    _loadErrors ? h('p', { class: 'small bad' }, [
+    _loadErrors ? h('p', { class: 'archive-warning small bad' }, [
       `${_loadErrors} archive file${_loadErrors === 1 ? '' : 's'} could not be read. The files were left untouched.`,
     ]) : null,
     h('div', { class: 'archive-body' }, [

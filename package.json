@@ -13,7 +13,10 @@
     "test": "node --test tests/*.test.js",
     "fixtures:generate": "node scripts/archive-fixtures.mjs",
     "fixtures:verify": "node --test tests/fixtures.test.js",
-    "lint": "eslint src tests scripts/archive-fixtures.mjs scripts/fixture-integrity.mjs eslint.config.js vite.config.js",
+    "baseline:build": "node scripts/build-phase0-baseline.mjs",
+    "baseline:capture": "node scripts/phase0-baseline.mjs",
+    "baseline:licenses": "node scripts/dependency-license-census.mjs",
+    "lint": "eslint src tests scripts eslint.config.js vite.config.js",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
@@ -26,6 +29,7 @@
     "@tauri-apps/cli": "^2.11.4",
     "eslint": "^10.6.0",
     "globals": "^17.7.0",
+    "puppeteer-core": "24.43.1",
     "vite": "^8.1.4"
   },
   "dependencies": {

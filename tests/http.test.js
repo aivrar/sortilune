@@ -11,6 +11,14 @@ test('HTTP wrapper aborts the underlying operation when its timeout expires', as
   await assert.rejects(fetchText('https://example.invalid', { timeoutMs: 10 }), /timed out/);
 });
 
+test('HTTP wrapper times out even when the transport ignores AbortSignal', async () => {
+  globalThis.window = {
+    fetch: () => new Promise(() => {}),
+  };
+  const { fetchText } = await import(`../src/lib/http.js?noncooperative=${Date.now()}`);
+  await assert.rejects(fetchText('https://example.invalid', { timeoutMs: 10 }), /timed out/);
+});
+
 test('HTTP wrapper rejects invalid timeout configuration before fetching', async () => {
   let called = false;
   globalThis.window = { fetch: async () => { called = true; return new Response('ok'); } };

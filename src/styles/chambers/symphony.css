@@ -106,7 +106,8 @@
   flex-direction: column;
   gap: 4px;
   max-height: 360px;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .sym-log-row {
   display: grid;
@@ -115,6 +116,10 @@
   padding: 4px 6px;
   font-size: var(--size-sm);
   align-items: baseline;
+}
+.sym-log-row > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 input[type="range"] {

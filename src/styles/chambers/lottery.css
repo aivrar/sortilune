@@ -265,7 +265,7 @@
   font-size: var(--size-sm);
   opacity: 0;
   transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
-  z-index: 100;
+  z-index: 300;
 }
 .toast.visible {
   opacity: 1;

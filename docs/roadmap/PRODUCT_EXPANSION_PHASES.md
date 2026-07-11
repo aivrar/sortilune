@@ -1,6 +1,6 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phase 0 is active and later phases remain locked
+Status: execution in progress; Phase 0 is complete and Phase 1 is active
 
 Prepared: 2026-07-10
 
@@ -68,8 +68,8 @@ Objective: freeze a trustworthy starting point before changing architecture.
 
 - [x] P0-01 Confirm the audited changes are reviewed and intentionally committed on a feature branch; do not mix unrelated user work.
 - [x] P0-02 Record exact dependency versions, Rust toolchain, Node version, platform build prerequisites, and license inventory.
-- [ ] P0-03 Capture fresh screenshots for every current chamber state, all themes, Archive, and Settings from the audited build.
-- [ ] P0-04 Record cold start, warm start, idle memory, release size, frontend size, and first chamber navigation measurements on the Windows reference machine.
+- [x] P0-03 Capture fresh screenshots for every current chamber state, all themes, Archive, and Settings from the audited build.
+- [x] P0-04 Record cold start, warm start, idle memory, release size, frontend size, and first chamber navigation measurements on the Windows reference machine.
 - [x] P0-05 Add representative legacy archive fixtures for every current chamber, including corrupted, truncated, unknown-field, duplicate-ID, paired Canvas, and Diary Markdown cases.
 - [x] P0-06 Generate synthetic archive fixtures at 100, 1,000, and 10,000 records without using production user data.
 - [x] P0-07 Add a decision-log template under docs/adr and link it from both roadmap documents.
@@ -79,8 +79,8 @@ Objective: freeze a trustworthy starting point before changing architecture.
 
 ### Verification
 
-- [ ] Existing npm tests, lint, build, audit, Rust format/check/clippy/test, release build, and startup smoke remain green.
-- [ ] Baseline measurements and screenshots are committed as reference artifacts.
+- [x] Existing npm tests, lint, build, audit, Rust format/check/clippy/test, release build, and startup smoke remain green.
+- [x] Baseline measurements and screenshots are committed as reference artifacts.
 - [x] Fixtures contain no secrets or personal journal content.
 
 ### Exit gate

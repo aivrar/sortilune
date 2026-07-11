@@ -184,7 +184,10 @@ async function init() {
 
   // Live-update starfield colors when theme switches
   subscribe((s, prev) => {
-    if (s.theme !== prev.theme) applyTheme(s.theme);
+    if (s.theme !== prev.theme) {
+      applyTheme(s.theme);
+      refreshThemeSwitch();
+    }
   });
 }
 
