@@ -9,6 +9,7 @@ import { CHAMBER_BY_ID } from '../manifest.js';
 import { humanDate } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
+import { ActionBar, ResultStage } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['constraint'];
 export const id = 'constraint';
@@ -29,15 +30,21 @@ let _enabled = new Set(CATEGORIES.map((c) => c.id));
 let _pickedCategory = 'any';
 let _last = null;
 let _drawing = false;
+let _settling = false;
 let _libraryCache = {};
+let _lifecycle = 0;
 
 export async function mount(rootEl, ctx) {
+  _lifecycle += 1;
   _ctx = ctx;
   render(rootEl);
 }
 
 export function unmount() {
+  _lifecycle += 1;
   _ctx = null;
+  _drawing = false;
+  _settling = false;
 }
 
 async function loadLibrary(catId) {
@@ -55,7 +62,8 @@ async function loadLibrary(catId) {
 
 function render(rootEl) {
   clear(rootEl);
-  const frame = h('div', { class: 'chamber-frame reveal' }, [
+  const busy = _drawing || _settling;
+  const frame = h('div', { class: `chamber-frame constraint-frame reveal${_last ? ' has-result' : ''}` }, [
     h('div', { class: 'chamber-header' }, [
       h('div', null, [
         h('div', { class: 'chamber-id' }, ['Chamber · 04/08']),
@@ -88,7 +96,7 @@ function render(rootEl) {
         h('ol', null, [
           h('li', null, ['Below, pick a category (or "Any enabled" to let entropy choose) and toggle off any categories you don’t want drawn from.']),
           h('li', null, ['Click ', h('strong', null, ['Draw a constraint']), '.']),
-          h('li', null, ['When the result appears: ', h('strong', null, ['Accept and archive']), ' saves it to the archive with today’s date; ', h('strong', null, ['Pass']), ' draws another (both are saved so the record stays honest); ', h('strong', null, ['Just close']), ' discards it.']),
+          h('li', null, ['When the result appears: ', h('strong', null, ['Accept & save']), ' writes it to the Archive; ', h('strong', null, ['Pass & repeat']), ' archives the pass before drawing another; ', h('strong', null, ['Clear']), ' dismisses it without saving.']),
         ]),
       ]),
     ]),
@@ -100,6 +108,7 @@ function render(rootEl) {
           h('button', {
             class: 'category-pill',
             'aria-current': c.id === _pickedCategory ? 'true' : 'false',
+            disabled: busy,
             onclick: () => { _pickedCategory = c.id; render(rootEl); },
           }, [
             h('span', { class: 'cat-label' }, [c.label]),
@@ -111,6 +120,7 @@ function render(rootEl) {
               h('input', {
                 type: 'checkbox',
                 checked: _enabled.has(c.id) ? true : null,
+                disabled: busy,
                 onchange: (e) => {
                   if (e.target.checked) _enabled.add(c.id); else _enabled.delete(c.id);
                   render(rootEl);
@@ -123,100 +133,187 @@ function render(rootEl) {
       ),
     ]),
 
-    h('div', { class: 'center', style: { margin: '40px 0' } }, [
+    h('div', { class: 'center constraint-draw-action', style: { margin: '40px 0' } }, [
       h('button', {
         class: 'btn btn-primary btn-big',
         onclick: () => draw(rootEl),
-        disabled: _drawing,
-      }, [_drawing ? 'drawing…' : (_last ? 'Draw another' : 'Draw a constraint')]),
+        disabled: busy || Boolean(_last),
+      }, [_drawing ? 'Drawing…' : (_last ? 'Clear result before a new draw' : 'Draw a constraint')]),
     ]),
 
-    _last && !_drawing ? buildResultPanel(_last, rootEl) : null,
+    _drawing ? ResultStage({
+      className: 'constraint-result constraint-loading',
+      label: 'Drawing constraint',
+      status: 'loading',
+      children: [h('p', { class: 'muted center-x' }, ['Drawing a constraint…'])],
+    }) : (_last ? buildResultPanel(_last, rootEl) : null),
   ]);
   rootEl.appendChild(frame);
 }
 
-async function draw(rootEl) {
-  if (_drawing) return;
+async function draw(rootEl, repeatRequest = null) {
+  if (_drawing || _settling) return;
+  const ctx = _ctx;
+  if (!ctx) return;
+  const lifecycle = _lifecycle;
+  const request = repeatRequest
+    ? { pickedCategory: repeatRequest.pickedCategory, enabled: [...repeatRequest.enabled] }
+    : { pickedCategory: _pickedCategory, enabled: [..._enabled] };
   _drawing = true;
   render(rootEl);
 
   try {
-    let categoryId = _pickedCategory;
+    let categoryId = request.pickedCategory;
     if (categoryId === 'any') {
-      const pool = [..._enabled];
+      const pool = request.enabled;
       if (pool.length === 0) throw new Error('No categories enabled');
-      const catPick = await _ctx.entropy.request({ kind: 'integer', range: [0, pool.length - 1], source: 'preferred' });
+      const catPick = await ctx.entropy.request({ kind: 'integer', range: [0, pool.length - 1], source: 'preferred' });
       categoryId = pool[catPick.value];
     }
     const lib = await loadLibrary(categoryId);
     if (!lib.length) throw new Error(`No items in ${categoryId} library`);
-    const pick = await _ctx.entropy.request({ kind: 'integer', range: [0, lib.length - 1], source: 'preferred' });
+    const pick = await ctx.entropy.request({ kind: 'integer', range: [0, lib.length - 1], source: 'preferred' });
     const constraint = lib[pick.value];
-    _last = {
+    const result = {
       category: categoryId,
       text: constraint,
       provenance: pick.provenance,
       drawn_at: new Date().toISOString(),
+      request,
     };
-    _last.id = (await sha256Hex(_last.text + _last.drawn_at)).slice(0, 10);
+    result.id = (await sha256Hex(result.text + result.drawn_at)).slice(0, 10);
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+    _last = result;
   } catch (e) {
-    _last = { error: String(e?.message || e) };
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+    _last = { error: String(e?.message || e), request };
+  } finally {
+    if (_ctx === ctx && _lifecycle === lifecycle) {
+      _drawing = false;
+      render(rootEl);
+    }
   }
-  _drawing = false;
-  if (!_ctx) return;
-  render(rootEl);
 }
 
 function buildResultPanel(r, rootEl) {
   if (r.error) {
-    return h('div', {
-      class: 'panel constraint-error',
-      role: 'alert',
-      style: { color: 'var(--danger)' },
-    }, [r.error]);
+    return ResultStage({
+      className: 'constraint-result constraint-error',
+      label: 'Constraint draw error',
+      status: 'error',
+      children: [
+        h('p', { role: 'alert' }, [r.error]),
+        ActionBar({
+          label: 'Constraint error actions',
+          primary: [h('button', {
+            class: 'btn btn-primary',
+            disabled: _drawing || _settling,
+            onclick: () => {
+              _last = null;
+              draw(rootEl, r.request);
+            },
+          }, ['Retry'])],
+          secondary: [h('button', {
+            class: 'btn',
+            disabled: _drawing || _settling,
+            onclick: () => clearResult(rootEl),
+          }, ['Clear'])],
+        }),
+      ],
+    });
   }
-  return h('div', { class: 'constraint-result panel reveal stack-4' }, [
-    h('div', { class: 'small muted center-x' }, [
-      h('span', { class: 'badge badge-accent' }, [r.category]),
-      h('span', null, [` · drawn at ${humanDate(r.drawn_at)}`]),
-    ]),
-    h('blockquote', { class: 'constraint-text' }, [r.text]),
-    buildProvenance(r.provenance),
-    h('div', { class: 'row center', style: { gap: '12px' } }, [
-      h('button', { class: 'btn btn-primary', onclick: () => accept(r) }, ['Accept and archive']),
-      h('button', { class: 'btn', onclick: () => pass(r, rootEl) }, ['Pass (archive and draw another)']),
-      h('button', { class: 'btn btn-ghost', onclick: () => { _last = null; render(rootEl); } }, ['Just close']),
-    ]),
-  ]);
+  const busy = _drawing || _settling;
+  return ResultStage({
+    className: 'constraint-result reveal',
+    label: 'Drawn constraint',
+    status: 'result',
+    children: [
+      h('div', { class: 'small muted center-x' }, [
+        h('span', { class: 'badge badge-accent' }, [r.category]),
+        h('span', null, [` · drawn at ${humanDate(r.drawn_at)}`]),
+      ]),
+      h('blockquote', { class: 'constraint-text' }, [r.text]),
+      buildProvenance(r.provenance),
+      ActionBar({
+        label: 'Constraint result actions',
+        primary: [h('button', {
+          class: 'btn btn-primary',
+          disabled: busy || Boolean(r.archived_disposition),
+          onclick: () => accept(r, rootEl),
+        }, [r.archived_disposition ? 'Saved' : (_settling ? 'Saving…' : 'Accept & save')])],
+        secondary: [
+          h('button', {
+            class: 'btn',
+            disabled: busy || Boolean(r.archived_disposition),
+            onclick: () => pass(r, rootEl),
+          }, [_settling ? 'Saving…' : 'Pass & repeat']),
+          h('button', {
+            class: 'btn btn-ghost',
+            disabled: busy,
+            onclick: () => clearResult(rootEl),
+          }, ['Clear']),
+        ],
+      }),
+    ],
+  });
 }
 
-async function accept(r) {
-  if (!_ctx?.archive) { toast('Archive not available', 'danger'); return; }
+function clearResult(rootEl) {
+  if (_drawing || _settling) return;
+  _last = null;
+  render(rootEl);
+}
+
+async function accept(r, rootEl) {
+  if (_drawing || _settling || r.archived_disposition) return;
+  const ctx = _ctx;
+  if (!ctx?.archive) { toast('Archive not available', 'danger'); return; }
+  const lifecycle = _lifecycle;
+  _settling = true;
+  render(rootEl);
   try {
-    const rel = await writeConstraint(r, { accepted: true, passed: false });
+    const rel = await writeConstraint(ctx, r, { accepted: true, passed: false });
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+    r.archived_disposition = 'accepted';
     toast(`Saved → ${rel}`, 'success');
   } catch (e) {
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     toast(`Save failed: ${e.message || e}`, 'danger');
+  } finally {
+    if (_ctx === ctx && _lifecycle === lifecycle) {
+      _settling = false;
+      render(rootEl);
+    }
   }
 }
 
 async function pass(r, rootEl) {
-  if (!_ctx?.archive) { toast('Archive not available; pass was not recorded', 'danger'); return; }
+  if (_drawing || _settling || r.archived_disposition) return;
+  const ctx = _ctx;
+  if (!ctx?.archive) { toast('Archive not available; pass was not recorded', 'danger'); return; }
+  const lifecycle = _lifecycle;
+  _settling = true;
+  render(rootEl);
   try {
-    await writeConstraint(r, { accepted: false, passed: true });
+    await writeConstraint(ctx, r, { accepted: false, passed: true });
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     toast('Passed constraint archived.', 'success');
   } catch (e) {
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     toast(`Could not archive the pass: ${e.message || e}`, 'danger');
+    _settling = false;
+    render(rootEl);
     return;
   }
-  await draw(rootEl);
+  _settling = false;
+  _last = null;
+  await draw(rootEl, r.request);
 }
 
-async function writeConstraint(r, disposition) {
+async function writeConstraint(ctx, r, disposition) {
   const verb = disposition.passed ? 'passed' : 'accepted';
-  const { provenance, ...result } = r;
-  const saved = await _ctx.archive.save({
+  const { provenance, archived_disposition: _archivedDisposition, ...result } = r;
+  const saved = await ctx.archive.save({
     chamber: 'constraint',
     type: 'constraint',
     createdAt: r.drawn_at,

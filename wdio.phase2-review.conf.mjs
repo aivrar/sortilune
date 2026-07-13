@@ -12,5 +12,5 @@ export const config = {
   services: [['@wdio/tauri-service', { mode: 'browser', devServerUrl: 'http://127.0.0.1:1420' }]],
   framework: 'mocha',
   reporters: ['spec'],
-  mochaOpts: { ui: 'bdd', timeout: 120_000 },
+  mochaOpts: { ui: 'bdd', timeout: 240_000 },
 };

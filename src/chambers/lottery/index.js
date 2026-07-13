@@ -119,7 +119,7 @@ function refreshRecent() {
   const root = document.getElementById('lottery-recent-root');
   if (!root) return;
   clear(root);
-  root.appendChild(buildRecent(_recent, () => {}));
+  root.appendChild(buildRecent(_recent));
 }
 
 function pushRecent(item) {
@@ -145,9 +145,6 @@ async function loadPicker(id) {
     _activeMod = mod;
     clear(_activeRoot);
     await mod.mount(_activeRoot, _ctx, { ceremony: _ceremony, onPushRecent: pushRecent });
-    if (requestId !== _pickerRequest) {
-      try { await mod.unmount?.(); } catch { /* stale picker cleanup is best-effort */ }
-    }
   } catch (e) {
     if (requestId !== _pickerRequest || !_activeRoot) return;
     clear(_activeRoot);

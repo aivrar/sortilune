@@ -1,8 +1,8 @@
 {
   "schema": "sortilune.phase2-visual-review",
   "schema_version": 1,
-  "expected_capture_count": 62,
-  "recorded_at": "2026-07-13T11:56:34.304Z",
+  "expected_capture_count": 89,
+  "recorded_at": "2026-07-13T16:19:29.196Z",
   "captures": [
     {
       "filename": "p2-dark-shell-today-expanded-1480x920.png",
@@ -30,7 +30,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-shell-today-expanded-1480x920.png",
@@ -58,7 +59,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-shell-today-expanded-1480x920.png",
@@ -86,7 +88,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-today-compact-1480x920.png",
@@ -114,7 +117,8 @@
       "active": "Expand navigation rail",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-shell-today-compact-1480x920.png",
@@ -142,7 +146,8 @@
       "active": "Expand navigation rail",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-shell-today-compact-1480x920.png",
@@ -170,7 +175,8 @@
       "active": "Expand navigation rail",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-oracle-result-1480x920.png",
@@ -199,7 +205,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-oracle-result-1480x920.png",
@@ -228,7 +235,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-oracle-result-1480x920.png",
@@ -257,7 +265,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-oracle-art-focus-1480x920.png",
@@ -286,7 +295,8 @@
       "active": "Close enlarged illustration",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-oracle-art-focus-1480x920.png",
@@ -315,7 +325,8 @@
       "active": "Close enlarged illustration",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-oracle-art-focus-1480x920.png",
@@ -344,7 +355,8 @@
       "active": "Close enlarged illustration",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-oracle-result-actions-1480x920.png",
@@ -373,7 +385,8 @@
       "active": "Enlarge illustration for Eclipse",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-oracle-result-actions-1480x920.png",
@@ -402,7 +415,8 @@
       "active": "Enlarge illustration for Eclipse",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-oracle-result-actions-1480x920.png",
@@ -431,7 +445,8 @@
       "active": "Enlarge illustration for Eclipse",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-decider-receipt-1480x920.png",
@@ -460,7 +475,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-decider-receipt-1480x920.png",
@@ -489,7 +505,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-decider-receipt-1480x920.png",
@@ -518,7 +535,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-decider-receipt-details-1480x920.png",
@@ -547,7 +565,8 @@
       "active": "Decision details",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-decider-receipt-details-1480x920.png",
@@ -576,7 +595,8 @@
       "active": "Decision details",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-decider-receipt-details-1480x920.png",
@@ -605,7 +625,947 @@
       "active": "Decision details",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
+    },
+    {
+      "filename": "p2-dark-constraint-result-1480x920.png",
+      "route": "constraint",
+      "state": "result",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1319,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".constraint-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-constraint-result-1480x920.png",
+      "route": "constraint",
+      "state": "result",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1319,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".constraint-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-constraint-result-1480x920.png",
+      "route": "constraint",
+      "state": "result",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1319,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".constraint-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-canvas-result-1480x920.png",
+      "route": "canvas",
+      "state": "result",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1036,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".canvas-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-canvas-result-1480x920.png",
+      "route": "canvas",
+      "state": "result",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1036,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".canvas-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-canvas-result-1480x920.png",
+      "route": "canvas",
+      "state": "result",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1036,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".canvas-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-beacon-result-1480x920.png",
+      "route": "beacon",
+      "state": "result",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1701,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".sealed-view .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-beacon-result-1480x920.png",
+      "route": "beacon",
+      "state": "result",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1701,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".sealed-view .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-beacon-result-1480x920.png",
+      "route": "beacon",
+      "state": "result",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1701,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".sealed-view .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-lottery-result-coin-1480x920.png",
+      "route": "lottery",
+      "state": "result-coin",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1018,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-lottery-result-coin-1480x920.png",
+      "route": "lottery",
+      "state": "result-coin",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1018,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-lottery-result-coin-1480x920.png",
+      "route": "lottery",
+      "state": "result-coin",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1018,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-lottery-result-dice-1480x920.png",
+      "route": "lottery",
+      "state": "result-dice",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1028,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-lottery-result-dice-1480x920.png",
+      "route": "lottery",
+      "state": "result-dice",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1028,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-lottery-result-dice-1480x920.png",
+      "route": "lottery",
+      "state": "result-dice",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1028,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-lottery-result-wheel-1480x920.png",
+      "route": "lottery",
+      "state": "result-wheel",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1391,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-lottery-result-wheel-1480x920.png",
+      "route": "lottery",
+      "state": "result-wheel",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1391,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-lottery-result-wheel-1480x920.png",
+      "route": "lottery",
+      "state": "result-wheel",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1391,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-lottery-result-name-picker-1480x920.png",
+      "route": "lottery",
+      "state": "result-name-picker",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1137,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-lottery-result-name-picker-1480x920.png",
+      "route": "lottery",
+      "state": "result-name-picker",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1137,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-lottery-result-name-picker-1480x920.png",
+      "route": "lottery",
+      "state": "result-name-picker",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1137,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-lottery-result-number-1480x920.png",
+      "route": "lottery",
+      "state": "result-number",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1054,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-lottery-result-number-1480x920.png",
+      "route": "lottery",
+      "state": "result-number",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1054,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-lottery-result-number-1480x920.png",
+      "route": "lottery",
+      "state": "result-number",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1054,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-dark-lottery-result-shuffle-1480x920.png",
+      "route": "lottery",
+      "state": "result-shuffle",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1238,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-light-lottery-result-shuffle-1480x920.png",
+      "route": "lottery",
+      "state": "result-shuffle",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1238,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "filename": "p2-contrast-lottery-result-shuffle-1480x920.png",
+      "route": "lottery",
+      "state": "result-shuffle",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1238,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": [],
+      "required_visibility": [
+        {
+          "selector": ".lottery-result .action-bar",
+          "visible": true
+        }
+      ]
     },
     {
       "filename": "p2-dark-diary-editing-1480x920.png",
@@ -633,7 +1593,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-diary-editing-1480x920.png",
@@ -661,7 +1622,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-diary-editing-1480x920.png",
@@ -689,7 +1651,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-diary-prompt-details-1480x920.png",
@@ -717,7 +1680,8 @@
       "active": "Prompt details and provenance",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-diary-prompt-details-1480x920.png",
@@ -745,7 +1709,8 @@
       "active": "Prompt details and provenance",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-diary-prompt-details-1480x920.png",
@@ -773,7 +1738,8 @@
       "active": "Prompt details and provenance",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-archive-empty-1480x920.png",
@@ -801,7 +1767,8 @@
       "active": "Archive",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-archive-empty-1480x920.png",
@@ -829,7 +1796,8 @@
       "active": "Archive",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-archive-empty-1480x920.png",
@@ -857,7 +1825,8 @@
       "active": "Archive",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-archive-error-list-1480x920.png",
@@ -885,7 +1854,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-archive-error-list-1480x920.png",
@@ -913,7 +1883,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-archive-error-list-1480x920.png",
@@ -941,7 +1912,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-archive-error-detail-1480x920.png",
@@ -969,7 +1941,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-archive-error-detail-1480x920.png",
@@ -997,7 +1970,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-archive-error-detail-1480x920.png",
@@ -1025,7 +1999,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-command-palette-1480x920.png",
@@ -1053,7 +2028,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-shell-command-palette-1480x920.png",
@@ -1081,7 +2057,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-shell-command-palette-1480x920.png",
@@ -1109,7 +2086,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-command-palette-bottom-1480x920.png",
@@ -1137,7 +2115,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-shell-command-palette-bottom-1480x920.png",
@@ -1165,7 +2144,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-shell-command-palette-bottom-1480x920.png",
@@ -1193,7 +2173,8 @@
       "active": "",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-settings-sections-1480x920.png",
@@ -1221,7 +2202,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-settings-sections-1480x920.png",
@@ -1249,7 +2231,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-settings-sections-1480x920.png",
@@ -1277,7 +2260,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-settings-sections-bottom-1480x920.png",
@@ -1305,7 +2289,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-settings-sections-bottom-1480x920.png",
@@ -1333,7 +2318,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-settings-sections-bottom-1480x920.png",
@@ -1361,7 +2347,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-symphony-live-1480x920.png",
@@ -1389,7 +2376,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-symphony-live-1480x920.png",
@@ -1417,7 +2405,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-symphony-live-1480x920.png",
@@ -1445,7 +2434,8 @@
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-archive-loading-1480x920.png",
@@ -1473,7 +2463,8 @@
       "active": "Archive. Browse saved records.",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-light-archive-loading-1480x920.png",
@@ -1501,7 +2492,8 @@
       "active": "Archive. Browse saved records.",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-contrast-archive-loading-1480x920.png",
@@ -1529,7 +2521,8 @@
       "active": "Archive. Browse saved records.",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-responsive-minimum-960x620.png",
@@ -1557,7 +2550,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-responsive-compact-1024x768.png",
@@ -1585,7 +2579,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-responsive-standard-1480x920.png",
@@ -1613,7 +2608,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-responsive-wide-1920x1080.png",
@@ -1641,7 +2637,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-text-scaling-200-960x620.png",
@@ -1669,7 +2666,8 @@
       "active": "Today",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-settings-text-scaling-200-960x620.png",
@@ -1697,7 +2695,8 @@
       "active": "Close settings",
       "selected_rail_items": 1,
       "modal_count": 1,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-forced-colors-shell-forced-colors-1480x920.png",
@@ -1725,7 +2724,8 @@
       "active": "Open Settings",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     },
     {
       "filename": "p2-dark-shell-reduced-motion-transparency-focus-1480x920.png",
@@ -1753,7 +2753,8 @@
       "active": "Today. Your daily constellation.",
       "selected_rail_items": 1,
       "modal_count": 0,
-      "horizontal_clips": []
+      "horizontal_clips": [],
+      "required_visibility": []
     }
   ]
 }

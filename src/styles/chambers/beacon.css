@@ -1,17 +1,41 @@
 /* Beacon chamber */
 
+.beacon-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.beacon-frame > .beacon-workflow { order: 1; }
+.beacon-frame.has-result > .chamber-intro { order: 2; }
+
+.beacon-workflow {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .beacon-panel {
   padding: var(--space-5);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), padding var(--t-fast) var(--ease);
 }
+
+.beacon-workflow.has-result .beacon-panel {
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.beacon-workflow.has-result .beacon-panel > p { margin-bottom: var(--space-2); }
+.beacon-compose-actions { gap: var(--space-3); margin-top: var(--space-5); }
 .beacon-textarea {
   font-family: var(--font-mono);
   line-height: 1.7;
 }
 
-.sealed-view { margin-top: var(--space-5); }
+.sealed-view { margin-top: var(--space-2); }
 
 .sealed-badge {
-  padding: var(--space-5);
+  padding: 0;
 }
 .sealed-pulse-id {
   font-size: var(--size-2xl);
@@ -57,3 +81,11 @@
 
 .verify-result.success { border-color: var(--success); }
 .verify-result.fail { border-color: var(--danger); }
+.verify-result .state-panel,
+.beacon-error .state-panel {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.beacon-loading { min-height: 220px; align-content: center; }

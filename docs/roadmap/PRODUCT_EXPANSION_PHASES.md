@@ -1,6 +1,6 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phases 0–1 are complete and Phase 2 is at the explicit visual-approval checkpoint
+Status: execution in progress; Phases 0–2 are complete and Phase 3 is next
 
 Prepared: 2026-07-10
 
@@ -170,23 +170,23 @@ Objective: deliver the visual and navigational redesign on the new foundation be
 - [x] P2-14 Replace default expanded provenance blocks with SourceBadge plus ProvenanceDisclosure.
 - [x] P2-15 The summary badge shows source, important pulse/event identifier, fetched state, verification state, and an accessible details affordance.
 - [x] P2-16 Give each chamber scoped accent, motif, result treatment, and motion vocabulary as documented in research.
-- [ ] P2-17 Make post-action results the primary focal point and visually recede configuration without losing it.
-- [ ] P2-18 Standardize Save, Export, Repeat, Clear, Back, and Details placement and wording.
+- [x] P2-17 Make post-action results the primary focal point and visually recede configuration without losing it.
+- [x] P2-18 Standardize Save, Export, Repeat, Clear, Back, and Details placement and wording.
 - [x] P2-19 Refresh all three themes; chamber identity must not depend on hue alone.
 
 ### Review checkpoints
 
 - [x] P2-20 Produce coded review states for Today shell placeholder, Oracle result, Decider receipt, Diary editing, Symphony live state, and Archive.
-- [ ] P2-21 Obtain explicit visual approval on the shell, one contemplative chamber, one data-heavy chamber, and compact mode before rolling the treatment through every chamber.
+- [x] P2-21 Obtain explicit visual approval on the shell, one contemplative chamber, one data-heavy chamber, and compact mode before rolling the treatment through every chamber. Approval received 2026-07-13.
 
 ### Verification
 
-- [ ] Keyboard-only navigation reaches every destination and action.
-- [ ] Automated accessibility checks report no serious/critical issue.
-- [ ] Manual focus, screen-reader name/role/value, reduced motion, forced colors, and 200% zoom checks are recorded.
+- [x] Keyboard-only navigation reaches every destination and action.
+- [x] Automated accessibility checks report no serious/critical issue.
+- [x] Manual focus, screen-reader name/role/value, reduced motion, forced colors, and 200% zoom checks are recorded.
 - [x] Screenshot regression matrix covers themes, widths, empty/loading/error/result states.
-- [ ] No chamber loses functionality or provenance data.
-- [x] Frontend size and startup remain within the Phase 0 regression budget.
+- [x] No chamber loses functionality or provenance data.
+- [x] Frontend size and startup remain within their recorded blocking budgets (frontend budget evolution: ADR 0003).
 
 ### Exit gate
 

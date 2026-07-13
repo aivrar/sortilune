@@ -40,3 +40,40 @@ test('legacy top-tab shell code and destructive palette commands are absent', as
   assert.doesNotMatch(shell, /^\s*\.(?:topbar|tabs|tab)(?:\W|$)/mu);
   assert.doesNotMatch(palette, /\b(?:delete|erase|remove|uninstall|reset)\b/iu);
 });
+
+test('every current chamber uses the approved shared result and action architecture', async () => {
+  const directChambers = ['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon'];
+  for (const chamber of directChambers) {
+    const source = await readFile(new URL(`../src/chambers/${chamber}/index.js`, import.meta.url), 'utf8');
+    assert.match(source, /\bResultStage\s*\(/u, `${chamber} does not render through ResultStage`);
+    assert.match(source, /\bActionBar\s*\(/u, `${chamber} does not render actions through ActionBar`);
+  }
+
+  const lotteryTools = ['coin', 'dice', 'wheel', 'name-picker', 'number', 'shuffle'];
+  for (const tool of lotteryTools) {
+    const source = await readFile(new URL(`../src/chambers/lottery/${tool}.js`, import.meta.url), 'utf8');
+    assert.match(source, /\bbuildLotteryResult\s*\(/u, `${tool} bypasses the shared Lottery result shell`);
+    assert.match(source, /\bstopActive\b/u, `${tool} lacks stale-picker lifecycle cancellation`);
+    if (tool !== 'coin') {
+      assert.match(
+        source,
+        /onRepeat:\s*\(\)\s*=>\s*\w+\(r\.request\)/u,
+        `${tool} Repeat is not bound to the committed result request`,
+      );
+    }
+  }
+
+  const lotteryShared = await readFile(new URL('../src/chambers/lottery/_shared.js', import.meta.url), 'utf8');
+  assert.match(lotteryShared, /\bResultStage\s*\(/u);
+  assert.match(lotteryShared, /\bActionBar\s*\(/u);
+  assert.match(lotteryShared, /\bProvenanceDisclosure\s*\(/u);
+  assert.doesNotMatch(lotteryShared, /Export receipt PNG/u);
+
+  const lotteryHost = await readFile(new URL('../src/chambers/lottery/index.js', import.meta.url), 'utf8');
+  const afterPickerMount = lotteryHost.split('await mod.mount', 2)[1] || '';
+  assert.doesNotMatch(
+    afterPickerMount.split('} catch', 1)[0],
+    /mod\.unmount/u,
+    'a stale load must not unmount a newer instance owned by the same picker module',
+  );
+});

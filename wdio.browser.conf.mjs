@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 export const config = {
   runner: 'local',
   specs: ['./tests/wdio/renderer.e2e.js'],
@@ -15,5 +17,9 @@ export const config = {
   ]],
   framework: 'mocha',
   reporters: ['spec'],
-  mochaOpts: { ui: 'bdd', timeout: 30_000 },
+  mochaOpts: {
+    ui: 'bdd',
+    timeout: 30_000,
+    grep: process.env.SORTILUNE_WDIO_GREP || undefined,
+  },
 };

@@ -11,6 +11,7 @@ import { shortHash } from '../../lib/format.js';
 import { fetchJSON } from '../../lib/http.js';
 import { toast } from '../lottery/_shared.js';
 import { verifyEntry, computeEntryHash } from './verify.js';
+import { ActionBar, ErrorState, ProvenanceDisclosure, ResultStage, Skeleton } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['beacon'];
 export const id = 'beacon';
@@ -27,19 +28,32 @@ let _sealed = null;
 let _verifyInput = '';
 let _verifyResult = null;
 let _sealing = false;
+let _saving = false;
+let _verifying = false;
+let _sealError = null;
+let _lifecycle = 0;
 
 export function mount(rootEl, ctx) {
+  _lifecycle += 1;
   _ctx = ctx;
   render(rootEl);
 }
 
 export function unmount() {
+  _lifecycle += 1;
   _ctx = null;
+  _sealing = false;
+  _saving = false;
+  _verifying = false;
 }
 
 function render(rootEl) {
   clear(rootEl);
-  const frame = h('div', { class: 'chamber-frame reveal' }, [
+  const busy = _sealing || _saving || _verifying;
+  const hasResultState = _activeMode === 'compose'
+    ? Boolean(_sealing || _sealError || _sealed)
+    : Boolean(_verifying || _verifyResult);
+  const frame = h('div', { class: `chamber-frame beacon-frame reveal${hasResultState ? ' has-result' : ''}` }, [
     h('div', { class: 'chamber-header' }, [
       h('div', null, [
         h('div', { class: 'chamber-id' }, ['Chamber · 05/08']),
@@ -52,6 +66,7 @@ function render(rootEl) {
       ].map(([id, label]) => h('button', {
         class: 'segmented-opt',
         'aria-pressed': _activeMode === id ? 'true' : 'false',
+        disabled: busy,
         onclick: () => { _activeMode = id; render(rootEl); },
       }, [label]))),
     ]),
@@ -90,44 +105,80 @@ function render(rootEl) {
 }
 
 function buildCompose(rootEl) {
-  return h('section', { class: 'panel beacon-panel' }, [
-    h('p', { class: 'muted' }, [
-        'Create a reproducible checksum from your text and a public NIST pulse. ',
-        'This does not timestamp the text or prevent someone from recomputing the file after editing it. ',
-        'Keep the expected hash in a separate trusted place if you want useful change detection.',
+  const busy = _sealing || _saving || _verifying;
+  return h('div', { class: `beacon-workflow${_sealed ? ' has-result' : ''}` }, [
+    _sealing ? ResultStage({
+      className: 'sealed-view beacon-loading',
+      label: 'Creating checksum',
+      status: 'loading',
+      children: [Skeleton(3)],
+    }) : (_sealError ? buildSealError(rootEl) : (_sealed ? buildSealedView(rootEl) : null)),
+    h('section', { class: 'panel beacon-panel beacon-compose' }, [
+      h('p', { class: 'muted' }, [
+          'Create a reproducible checksum from your text and a public NIST pulse. ',
+          'This does not timestamp the text or prevent someone from recomputing the file after editing it. ',
+          'Keep the expected hash in a separate trusted place if you want useful change detection.',
+      ]),
+      h('label', { class: 'stack-1', style: { marginTop: '16px' } }, [
+        h('span', { class: 'label' }, ['Entry']),
+        h('textarea', {
+          class: 'textarea beacon-textarea', rows: _sealed ? 5 : 12,
+          maxlength: 100000,
+          disabled: busy || Boolean(_sealed),
+          placeholder: 'Markdown is fine. Whatever you write here will be hashed verbatim.',
+          oninput: (e) => {
+            _entryText = e.target.value.slice(0, 100_000);
+            const action = e.currentTarget.closest('.beacon-panel')?.querySelector('[data-action="create-checksum"]');
+            if (action) action.disabled = _sealing || !_entryText.trim();
+          },
+          value: _entryText,
+        }),
+      ]),
+      h('div', { class: 'row center beacon-compose-actions' }, [
+        h('button', {
+          class: 'btn btn-primary btn-big',
+          'data-action': 'create-checksum',
+          onclick: () => doSeal(rootEl),
+          disabled: busy || Boolean(_sealed) || !_entryText.trim(),
+        }, [_sealing ? 'Creating…' : (_sealed ? 'Clear result before another checksum' : 'Create checksum')]),
+      ]),
     ]),
-    h('label', { class: 'stack-1', style: { marginTop: '16px' } }, [
-      h('span', { class: 'label' }, ['Entry']),
-      h('textarea', {
-        class: 'textarea beacon-textarea', rows: 12,
-        maxlength: 100000,
-        placeholder: 'Markdown is fine. Whatever you write here will be hashed verbatim.',
-        oninput: (e) => {
-          _entryText = e.target.value.slice(0, 100_000);
-          const action = e.currentTarget.closest('.beacon-panel')?.querySelector('[data-action="create-checksum"]');
-          if (action) action.disabled = _sealing || !_entryText.trim();
-        },
-        value: _entryText,
-      }),
-    ]),
-    h('div', { class: 'row center', style: { gap: '12px', marginTop: '20px' } }, [
-      h('button', {
-        class: 'btn btn-primary btn-big',
-        'data-action': 'create-checksum',
-        onclick: () => doSeal(rootEl),
-        disabled: _sealing || !_entryText.trim(),
-      }, [_sealing ? 'creating…' : 'Create checksum']),
-      _sealed ? h('button', { class: 'btn', onclick: () => { _sealed = null; render(rootEl); } }, ['Clear checksum']) : null,
-    ]),
-    _sealed ? buildSealedView() : null,
   ]);
 }
 
-function buildSealedView() {
+function buildSealError(rootEl) {
+  return ResultStage({
+    className: 'sealed-view beacon-error',
+    label: 'Checksum creation error',
+    status: 'error',
+    children: [ErrorState(
+      'Checksum was not created',
+      _sealError,
+      ActionBar({
+        label: 'Checksum error actions',
+        primary: [h('button', { class: 'btn btn-primary', onclick: () => doSeal(rootEl) }, ['Retry'])],
+        secondary: [h('button', {
+          class: 'btn',
+          onclick: () => {
+            _sealError = null;
+            render(rootEl);
+          },
+        }, ['Clear'])],
+      }),
+    )],
+  });
+}
+
+function buildSealedView(rootEl) {
   const e = _sealed;
-  return h('section', { class: 'sealed-view stack-4' }, [
+  const provenance = sealedProvenance(e);
+  return ResultStage({
+    className: 'sealed-view',
+    label: 'Created checksum',
+    status: 'result',
+    children: [
     h('hr', { class: 'hr-tick' }, ['CHECKSUM']),
-    h('div', { class: 'sealed-badge panel-raised' }, [
+    h('div', { class: 'sealed-badge' }, [
       h('div', { class: 'row spread' }, [
         h('div', null, [
           h('div', { class: 'label' }, ['Bound to NIST pulse']),
@@ -145,14 +196,49 @@ function buildSealedView() {
         sealField('entry_hash', shortHash(e.entry_hash, 14), true),
       ]),
       h('details', { class: 'sealed-verify' }, [
-        h('summary', null, ['verification reference']),
+        h('summary', null, ['Verification reference']),
         h('pre', { class: 'mono' }, [e.verify_instructions]),
       ]),
-      h('div', { class: 'row', style: { gap: '12px', marginTop: '16px' } }, [
-        h('button', { class: 'btn btn-primary', onclick: () => saveSealed() }, ['Save checksum entry']),
-      ]),
+      ProvenanceDisclosure(provenance),
     ]),
-  ]);
+    ActionBar({
+      label: 'Checksum result actions',
+      primary: [h('button', {
+        class: 'btn btn-primary',
+        disabled: _saving || Boolean(e.saved_path),
+        onclick: () => saveSealed(rootEl),
+      }, [e.saved_path ? 'Saved' : (_saving ? 'Saving…' : 'Save')])],
+      secondary: [h('button', {
+        class: 'btn btn-ghost',
+        disabled: _saving,
+        onclick: () => clearSealed(rootEl),
+      }, ['Clear'])],
+    }),
+    ],
+  });
+}
+
+function sealedProvenance(sealed) {
+  return {
+    source_id: 'nist-beacon',
+    source_name: 'NIST Randomness Beacon',
+    fetched_at: sealed.sealed_at,
+    raw: sealed.pulse.outputValue,
+    signature: sealed.pulse.signatureValue || null,
+    extra: {
+      chain_index: sealed.pulse.chainIndex,
+      pulse_index: sealed.pulse.pulseIndex,
+      uri: sealed.pulse.uri,
+      verification_state: sealed.pulse.signatureValue ? 'signature recorded' : 'signature unavailable',
+    },
+  };
+}
+
+function clearSealed(rootEl) {
+  if (_sealing || _saving) return;
+  _sealed = null;
+  _sealError = null;
+  render(rootEl);
 }
 
 function sealField(label, value, mono, sig) {
@@ -163,8 +249,13 @@ function sealField(label, value, mono, sig) {
 }
 
 async function doSeal(rootEl) {
-  if (_sealing) return;
+  if (_sealing || _saving || _verifying || _sealed || !_entryText.trim()) return;
+  const ctx = _ctx;
+  if (!ctx) return;
+  const lifecycle = _lifecycle;
+  const entryText = _entryText;
   _sealing = true;
+  _sealError = null;
   render(rootEl);
   try {
     const pulseResp = await fetchJSON(NIST_LAST);
@@ -175,11 +266,11 @@ async function doSeal(rootEl) {
       throw new Error('NIST returned a malformed pulse');
     }
 
-    const entryHash = await computeEntryHash(_entryText, [], pulse.outputValue);
+    const entryHash = await computeEntryHash(entryText, [], pulse.outputValue);
     const verify = makeVerifyInstructions(pulse, entryHash);
-    _sealed = {
+    const sealed = {
       type: 'beacon-entry',
-      entry_text: _entryText,
+      entry_text: entryText,
       entry_hash: entryHash,
       file_hashes: [],
       pulse: {
@@ -193,36 +284,49 @@ async function doSeal(rootEl) {
       sealed_at: new Date().toISOString(),
       verify_instructions: verify,
     };
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+    _sealed = sealed;
   } catch (e) {
-    if (_ctx) toast(`Checksum failed: ${e.message || e}`, 'danger');
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+    _sealError = String(e?.message || e);
+    toast(`Checksum failed: ${_sealError}`, 'danger');
+  } finally {
+    if (_ctx === ctx && _lifecycle === lifecycle) {
+      _sealing = false;
+      render(rootEl);
+    }
   }
-  _sealing = false;
-  if (!_ctx) return;
-  render(rootEl);
 }
 
-async function saveSealed() {
-  if (!_ctx?.archive || !_sealed) return;
+async function saveSealed(rootEl) {
+  if (_sealing || _saving || !_ctx?.archive || !_sealed || _sealed.saved_path) return;
+  const ctx = _ctx;
+  const lifecycle = _lifecycle;
+  const sealed = _sealed;
+  _saving = true;
+  render(rootEl);
   try {
-    const summary = `Checksum entry bound to NIST pulse #${_sealed.pulse.pulseIndex} (${_sealed.entry_text.slice(0, 80).replace(/\s+/g, ' ').trim()}${_sealed.entry_text.length > 80 ? '…' : ''})`;
-    const saved = await _ctx.archive.save({
+    const summary = `Checksum entry bound to NIST pulse #${sealed.pulse.pulseIndex} (${sealed.entry_text.slice(0, 80).replace(/\s+/g, ' ').trim()}${sealed.entry_text.length > 80 ? '…' : ''})`;
+    const { saved_path: _savedPath, ...payload } = sealed;
+    const saved = await ctx.archive.save({
       chamber: 'beacon',
       type: 'beacon-entry',
-      createdAt: _sealed.sealed_at,
+      createdAt: sealed.sealed_at,
       summary,
-      payload: _sealed,
-      provenance: {
-        source_id: 'nist-beacon',
-        source_name: 'NIST Randomness Beacon',
-        fetched_at: _sealed.sealed_at,
-        raw: _sealed.pulse.outputValue,
-        signature: _sealed.pulse.signatureValue || null,
-        extra: { chain_index: _sealed.pulse.chainIndex, pulse_index: _sealed.pulse.pulseIndex, uri: _sealed.pulse.uri },
-      },
+      payload,
+      provenance: sealedProvenance(sealed),
     });
+    if (_ctx !== ctx || _lifecycle !== lifecycle || _sealed !== sealed) return;
+    sealed.saved_path = saved.path;
     toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
+    if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     toast(`Save failed: ${e.message || e}`, 'danger');
+  } finally {
+    if (_ctx === ctx && _lifecycle === lifecycle) {
+      _saving = false;
+      render(rootEl);
+    }
   }
 }
 
@@ -239,59 +343,119 @@ function makeVerifyInstructions(pulse, entryHash) {
 }
 
 function buildVerify(rootEl) {
-  return h('section', { class: 'panel beacon-panel' }, [
-    h('p', { class: 'muted' }, ['Paste a checksum entry JSON below. ',
-      'We will re-fetch the referenced pulse from NIST and recompute the hash. A match checks internal consistency only; it does not prove a creation time.']),
-    h('label', { class: 'stack-1', style: { marginTop: '12px' } }, [
-      h('span', { class: 'label' }, ['Sealed entry JSON']),
-      h('textarea', {
-        class: 'textarea', rows: 12,
-        maxlength: 1000000,
-        placeholder: '{ "type": "beacon-entry", "entry_text": "...", "pulse": { ... }, "entry_hash": "..." }',
-        oninput: (e) => { _verifyInput = e.target.value; _verifyResult = null; },
-        value: _verifyInput,
-      }),
+  return h('div', { class: `beacon-workflow${_verifyResult ? ' has-result' : ''}` }, [
+    _verifying ? ResultStage({
+      className: 'verify-result beacon-loading',
+      label: 'Verifying checksum',
+      status: 'loading',
+      children: [Skeleton(3)],
+    }) : (_verifyResult ? buildVerifyResult(_verifyResult, rootEl) : null),
+    h('section', { class: 'panel beacon-panel beacon-verify' }, [
+      h('p', { class: 'muted' }, ['Paste a checksum entry JSON below. ',
+        'We will re-fetch the referenced pulse from NIST and recompute the hash. A match checks internal consistency only; it does not prove a creation time.']),
+      h('label', { class: 'stack-1', style: { marginTop: '12px' } }, [
+        h('span', { class: 'label' }, ['Sealed entry JSON']),
+        h('textarea', {
+          class: 'textarea', rows: _verifyResult ? 6 : 12,
+          maxlength: 1000000,
+          disabled: _verifying,
+          placeholder: '{ "type": "beacon-entry", "entry_text": "...", "pulse": { ... }, "entry_hash": "..." }',
+          oninput: (e) => {
+            _verifyInput = e.target.value;
+            _verifyResult = null;
+            const workflow = e.currentTarget.closest('.beacon-workflow');
+            workflow?.querySelector('.verify-result')?.remove();
+            workflow?.classList.remove('has-result');
+            e.currentTarget.closest('.beacon-frame')?.classList.remove('has-result');
+            const action = workflow?.querySelector('[data-action="verify-entry"]');
+            if (action) action.disabled = _verifying || !_verifyInput.trim();
+          },
+          value: _verifyInput,
+        }),
+      ]),
+      h('div', { class: 'row center beacon-compose-actions' }, [
+        h('button', {
+          class: 'btn btn-primary btn-big',
+          'data-action': 'verify-entry',
+          disabled: _verifying || !_verifyInput.trim(),
+          onclick: () => doVerify(rootEl),
+        }, [_verifying ? 'Verifying…' : 'Verify']),
+      ]),
     ]),
-    h('div', { class: 'row center', style: { marginTop: '16px' } }, [
-      h('button', { class: 'btn btn-primary btn-big', onclick: () => doVerify(rootEl) }, ['Verify']),
-    ]),
-    _verifyResult ? buildVerifyResult(_verifyResult) : null,
   ]);
 }
 
-function buildVerifyResult(r) {
+function buildVerifyResult(r, rootEl) {
   if (r.ok) {
-    return h('div', { class: 'panel-raised verify-result success', style: { marginTop: '16px' } }, [
-      h('h3', { class: 'success' }, ['✓ Checksum matches']),
-      h('p', { class: 'muted' }, [`Pulse #${r.pulseIndex} re-fetched from NIST matches and entry_hash recomputed correctly. This does not establish when the entry was created.`]),
-    ]);
+    return ResultStage({
+      className: 'verify-result success',
+      label: 'Checksum verification result',
+      status: 'result',
+      children: [
+        h('h3', { class: 'success' }, ['✓ Checksum matches']),
+        h('p', { class: 'muted' }, [`Pulse #${r.pulseIndex} re-fetched from NIST matches and entry_hash recomputed correctly. This does not establish when the entry was created.`]),
+        ActionBar({
+          label: 'Verification result actions',
+          secondary: [h('button', { class: 'btn', onclick: () => clearVerifyResult(rootEl) }, ['Clear'])],
+        }),
+      ],
+    });
   }
-  return h('div', { class: 'panel-raised verify-result fail', style: { marginTop: '16px' } }, [
-    h('h3', { class: 'amber' }, ['Could not verify']),
-    h('p', { class: 'muted' }, [r.reason || 'unknown reason']),
-  ]);
+  return ResultStage({
+    className: 'verify-result fail',
+    label: 'Checksum verification error',
+    status: 'error',
+    children: [ErrorState(
+      'Could not verify',
+      r.reason || 'Unknown reason',
+      ActionBar({
+        label: 'Verification error actions',
+        primary: [h('button', { class: 'btn btn-primary', onclick: () => doVerify(rootEl) }, ['Retry'])],
+        secondary: [h('button', { class: 'btn', onclick: () => clearVerifyResult(rootEl) }, ['Clear'])],
+      }),
+    )],
+  });
+}
+
+function clearVerifyResult(rootEl) {
+  if (_verifying) return;
+  _verifyResult = null;
+  render(rootEl);
 }
 
 async function doVerify(rootEl) {
-  if (_verifyInput.length > 1_000_000) {
+  if (_verifying || _sealing || _saving) return;
+  const ctx = _ctx;
+  if (!ctx) return;
+  const lifecycle = _lifecycle;
+  const input = _verifyInput;
+  if (input.length > 1_000_000) {
     _verifyResult = { ok: false, reason: 'Input exceeds the 1,000,000 character verification limit.' };
     render(rootEl);
     return;
   }
   let sealed;
   try {
-    sealed = JSON.parse(_verifyInput);
+    sealed = JSON.parse(input);
   } catch {
     _verifyResult = { ok: false, reason: 'Input is not valid JSON.' };
     render(rootEl);
     return;
   }
-  _verifyResult = { ok: false, reason: 'verifying…' };
+  _verifyResult = null;
+  _verifying = true;
   render(rootEl);
   try {
-    _verifyResult = await verifyEntry(sealed);
+    const result = await verifyEntry(sealed);
+    if (_ctx !== ctx || _lifecycle !== lifecycle || _verifyInput !== input) return;
+    _verifyResult = result;
   } catch (e) {
+    if (_ctx !== ctx || _lifecycle !== lifecycle || _verifyInput !== input) return;
     _verifyResult = { ok: false, reason: `Verification failed safely: ${e.message || e}` };
+  } finally {
+    if (_ctx === ctx && _lifecycle === lifecycle) {
+      _verifying = false;
+      render(rootEl);
+    }
   }
-  if (_ctx) render(rootEl);
 }

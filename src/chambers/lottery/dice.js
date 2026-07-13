@@ -5,12 +5,13 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
+import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
 
 export const id = 'dice';
 export const label = 'Dice';
 
 const SIDE_OPTIONS = [4, 6, 8, 10, 12, 20, 100];
+let stopActive = null;
 
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
@@ -20,101 +21,115 @@ export async function mount(rootEl, ctx, opts) {
   let sides = 6;
   let last = null;
   let rolling = false;
+  const actions = createLotteryActions({
+    ctx, type: 'dice', ceremony, render, current: () => last, isRunning: () => rolling,
+  });
+  stopActive = () => actions.stop();
 
   function render() {
+    if (!actions.active) return;
     clear(rootEl);
-    rootEl.appendChild(h('div', { class: 'lottery-picker dice-picker stack-5' }, [
+    const displaySides = last?.sides || sides;
+    rootEl.appendChild(h('div', { class: `lottery-picker dice-picker stack-5${last && !rolling ? ' has-result' : ''}` }, [
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, [`${count}d${sides} · roll N dice of M sides; entropy gives each face.`]),
       ]),
       h('div', { class: 'dice-controls row center', style: { gap: '24px' } }, [
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['Dice']),
-          h('input', { type: 'number', class: 'input', min: 1, max: 20, value: String(count), style: { width: '88px' }, oninput: (e) => { count = clamp(parseInt(e.target.value, 10) || 1, 1, 20); render(); } }),
+          h('input', { type: 'number', class: 'input', min: 1, max: 20, value: String(count), disabled: rolling || actions.busy, style: { width: '88px' }, oninput: (e) => { count = clamp(parseInt(e.target.value, 10) || 1, 1, 20); render(); } }),
         ]),
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['Sides']),
-          h('select', { class: 'select', style: { width: '110px' }, onchange: (e) => { sides = parseInt(e.target.value, 10); render(); } },
+          h('select', { class: 'select', disabled: rolling || actions.busy, style: { width: '110px' }, onchange: (e) => { sides = parseInt(e.target.value, 10); render(); } },
             SIDE_OPTIONS.map((s) => h('option', { value: String(s), selected: s === sides ? true : null }, [`d${s}`]))
           ),
         ]),
       ]),
       h('div', { class: 'dice-stage' + (rolling ? ' rolling' : '') },
-        last && last.values ? last.values.map((v) => dieFace(v, sides)) : Array.from({ length: count }, () => dieFace(null, sides))
+        last && last.values ? last.values.map((v) => dieFace(v, displaySides)) : Array.from({ length: count }, () => dieFace(null, sides))
       ),
       h('div', { class: 'center' }, [
         h('button', {
           class: 'btn btn-primary btn-big',
           onclick: () => doRoll(),
-          disabled: rolling,
-        }, [rolling ? 'rolling…' : (last ? 'Roll again' : 'Roll')]),
+          disabled: rolling || actions.busy,
+        }, [rolling ? 'Rolling…' : (last ? 'Apply changes & roll' : 'Roll')]),
       ]),
-      last && !rolling ? h('div', { class: 'lottery-result' }, [buildResultPanel(last)]) : null,
+      last && !rolling ? buildResultPanel(last) : null,
     ]));
   }
 
-  async function doRoll() {
-    if (rolling) return;
+  async function doRoll(repeatRequest = null) {
+    if (rolling || actions.busy) return;
+    const request = repeatRequest
+      ? { count: repeatRequest.count, sides: repeatRequest.sides }
+      : { count, sides };
     rolling = true;
     render();
     try {
       const result = await ceremoniously(ceremony, () =>
-        ctx.entropy.request({ kind: 'integer', range: [1, sides], count, source: 'preferred' })
+        ctx.entropy.request({ kind: 'integer', range: [1, request.sides], count: request.count, source: 'preferred' })
       );
+      if (!actions.active) return;
       const values = Array.isArray(result.value) ? result.value : [result.value];
       const sum = values.reduce((a, b) => a + b, 0);
-      last = { values, sum, sides, count, provenance: result.provenance, drawn_at: new Date().toISOString() };
+      last = { values, sum, sides: request.sides, count: request.count, request, provenance: result.provenance, drawn_at: new Date().toISOString() };
       onPushRecent({
         type: 'dice',
-        summary: `${count}d${sides} → ${values.join(', ')} (Σ ${sum})`,
+        summary: `${request.count}d${request.sides} → ${values.join(', ')} (Σ ${sum})`,
         at: last.drawn_at,
         payload: last,
       });
     } catch (e) {
+      if (!actions.active) return;
       last = { error: String(e?.message || e) };
     }
     await settleAfter(ceremony);
+    if (!actions.active) return;
     rolling = false;
     render();
   }
 
   function buildResultPanel(r) {
-    if (r.error) {
-      return h('div', { class: 'panel reveal' }, [
-        h('h3', { class: 'amber' }, ['could not roll']),
-        h('p', { class: 'muted' }, [r.error]),
-      ]);
-    }
-    return h('div', { class: 'panel reveal stack-4' }, [
-      h('div', { class: 'dice-result-row center' }, [
+    const receipt = r.error ? null : receiptFor(r);
+    return buildLotteryResult({
+      label: 'Dice roll',
+      result: r,
+      content: r.error ? [] : [h('div', { class: 'dice-result-row center' }, [
         h('div', { class: 'dice-values mono' }, [r.values.join(' · ')]),
         h('div', { class: 'dice-sum' }, [`Σ ${r.sum}`]),
-      ]),
-      h('p', { class: 'muted center-x' }, [`drawn at ${humanDate(r.drawn_at)}`]),
-      buildProvenance(r.provenance),
-      h('div', { class: 'row center' }, [
-        h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
-        receiptButton(ceremony, { type: 'dice', summary: `${r.count}d${r.sides}: ${r.values.join(', ')} (sum ${r.sum})`, drawn_at: r.drawn_at, provenance: r.provenance }),
-      ]),
-    ]);
-  }
-
-  async function save(r) {
-    await saveLotteryItem(ctx, 'dice', {
-      human_summary: `${r.count}d${r.sides}: ${r.values.join(', ')} (sum ${r.sum})`,
-      count: r.count,
-      sides: r.sides,
-      values: r.values,
-      sum: r.sum,
-      drawn_at: r.drawn_at,
-      provenance: r.provenance,
+      ])],
+      meta: r.error ? '' : `Drawn at ${humanDate(r.drawn_at)}`,
+      busyAction: actions.busyAction,
+      ceremony,
+      receipt,
+      onSave: () => actions.save(r, {
+        human_summary: `${r.count}d${r.sides}: ${r.values.join(', ')} (sum ${r.sum})`,
+        count: r.count, sides: r.sides, values: r.values, sum: r.sum,
+        drawn_at: r.drawn_at, provenance: r.provenance,
+      }),
+      onExport: () => actions.export(receiptFor(r)),
+      onRepeat: () => doRoll(r.request),
+      onClear: () => {
+        if (rolling || actions.busy) return;
+        last = null;
+        render();
+      },
     });
   }
 
   render();
 }
 
-export function unmount() { /* */ }
+export function unmount() {
+  stopActive?.();
+  stopActive = null;
+}
+
+function receiptFor(r) {
+  return { type: 'dice', summary: `${r.count}d${r.sides}: ${r.values.join(', ')} (sum ${r.sum})`, drawn_at: r.drawn_at, provenance: r.provenance };
+}
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 

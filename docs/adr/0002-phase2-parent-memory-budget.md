@@ -71,6 +71,16 @@ This ADR makes no claim about total WebView2 process-tree memory. Phase 12 must 
 - Parent private-memory average: 5,763,072 bytes, below the new 6 MiB watch line.
 - `npm run tauri:build:portable`, the native WebView2 suite, and all Rust gates pass for the measured candidate.
 
+### Post-approval final candidate remeasurement
+
+- Optimized frontend: 438,263 / 450,560 bytes under the bounded budget in ADR 0003.
+- Optimized executable: 6,461,952 / 7,340,032 bytes.
+- Warm process-to-window average: 93.76 ms, 6.4% faster than the 100.22 ms Phase 0 baseline.
+- Warm maximum: 107.02 ms versus 155.76 ms at Phase 0.
+- Parent working-set average: 22,394,470 bytes, 4.6% above Phase 0 and within the existing gate.
+- Parent private-memory average: 5,787,648 bytes, below the 6 MiB watch line.
+- The final five-sample record is `docs/phase2/metrics/windows-startup-2026-07-13.json`.
+
 ## Reversal plan
 
 No data format depends on this decision. If later profiling identifies a safe reduction, remove it, rerun the same measurement, and supersede this ADR with the restored relative threshold. Native archive records remain unchanged.

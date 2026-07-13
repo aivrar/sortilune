@@ -250,6 +250,258 @@ describe('Sortilune renderer', () => {
     await expect($('.decider-allocation')).toHaveText('Weighted allocation');
   });
 
+  it('uses result-first shared actions in Constraint and Canvas without losing committed inputs', async () => {
+    await installSystemSettings('constraint');
+    await browser.refresh();
+    const writeArchiveBatch = await browser.tauri.mock('write_archive_batch');
+    await writeArchiveBatch.mockImplementation(async (args) => {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      return args.files.map((file) => file.rel);
+    });
+
+    await $('button=Draw a constraint').click();
+    await $('.constraint-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await expect($('.constraint-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    expect(await actionLabels('.constraint-result')).toEqual(['Accept & save', 'Pass & repeat', 'Clear']);
+    await browser.execute(() => {
+      const creative = [...document.querySelectorAll('.category-pill')]
+        .find((button) => button.querySelector('.cat-label')?.textContent === 'Creative');
+      creative?.click();
+    });
+    await $('.constraint-result').$('button=Pass & repeat').click();
+    await expect($('.constraint-result').$('button=Saving…')).toBeDisplayed();
+    expect(await allActionButtonsDisabled('.constraint-result')).toBe(true);
+    await $('.constraint-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await browser.waitUntil(async () => {
+      await writeArchiveBatch.update();
+      return writeArchiveBatch.mock.calls.length === 1;
+    }, { timeoutMsg: 'Constraint pass was not archived before Repeat completed' });
+    await expect($('.constraint-result').$('button=Accept & save')).toBeEnabled();
+    const passedConstraint = recordFromBatchCall(writeArchiveBatch.mock.calls[0]);
+    expect(passedConstraint.record.payload.passed).toBe(true);
+    expect(passedConstraint.record.payload.request).toEqual(expect.objectContaining({ pickedCategory: 'any' }));
+
+    await $('.constraint-result').$('button=Accept & save').click();
+    await expect($('.constraint-result').$('button=Saving…')).toBeDisplayed();
+    expect(await allActionButtonsDisabled('.constraint-result')).toBe(true);
+    await expect($('.constraint-result').$('button=Saved')).toBeDisplayed();
+    await expect($('.constraint-result').$('button=Clear')).toBeEnabled();
+    await writeArchiveBatch.update();
+    const constraintArchive = recordFromBatchCall(writeArchiveBatch.mock.calls[1]);
+    expect(constraintArchive.record.chamber).toBe('constraint');
+    expect(constraintArchive.record.payload.accepted).toBe(true);
+    expect(constraintArchive.record.payload.passed).toBe(false);
+    expect(constraintArchive.record.payload.request).toEqual(expect.objectContaining({ pickedCategory: 'any' }));
+
+    await $('.rail-item[data-destination="canvas"]').click();
+    await expect($('.chamber-title-big')).toHaveText('The Canvas');
+    await browser.execute(() => {
+      const button = [...document.querySelectorAll('.canvas-type-pill')]
+        .find((candidate) => candidate.querySelector('.canvas-type-label')?.textContent === 'Constellation');
+      button?.click();
+    });
+    await $('.canvas-config select').selectByAttribute('value', 'system');
+    await $('button=Generate').click();
+    await $('.canvas-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    expect(await actionLabels('.canvas-result')).toEqual(['Save', 'Export', 'Set as wallpaper', 'Repeat', 'Clear']);
+
+    const firstCanvasTitle = await $('.canvas-title').getText();
+    await $('.canvas-config select').selectByAttribute('value', 'nist-beacon');
+    await $('.canvas-result').$('button=Repeat').click();
+    await browser.waitUntil(async () => (
+      await $('.canvas-title').isDisplayed() && await $('.canvas-title').getText() !== firstCanvasTitle
+    ), { timeout: 15_000, timeoutMsg: 'Canvas Repeat did not produce a new committed result' });
+    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    await $('.canvas-result').$('button=Save').click();
+    await expect($('.canvas-result').$('button=Saving…')).toBeDisplayed();
+    expect(await allActionButtonsDisabled('.canvas-result')).toBe(true);
+    await expect($('.canvas-result').$('button=Saved')).toBeDisplayed();
+    await writeArchiveBatch.update();
+    expect(writeArchiveBatch.mock.calls.length).toBe(3);
+    const canvasArchive = recordFromBatchCall(writeArchiveBatch.mock.calls[2]);
+    expect(canvasArchive.files).toHaveLength(2);
+    expect(canvasArchive.record.chamber).toBe('canvas');
+    expect(canvasArchive.record.payload.request).toEqual({ type: 'constellation', source: 'system' });
+    expect(canvasArchive.record.provenance[0].source.id).toBe('system');
+    expect(canvasArchive.record.assets).toEqual([
+      expect.objectContaining({ role: 'artwork', media_type: 'image/svg+xml', width: 1600, height: 1000 }),
+    ]);
+    expect(canvasArchive.files.some((file) => file.rel.endsWith('.svg'))).toBe(true);
+
+    const results = await new AxeBuilder({ client: browser }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact))).toEqual([]);
+  });
+
+  it('renders Beacon creation and verification as locked truthful result states', async () => {
+    await installSystemSettings('beacon');
+    await browser.refresh();
+    await browser.execute(() => {
+      const pulse = {
+        chainIndex: 7,
+        pulseIndex: 42,
+        uri: 'https://beacon.nist.gov/beacon/2.0/chain/7/pulse/42',
+        timeStamp: '2026-07-13T12:00:00.000Z',
+        outputValue: 'ab'.repeat(64),
+        signatureValue: 'cd'.repeat(64),
+      };
+      window.__phase2TauriInternals = window.__TAURI_INTERNALS__;
+      window.__TAURI_INTERNALS__ = undefined;
+      window.fetch = async () => new Response(JSON.stringify({ pulse }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+    await $('.beacon-compose textarea').setValue('A deterministic renderer checkpoint.');
+    await $('button=Create checksum').click();
+    await browser.waitUntil(async () => browser.execute(() => Boolean(
+      document.querySelector('.sealed-view.result-stage, .beacon-error, .toast'),
+    )), { timeout: 15_000, timeoutMsg: 'Beacon produced no result or visible error state' });
+    if (!await $('.sealed-view.result-stage').isDisplayed()) {
+      throw new Error(`Beacon creation failed: ${await browser.execute(() => document.querySelector('.beacon-error, .toast')?.textContent || 'unknown error')}`);
+    }
+    await expect($('.sealed-pulse-id')).toHaveText('#42');
+    await expect($('.sealed-view .source-badge')).toHaveText(expect.stringContaining('NIST Randomness Beacon'));
+    expect(await actionLabels('.sealed-view')).toEqual(['Save', 'Clear']);
+    await browser.execute(() => { window.__TAURI_INTERNALS__ = window.__phase2TauriInternals; });
+
+    const writeArchiveBatch = await browser.tauri.mock('write_archive_batch');
+    await writeArchiveBatch.mockImplementation(async (args) => {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      return args.files.map((file) => file.rel);
+    });
+    await $('.sealed-view').$('button=Save').click();
+    await expect($('.sealed-view').$('button=Saving…')).toBeDisplayed();
+    expect(await allActionButtonsDisabled('.sealed-view')).toBe(true);
+    await expect($('.sealed-view').$('button=Saved')).toBeDisplayed();
+    await writeArchiveBatch.update();
+    const beaconArchive = recordFromBatchCall(writeArchiveBatch.mock.calls[0]);
+    expect(beaconArchive.record.payload.entry_text).toBe('A deterministic renderer checkpoint.');
+    expect(beaconArchive.record.payload.pulse).toEqual(expect.objectContaining({ chainIndex: 7, pulseIndex: 42 }));
+    expect(beaconArchive.record.provenance[0].source.id).toBe('nist-beacon');
+
+    await $('button=Verify an entry').click();
+    expect(await browser.execute(() => document.querySelector('.beacon-frame')?.classList.contains('has-result'))).toBe(false);
+    const sealedJson = await browser.execute(async () => {
+      const { computeEntryHash } = await import('/chambers/beacon/verify.js');
+      const outputValue = 'ab'.repeat(64);
+      return JSON.stringify({
+        type: 'beacon-entry',
+        entry_text: 'A deterministic renderer checkpoint.',
+        entry_hash: await computeEntryHash('A deterministic renderer checkpoint.', [], outputValue),
+        file_hashes: [],
+        pulse: {
+          chainIndex: 7,
+          pulseIndex: 42,
+          outputValue,
+          signatureValue: 'cd'.repeat(64),
+        },
+      });
+    });
+    await $('.beacon-verify textarea').setValue(sealedJson);
+    await expect($('.beacon-verify .btn-primary')).toBeEnabled();
+    await $('.beacon-verify .btn-primary').click();
+    await browser.waitUntil(async () => browser.execute(() => Boolean(
+      document.querySelector('.verify-result.success, .verify-result.fail'),
+    )), { timeout: 15_000, timeoutMsg: 'Beacon verification produced no result state' });
+    if (!await $('.verify-result.success').isDisplayed()) {
+      throw new Error(`Beacon verification failed: ${await $('.verify-result.fail').getText()}`);
+    }
+    await expect($('.verify-result.success')).toHaveText(expect.stringContaining('does not establish when'));
+    expect(await actionLabels('.verify-result')).toEqual(['Clear']);
+    await $('.beacon-verify textarea').addValue(' ');
+    expect(await browser.execute(() => document.querySelector('.beacon-frame')?.classList.contains('has-result'))).toBe(false);
+    expect(await $$('.verify-result')).toBeElementsArrayOfSize(0);
+
+    const results = await new AxeBuilder({ client: browser }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact))).toEqual([]);
+  });
+
+  it('uses one async-safe result shell across every Lottery tool', async () => {
+    await installSystemSettings('lottery');
+    await browser.refresh();
+    await $('button=Quick').click();
+    const writeArchiveBatch = await browser.tauri.mock('write_archive_batch');
+    await writeArchiveBatch.mockImplementation(async (args) => {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      return args.files.map((file) => file.rel);
+    });
+
+    const tools = [
+      ['Coin', 'Flip', 'lottery-coin'],
+      ['Dice', 'Roll', 'lottery-dice'],
+      ['Wheel', 'Spin', 'lottery-wheel'],
+      ['Names', 'Pick', 'lottery-name-picker'],
+      ['Number', 'Draw', 'lottery-number'],
+      ['Shuffle', 'Shuffle', 'lottery-shuffle'],
+    ];
+    for (const [tab, action, archiveType] of tools) {
+      await $(`button=${tab}`).click();
+      const drawButton = tab === 'Shuffle'
+        ? $('.shuffle-picker .btn-primary')
+        : $(`button=${action}`);
+      await drawButton.waitForDisplayed();
+      await drawButton.click();
+      try {
+        await $('.lottery-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+      } catch (error) {
+        const diagnostics = await browser.execute(() => ({
+          chamber: document.querySelector('.picker-root')?.textContent || '',
+          toasts: [...document.querySelectorAll('.toast')].map((toast) => toast.textContent || ''),
+        }));
+        throw new Error(`${tab} result did not render: ${JSON.stringify(diagnostics)}`, { cause: error });
+      }
+      await expect($('.lottery-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+      expect(await actionLabels('.lottery-result')).toEqual(['Save', 'Repeat', 'Clear']);
+      await $('.lottery-result').$('button=Save').click();
+      await expect($('.lottery-result').$('button=Saving…')).toBeDisplayed();
+      expect(await allActionButtonsDisabled('.lottery-result')).toBe(true);
+      await expect($('.lottery-result').$('button=Saved')).toBeDisplayed();
+      await writeArchiveBatch.update();
+      expect(recordFromBatchCall(writeArchiveBatch.mock.calls.at(-1)).record.type).toBe(archiveType);
+    }
+    expect(writeArchiveBatch.mock.calls.length).toBe(6);
+
+    await $('button=Dice').click();
+    await $('button=Roll').click();
+    await $('.lottery-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await $('.dice-controls input').setValue('1');
+    await $('.dice-controls select').selectByAttribute('value', '4');
+    await $('.lottery-result').$('button=Repeat').click();
+    await $('.lottery-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await expect($$('.recent-row')[0]).toHaveText(expect.stringContaining('2d6'));
+
+    await $('.lottery-result').$('button=Save').click();
+    await expect($('.lottery-result').$('button=Saving…')).toBeDisplayed();
+    expect(await allActionButtonsDisabled('.lottery-result')).toBe(true);
+    await expect($('.lottery-result').$('button=Saved')).toBeDisplayed();
+    await writeArchiveBatch.update();
+    expect(writeArchiveBatch.mock.calls.length).toBe(7);
+    const lotteryArchive = recordFromBatchCall(writeArchiveBatch.mock.calls[6]);
+    expect(lotteryArchive.record.type).toBe('lottery-dice');
+    expect(lotteryArchive.record.payload).toEqual(expect.objectContaining({ count: 2, sides: 6 }));
+    expect(lotteryArchive.record.provenance[0].source.id).toBe('system');
+
+    await $('button=Wheel').click();
+    await $('button=Spin').click();
+    await $('button=Coin').click();
+    await browser.pause(500);
+    await expect($('.coin-picker')).toBeDisplayed();
+    expect(await $$('.wheel-picker')).toBeElementsArrayOfSize(0);
+
+    await $('button=Receipt').click();
+    await $('button=Flip').click();
+    await $('.lottery-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    expect(await actionLabels('.lottery-result')).toEqual(['Save', 'Export', 'Repeat', 'Clear']);
+    await $('.lottery-result').$('button=Export').click();
+    await browser.waitUntil(async () => browser.execute(() => (
+      [...document.querySelectorAll('.toast')].some((toast) => toast.textContent?.includes('Receipt export ready'))
+    )), { timeoutMsg: 'Lottery receipt export did not complete' });
+
+    const results = await new AxeBuilder({ client: browser }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact))).toEqual([]);
+  });
+
   it('has no automatic serious or critical accessibility violations in shell states', async () => {
     const readDirectory = await browser.tauri.mock('plugin:fs|read_dir');
     await readDirectory.mockResolvedValue([]);
@@ -304,4 +556,27 @@ async function setViewport(width, height) {
     width,
     height,
   ), { timeoutMsg: `Viewport did not settle at ${width} x ${height}` });
+}
+
+async function actionLabels(rootSelector) {
+  return browser.execute((selector) => [...document.querySelectorAll(`${selector} .action-bar button`)]
+    .map((button) => button.textContent?.trim() || ''), rootSelector);
+}
+
+async function allActionButtonsDisabled(rootSelector) {
+  return browser.execute((selector) => {
+    const buttons = [...document.querySelectorAll(`${selector} .action-bar button`)];
+    return buttons.length > 0 && buttons.every((button) => button.disabled);
+  }, rootSelector);
+}
+
+function recordFromBatchCall(call) {
+  const args = call?.[0];
+  const files = args?.files || [];
+  const recordFile = files.find((file) => file.rel.endsWith('.json'));
+  if (!recordFile) {
+    throw new Error(`archive batch has no JSON record: ${JSON.stringify(files.map((file) => file.rel))}`);
+  }
+  const record = JSON.parse(new TextDecoder().decode(Uint8Array.from(recordFile.bytes)));
+  return { files, record };
 }

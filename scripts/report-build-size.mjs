@@ -4,10 +4,10 @@ import process from 'node:process';
 import { inspectBuildDirectory } from './lib/build-artifacts.mjs';
 
 const root = process.cwd();
-// Phase 0 shipped 344,748 bytes. Phase 1's versioned standalone validators
-// bring the audited bundle to ~400 KiB; 420 KiB preserves a blocking budget
-// with enough headroom that harmless copy changes do not make CI unstable.
-const frontendBudget = 420 * 1024;
+// Phase 0 shipped 344,748 bytes. Phase 1's versioned validators and the full
+// Phase 2 result-state rollout bring the audited bundle to ~428 KiB. ADR 0003
+// bounds the Phase 2 frontend at 440 KiB; later increases require a new record.
+const frontendBudget = 440 * 1024;
 const windowsBinaryBudget = 7 * 1024 * 1024;
 const frontendOnly = process.argv.includes('--frontend-only');
 const binaryOnly = process.argv.includes('--binary-only');

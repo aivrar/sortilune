@@ -4,10 +4,12 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
+import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
 
 export const id = 'name-picker';
 export const label = 'Names';
+
+let stopActive = null;
 
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
@@ -17,10 +19,15 @@ export async function mount(rootEl, ctx, opts) {
   let winnerCount = 1;
   let last = null;
   let picking = false;
+  const actions = createLotteryActions({
+    ctx, type: 'name-picker', ceremony, render, current: () => last, isRunning: () => picking,
+  });
+  stopActive = () => actions.stop();
 
   function render() {
+    if (!actions.active) return;
     clear(rootEl);
-    rootEl.appendChild(h('div', { class: 'lottery-picker name-picker stack-5' }, [
+    rootEl.appendChild(h('div', { class: `lottery-picker name-picker stack-5${last && !picking ? ' has-result' : ''}` }, [
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['Paste a list of names. Get N winners drawn by physical randomness.']),
       ]),
@@ -29,6 +36,7 @@ export async function mount(rootEl, ctx, opts) {
           h('span', { class: 'label' }, ['Names (one per line)']),
           h('textarea', {
             class: 'textarea', rows: 8,
+            disabled: picking || actions.busy,
             oninput: (e) => { names = parseList(e.target.value); },
             value: names.join('\n'),
           }),
@@ -36,6 +44,7 @@ export async function mount(rootEl, ctx, opts) {
         h('label', { class: 'stack-1', style: { width: '110px' } }, [
           h('span', { class: 'label' }, ['Winners']),
           h('input', { type: 'number', class: 'input', min: 1, max: 50, value: String(winnerCount),
+            disabled: picking || actions.busy,
             oninput: (e) => { winnerCount = Math.max(1, Math.min(50, parseInt(e.target.value, 10) || 1)); } }),
         ]),
       ]),
@@ -43,78 +52,93 @@ export async function mount(rootEl, ctx, opts) {
         h('button', {
           class: 'btn btn-primary btn-big',
           onclick: () => doPick(),
-          disabled: picking,
-        }, [picking ? 'picking…' : (last ? 'Pick again' : 'Pick')]),
+          disabled: picking || actions.busy,
+        }, [picking ? 'Picking…' : (last ? 'Apply changes & pick' : 'Pick')]),
       ]),
-      last && !picking ? h('div', { class: 'lottery-result' }, [buildResultPanel(last)]) : null,
+      last && !picking ? buildResultPanel(last) : null,
     ]));
   }
 
-  async function doPick() {
-    if (picking) return;
-    if (names.length < 1) { last = { error: 'Need at least 1 name' }; render(); return; }
-    const k = Math.min(winnerCount, names.length);
+  async function doPick(repeatRequest = null) {
+    if (picking || actions.busy) return;
+    const request = repeatRequest
+      ? { names: repeatRequest.names.slice(), winnerCount: repeatRequest.winnerCount }
+      : { names: names.slice(), winnerCount };
+    if (request.names.length < 1) { last = { error: 'Need at least 1 name' }; render(); return; }
+    const k = Math.min(request.winnerCount, request.names.length);
     picking = true;
     render();
     try {
       const result = await ceremoniously(ceremony, () =>
-        ctx.entropy.request({ kind: 'permutation', choices: names, source: 'preferred' })
+        ctx.entropy.request({ kind: 'permutation', choices: request.names, source: 'preferred' })
       );
+      if (!actions.active) return;
       const winners = result.value.slice(0, k);
       last = {
-        names: names.slice(),
+        names: request.names,
         winners,
         winnerCount: k,
+        request,
         provenance: result.provenance,
         drawn_at: new Date().toISOString(),
       };
       onPushRecent({
         type: 'name-picker',
-        summary: `picked ${k} of ${names.length} → ${winners.slice(0, 3).join(', ')}${k > 3 ? '…' : ''}`,
+        summary: `picked ${k} of ${request.names.length} → ${winners.slice(0, 3).join(', ')}${k > 3 ? '…' : ''}`,
         at: last.drawn_at,
         payload: last,
       });
     } catch (e) {
+      if (!actions.active) return;
       last = { error: String(e?.message || e) };
     }
     await settleAfter(ceremony);
+    if (!actions.active) return;
     picking = false;
     render();
   }
 
   function buildResultPanel(r) {
-    if (r.error) {
-      return h('div', { class: 'panel reveal' }, [
-        h('h3', { class: 'amber' }, ['could not pick']),
-        h('p', { class: 'muted' }, [r.error]),
-      ]);
-    }
-    return h('div', { class: 'panel reveal stack-4' }, [
-      h('h3', { class: 'amber center-x', style: { textAlign: 'center' } }, [
-        r.winnerCount === 1 ? 'Winner' : `Winners (${r.winnerCount})`,
-      ]),
-      h('ol', { class: 'name-winners' }, r.winners.map((n) => h('li', null, [String(n)]))),
-      h('p', { class: 'muted center-x' }, [`from ${r.names.length} names · drawn at ${humanDate(r.drawn_at)}`]),
-      buildProvenance(r.provenance),
-      h('div', { class: 'row center' }, [
-        h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
-        receiptButton(ceremony, { type: 'name-picker', summary: `Winners: ${r.winners.join(', ')}`, drawn_at: r.drawn_at, provenance: r.provenance }),
-      ]),
-    ]);
-  }
-
-  async function save(r) {
-    await saveLotteryItem(ctx, 'name-picker', {
-      human_summary: `Picked ${r.winnerCount} of ${r.names.length}: ${r.winners.join(', ')}`,
-      names: r.names, winners: r.winners, winnerCount: r.winnerCount,
-      drawn_at: r.drawn_at, provenance: r.provenance,
+    const receipt = r.error ? null : receiptFor(r);
+    return buildLotteryResult({
+      label: 'Name pick',
+      result: r,
+      content: r.error ? [] : [
+        h('h3', { class: 'amber center-x', style: { textAlign: 'center' } }, [
+          r.winnerCount === 1 ? 'Winner' : `Winners (${r.winnerCount})`,
+        ]),
+        h('ol', { class: 'name-winners' }, r.winners.map((name) => h('li', null, [String(name)]))),
+      ],
+      meta: r.error ? '' : `From ${r.names.length} names · drawn at ${humanDate(r.drawn_at)}`,
+      busyAction: actions.busyAction,
+      ceremony,
+      receipt,
+      onSave: () => actions.save(r, {
+        human_summary: `Picked ${r.winnerCount} of ${r.names.length}: ${r.winners.join(', ')}`,
+        names: r.names, winners: r.winners, winnerCount: r.winnerCount,
+        drawn_at: r.drawn_at, provenance: r.provenance,
+      }),
+      onExport: () => actions.export(receiptFor(r)),
+      onRepeat: () => doPick(r.request),
+      onClear: () => {
+        if (picking || actions.busy) return;
+        last = null;
+        render();
+      },
     });
   }
 
   render();
 }
 
-export function unmount() { /* */ }
+export function unmount() {
+  stopActive?.();
+  stopActive = null;
+}
+
+function receiptFor(r) {
+  return { type: 'name-picker', summary: `Winners: ${r.winners.join(', ')}`, drawn_at: r.drawn_at, provenance: r.provenance };
+}
 
 function parseList(text) {
   return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 1000);

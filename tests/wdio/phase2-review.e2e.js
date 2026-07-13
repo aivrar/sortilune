@@ -8,7 +8,7 @@ const THEMES = [
   ['cosmic-light', 'light'],
   ['high-contrast', 'contrast'],
 ];
-const EXPECTED_CAPTURE_COUNT = 62;
+const EXPECTED_CAPTURE_COUNT = 89;
 const report = {
   schema: 'sortilune.phase2-visual-review',
   schema_version: 1,
@@ -93,6 +93,50 @@ describe('Phase 2 visual approval states', () => {
     await captureThemes('decider', 'receipt');
     await $('.decider-receipt-details summary').click();
     await captureThemes('decider', 'receipt-details', { scrollPosition: 'bottom' });
+
+    await navigate('constraint');
+    await $('button=Draw a constraint').click();
+    await browser.waitUntil(async () => browser.execute(() => Boolean(
+      document.querySelector('.constraint-result[data-status="result"], .constraint-error, .toast'),
+    )), { timeout: 15_000, timeoutMsg: 'Constraint produced no result or visible error state' });
+    if (!await $('.constraint-result[data-status="result"]').isDisplayed()) {
+      throw new Error(`Constraint review fixture failed: ${await browser.execute(() => document.querySelector('.constraint-error, .toast')?.textContent || 'unknown error')}`);
+    }
+    await captureThemes('constraint', 'result', { requiredVisible: ['.constraint-result .action-bar'] });
+
+    await navigate('canvas');
+    await $('button=Generate').click();
+    await $('.canvas-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await captureThemes('canvas', 'result', { requiredVisible: ['.canvas-result .action-bar'] });
+
+    await installDeterministicHttpFixture();
+    await navigate('beacon');
+    await $('.beacon-compose textarea').setValue('A deterministic visual review checkpoint.');
+    await expect($('.beacon-compose .btn-primary')).toBeEnabled();
+    await $('.beacon-compose .btn-primary').click();
+    await $('.sealed-view[data-status="result"]').waitForDisplayed({ timeout: 15_000 });
+    await captureThemes('beacon', 'result', { requiredVisible: ['.sealed-view .action-bar'] });
+    await browser.tauri.restoreAllMocks('plugin:http');
+
+    await navigate('lottery');
+    await $('button=Quick').click();
+    const lotteryTools = [
+      ['Coin', 'coin', 'Flip'],
+      ['Dice', 'dice', 'Roll'],
+      ['Wheel', 'wheel', 'Spin'],
+      ['Names', 'name-picker', 'Pick'],
+      ['Number', 'number', 'Draw'],
+      ['Shuffle', 'shuffle', 'Shuffle'],
+    ];
+    for (const [tab, slug, action] of lotteryTools) {
+      await $(`button=${tab}`).click();
+      const picker = $(slug === 'name-picker' ? '.name-picker' : `.${slug}-picker`);
+      await picker.waitForDisplayed();
+      const drawButton = slug === 'shuffle' ? picker.$('.btn-primary') : picker.$(`button=${action}`);
+      await drawButton.click();
+      await $('.lottery-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+      await captureThemes('lottery', `result-${slug}`, { requiredVisible: ['.lottery-result .action-bar'] });
+    }
 
     await seedDiary();
     const writeArchive = await browser.tauri.mock('write_archive');
@@ -247,7 +291,9 @@ async function captureThemes(route, state, options = {}) {
   }
 }
 
-async function capture(route, state, theme, { scrollPosition = 'top', modalCount = 0 } = {}) {
+async function capture(route, state, theme, {
+  scrollPosition = 'top', modalCount = 0, requiredVisible = [],
+} = {}) {
   await browser.execute((position) => {
     document.getAnimations().forEach((animation) => {
       try { animation.finish(); } catch { /* Infinite effects are disabled by the review style. */ }
@@ -267,6 +313,14 @@ async function capture(route, state, theme, { scrollPosition = 'top', modalCount
     const diaryDate = document.querySelector('.diary-date input');
     if (diaryDate instanceof HTMLInputElement) diaryDate.value = '2026-07-12';
     document.querySelectorAll('.timeline-row .mono').forEach((date) => { date.textContent = '2026-07-12'; });
+    const constraintTime = document.querySelector('.constraint-result > .small.muted span:last-child');
+    if (constraintTime) constraintTime.textContent = ' · drawn at July 12, 2026 at 06:00 PM';
+    document.querySelectorAll('.lottery-result > .muted.center-x').forEach((meta) => {
+      meta.textContent = (meta.textContent || '').replace(
+        /(?:drawn at )?.*?(?:at )?\d{1,2}:\d{2}\s(?:AM|PM)$/u,
+        (match) => match.replace(/(?:January|February|March|April|May|June|July|August|September|October|November|December).*$/u, 'July 12, 2026 at 06:00 PM'),
+      );
+    });
   }, scrollPosition);
   await browser.waitUntil(async () => browser.execute(() => [...document.querySelectorAll('.reveal')]
     .every((element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.99)), {
@@ -294,7 +348,7 @@ async function capture(route, state, theme, { scrollPosition = 'top', modalCount
     captureBeyondViewport: false,
   });
   await writeFile(path.join(OUTPUT, filename), screenshot.data, 'base64');
-  const layout = await browser.execute(() => ({
+  const layout = await browser.execute((selectors) => ({
     viewport: { width: innerWidth, height: innerHeight },
     document_width: document.documentElement.scrollWidth,
     chamber_width: document.querySelector('#chamber-root')?.scrollWidth ?? 0,
@@ -320,7 +374,15 @@ async function capture(route, state, theme, { scrollPosition = 'top', modalCount
         return rect.width > 0 && (rect.left < -1 || rect.right > innerWidth + 1);
       })
       .map((element) => element.getAttribute('aria-label') || element.textContent?.trim().slice(0, 80) || element.tagName),
-  }));
+    required_visibility: selectors.map((selector) => {
+      const element = document.querySelector(selector);
+      const rect = element?.getBoundingClientRect();
+      return {
+        selector,
+        visible: Boolean(rect && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight),
+      };
+    }),
+  }), requiredVisible);
   report.captures.push({ filename, route, state, theme, ...layout });
   expect(layout.document_width).toBeLessThanOrEqual(layout.viewport.width);
   expect(layout.chamber_width).toBeLessThanOrEqual(layout.chamber_client_width + 1);
@@ -329,6 +391,10 @@ async function capture(route, state, theme, { scrollPosition = 'top', modalCount
   expect(layout.modal_count).toBe(modalCount);
   expect(layout.reveal_opacities.every((opacity) => opacity >= 0.99)).toBe(true);
   expect(layout.fixture_pollution).toEqual([]);
+  const hiddenRequired = layout.required_visibility.filter((item) => !item.visible);
+  if (hiddenRequired.length) {
+    throw new Error(`Required controls are outside the viewport in ${theme}/${route}/${state}: ${JSON.stringify(hiddenRequired)}`);
+  }
   if (scrollPosition === 'top') expect(layout.chamber_scroll_top).toBeLessThanOrEqual(1);
 }
 
@@ -377,4 +443,32 @@ async function seedDiary() {
     }));
     localStorage.setItem('sortilune.diary.entries.v1', JSON.stringify({ [date]: 'A deliberately synthetic review entry.' }));
   });
+}
+
+async function installDeterministicHttpFixture() {
+  const url = 'https://beacon.nist.gov/beacon/2.0/pulse/last';
+  const payload = JSON.stringify({
+    pulse: {
+      chainIndex: 7,
+      pulseIndex: 42,
+      uri: 'https://beacon.nist.gov/beacon/2.0/chain/7/pulse/42',
+      timeStamp: '2026-07-12T18:00:00.000Z',
+      outputValue: 'ab'.repeat(64),
+      signatureValue: 'cd'.repeat(64),
+    },
+  });
+  const bytes = [...new TextEncoder().encode(payload)];
+  const createRequest = await browser.tauri.mock('plugin:http|fetch');
+  await createRequest.mockResolvedValue(101);
+  const sendRequest = await browser.tauri.mock('plugin:http|fetch_send');
+  await sendRequest.mockResolvedValue({
+    status: 200,
+    statusText: 'OK',
+    url,
+    headers: [['content-type', 'application/json']],
+    rid: 102,
+  });
+  const readBody = await browser.tauri.mock('plugin:http|fetch_read_body');
+  await readBody.mockResolvedValueOnce([...bytes, 0]);
+  await readBody.mockResolvedValue([1]);
 }

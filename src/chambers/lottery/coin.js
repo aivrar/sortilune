@@ -6,10 +6,12 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { ceremoniously, settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
+import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
 
 export const id = 'coin';
 export const label = 'Coin';
+
+let stopActive = null;
 
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
@@ -17,8 +19,13 @@ export async function mount(rootEl, ctx, opts) {
 
   let last = null;
   let flipping = false;
+  const actions = createLotteryActions({
+    ctx, type: 'coin', ceremony, render, current: () => last, isRunning: () => flipping,
+  });
+  stopActive = () => actions.stop();
 
   function render() {
+    if (!actions.active) return;
     clear(rootEl);
     const stage = h('div', { class: 'coin-stage' }, [coinFace(last ? last.side : 'unknown')]);
     if (flipping) stage.classList.add('flipping');
@@ -26,32 +33,28 @@ export async function mount(rootEl, ctx, opts) {
     const action = h('button', {
       class: 'btn btn-primary btn-big',
       onclick: () => doFlip(),
-      disabled: flipping,
-    }, [flipping ? 'flipping…' : (last ? 'Flip again' : 'Flip')]);
+      disabled: flipping || actions.busy,
+    }, [flipping ? 'Flipping…' : 'Flip']);
 
-    const result = h('div', { class: 'lottery-result' });
-    if (last && !flipping) {
-      result.appendChild(buildResultPanel(last));
-    }
-
-    rootEl.appendChild(h('div', { class: 'lottery-picker coin-picker stack-5' }, [
+    rootEl.appendChild(h('div', { class: `lottery-picker coin-picker stack-5${last && !flipping ? ' has-result' : ''}` }, [
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['One bit drawn from the universe. Heads or tails.']),
       ]),
       stage,
-      h('div', { class: 'center' }, [action]),
-      result,
+      !last ? h('div', { class: 'center' }, [action]) : null,
+      last && !flipping ? buildResultPanel(last) : null,
     ]));
   }
 
   async function doFlip() {
-    if (flipping) return;
+    if (flipping || actions.busy) return;
     flipping = true;
     render();
     try {
       const result = await ceremoniously(ceremony, () =>
         ctx.entropy.request({ kind: 'integer', range: [0, 1], source: 'preferred' })
       );
+      if (!actions.active) return;
       const side = result.value === 0 ? 'heads' : 'tails';
       last = {
         side,
@@ -65,38 +68,36 @@ export async function mount(rootEl, ctx, opts) {
         payload: last,
       });
     } catch (e) {
+      if (!actions.active) return;
       last = { error: String(e?.message || e) };
     }
     await settleAfter(ceremony);
+    if (!actions.active) return;
     flipping = false;
     render();
   }
 
   function buildResultPanel(r) {
-    if (r.error) {
-      return h('div', { class: 'panel reveal' }, [
-        h('h3', { class: 'amber' }, ['could not draw']),
-        h('p', { class: 'muted' }, [r.error]),
-      ]);
-    }
-    return h('div', { class: 'panel reveal stack-4' }, [
-      h('h2', { class: 'coin-result-big' }, [r.side]),
-      h('p', { class: 'muted center-x' }, [`drawn at ${humanDate(r.drawn_at)}`]),
-      buildProvenance(r.provenance),
-      h('div', { class: 'row center', style: { gap: '12px' } }, [
-        h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
-        receiptButton(ceremony, { type: 'coin', summary: `Coin flip: ${r.side}`, drawn_at: r.drawn_at, provenance: r.provenance }),
-      ]),
-    ]);
-  }
-
-  async function save(r) {
-    const summary = `Coin flip: ${r.side}`;
-    await saveLotteryItem(ctx, 'coin', {
-      human_summary: summary,
-      side: r.side,
-      drawn_at: r.drawn_at,
-      provenance: r.provenance,
+    const receipt = r.error ? null : receiptFor(r);
+    return buildLotteryResult({
+      label: 'Coin flip',
+      result: r,
+      content: r.error ? [] : [h('h2', { class: 'coin-result-big' }, [r.side])],
+      meta: r.error ? '' : `Drawn at ${humanDate(r.drawn_at)}`,
+      busyAction: actions.busyAction,
+      ceremony,
+      receipt,
+      onSave: () => actions.save(r, {
+        human_summary: `Coin flip: ${r.side}`,
+        side: r.side, drawn_at: r.drawn_at, provenance: r.provenance,
+      }),
+      onExport: () => actions.export(receiptFor(r)),
+      onRepeat: () => doFlip(),
+      onClear: () => {
+        if (flipping || actions.busy) return;
+        last = null;
+        render();
+      },
     });
   }
 
@@ -104,7 +105,12 @@ export async function mount(rootEl, ctx, opts) {
 }
 
 export function unmount() {
-  /* nothing to release */
+  stopActive?.();
+  stopActive = null;
+}
+
+function receiptFor(r) {
+  return { type: 'coin', summary: `Coin flip: ${r.side}`, drawn_at: r.drawn_at, provenance: r.provenance };
 }
 
 function coinFace(face) {

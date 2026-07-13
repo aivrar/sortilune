@@ -4,10 +4,12 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { settleAfter, buildProvenance, saveLotteryItem, receiptButton } from './_shared.js';
+import { buildLotteryResult, createLotteryActions, settleAfter } from './_shared.js';
 
 export const id = 'wheel';
 export const label = 'Wheel';
+
+let stopActive = null;
 
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
@@ -17,38 +19,49 @@ export async function mount(rootEl, ctx, opts) {
   let last = null;
   let spinning = false;
   let rotation = 0;
+  const actions = createLotteryActions({
+    ctx, type: 'wheel', ceremony, render, current: () => last, isRunning: () => spinning,
+  });
+  stopActive = () => actions.stop();
 
   function render() {
+    if (!actions.active) return;
     clear(rootEl);
-    const wheelEl = wheelSVG(items, rotation, last?.winner);
-    rootEl.appendChild(h('div', { class: 'lottery-picker wheel-picker stack-5' }, [
+    const displayItems = last && !spinning && !last.error ? last.items : items;
+    const displayRotation = last && !spinning && !last.error ? last.rotation : rotation;
+    const wheelEl = wheelSVG(displayItems, displayRotation, last?.winner);
+    rootEl.appendChild(h('div', { class: `lottery-picker wheel-picker stack-5${last && !spinning ? ' has-result' : ''}` }, [
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['Enter options. The wheel lands on one.']),
       ]),
       h('label', { class: 'stack-1' }, [
         h('span', { class: 'label' }, ['Options (one per line)']),
         h('textarea', { class: 'textarea', rows: 5,
-          oninput: (e) => { items = parseList(e.target.value); rotation = 0; last = null; render(); },
+          disabled: spinning || actions.busy,
+          oninput: (e) => { items = parseList(e.target.value); rotation = 0; render(); },
           value: items.join('\n') }),
       ]),
       h('div', { class: 'wheel-stage center' }, [wheelEl]),
       h('div', { class: 'center' }, [
-        h('button', { class: 'btn btn-primary btn-big', onclick: () => doSpin(), disabled: spinning },
-          [spinning ? 'spinning…' : (last ? 'Spin again' : 'Spin')]),
+        h('button', { class: 'btn btn-primary btn-big', onclick: () => doSpin(), disabled: spinning || actions.busy },
+          [spinning ? 'Spinning…' : (last ? 'Apply changes & spin' : 'Spin')]),
       ]),
-      last && !spinning ? h('div', { class: 'lottery-result' }, [buildResultPanel(last)]) : null,
+      last && !spinning ? buildResultPanel(last) : null,
     ]));
   }
 
-  async function doSpin() {
-    if (spinning) return;
-    if (items.length < 2) { last = { error: 'Need at least 2 options' }; render(); return; }
+  async function doSpin(repeatRequest = null) {
+    if (spinning || actions.busy) return;
+    const request = repeatRequest ? { items: repeatRequest.items.slice() } : { items: items.slice() };
+    if (request.items.length < 2) { last = { error: 'Need at least 2 options' }; render(); return; }
     spinning = true;
+    render();
     try {
       // Resolve the winner first (so animation lands honestly on the entropy result).
-      const result = await ctx.entropy.request({ kind: 'integer', range: [0, items.length - 1], source: 'preferred' });
+      const result = await ctx.entropy.request({ kind: 'integer', range: [0, request.items.length - 1], source: 'preferred' });
+      if (!actions.active) return;
       const winnerIdx = result.value;
-      const segAngle = 360 / items.length;
+      const segAngle = 360 / request.items.length;
       const previousRotation = rotation;
       const desiredAngle = (360 - (winnerIdx * segAngle + segAngle / 2)) % 360;
       const currentAngle = ((previousRotation % 360) + 360) % 360;
@@ -61,10 +74,13 @@ export async function mount(rootEl, ctx, opts) {
         : (ceremony === 'quick' ? 100 : 1800);
       animateWheel(rootEl, previousRotation, targetDeg, duration);
       await new Promise((r) => setTimeout(r, duration));
+      if (!actions.active) return;
       last = {
-        items: items.slice(),
-        winner: items[winnerIdx],
+        items: request.items,
+        winner: request.items[winnerIdx],
         winnerIdx,
+        rotation: targetDeg,
+        request,
         provenance: result.provenance,
         drawn_at: new Date().toISOString(),
       };
@@ -75,39 +91,40 @@ export async function mount(rootEl, ctx, opts) {
         payload: last,
       });
     } catch (e) {
+      if (!actions.active) return;
       last = { error: String(e?.message || e) };
     }
     await settleAfter(ceremony);
+    if (!actions.active) return;
     spinning = false;
     render();
   }
 
   function buildResultPanel(r) {
-    if (r.error) {
-      return h('div', { class: 'panel reveal' }, [
-        h('h3', { class: 'amber' }, ['could not spin']),
-        h('p', { class: 'muted' }, [r.error]),
-      ]);
-    }
-    return h('div', { class: 'panel reveal stack-4' }, [
-      h('div', { class: 'wheel-winner center-x', style: { textAlign: 'center' } }, [
+    const receipt = r.error ? null : receiptFor(r);
+    return buildLotteryResult({
+      label: 'Wheel spin',
+      result: r,
+      content: r.error ? [] : [h('div', { class: 'wheel-winner center-x', style: { textAlign: 'center' } }, [
         h('div', { class: 'label' }, ['Landed on']),
         h('h2', { class: 'amber wheel-winner-big' }, [String(r.winner)]),
-      ]),
-      h('p', { class: 'muted center-x' }, [`from ${r.items.length} options · ${humanDate(r.drawn_at)}`]),
-      buildProvenance(r.provenance),
-      h('div', { class: 'row center' }, [
-        h('button', { class: 'btn', onclick: () => save(r) }, ['Save to archive']),
-        receiptButton(ceremony, { type: 'wheel', summary: `Wheel landed on: ${r.winner}`, drawn_at: r.drawn_at, provenance: r.provenance }),
-      ]),
-    ]);
-  }
-
-  async function save(r) {
-    await saveLotteryItem(ctx, 'wheel', {
-      human_summary: `Wheel landed on: ${r.winner} (of ${r.items.length})`,
-      items: r.items, winner: r.winner, winnerIdx: r.winnerIdx,
-      drawn_at: r.drawn_at, provenance: r.provenance,
+      ])],
+      meta: r.error ? '' : `From ${r.items.length} options · ${humanDate(r.drawn_at)}`,
+      busyAction: actions.busyAction,
+      ceremony,
+      receipt,
+      onSave: () => actions.save(r, {
+        human_summary: `Wheel landed on: ${r.winner} (of ${r.items.length})`,
+        items: r.items, winner: r.winner, winnerIdx: r.winnerIdx,
+        drawn_at: r.drawn_at, provenance: r.provenance,
+      }),
+      onExport: () => actions.export(receiptFor(r)),
+      onRepeat: () => doSpin(r.request),
+      onClear: () => {
+        if (spinning || actions.busy) return;
+        last = null;
+        render();
+      },
     });
   }
 
@@ -129,7 +146,14 @@ function animateWheel(rootEl, from, to, duration) {
   }));
 }
 
-export function unmount() { /* */ }
+export function unmount() {
+  stopActive?.();
+  stopActive = null;
+}
+
+function receiptFor(r) {
+  return { type: 'wheel', summary: `Wheel landed on: ${r.winner}`, drawn_at: r.drawn_at, provenance: r.provenance };
+}
 
 function parseList(text) {
   return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 100);

@@ -2,7 +2,7 @@
 
 Date: 2026-07-13
 
-Status: prepared, not started. P2-21 requires explicit visual approval before this treatment is applied to the remaining chambers.
+Status: complete 2026-07-13; implementation, smoke gates, and independent post-smoke audit passed.
 
 ## Purpose
 
@@ -12,16 +12,16 @@ This map fixes the exact boundary of P2-17, P2-18, and the Phase 2 exit gate. It
 
 | Chamber | ResultStage | ActionBar | ProvenanceDisclosure | Approval-checkpoint status |
 | --- | --- | --- | --- | --- |
-| Oracle | Yes | Yes | Yes | Reviewed pilot |
-| Decider | Yes | Yes | Yes | Reviewed pilot |
-| Diary | Yes | Yes | Yes for its entropy-derived prompt | Reviewed pilot |
-| Symphony | Yes | Yes | Not yet applicable to the current prose-only session log | Reviewed pilot |
-| Constraint | No | No | Yes through the legacy shared helper | Awaiting rollout |
-| Canvas | No | No | Yes through the legacy shared helper | Awaiting rollout |
-| Beacon | No | No | No on its sealed result | Awaiting rollout |
-| Lottery | No across its six tools | No across its six tools | Yes through its shared helper | Awaiting rollout |
+| Oracle | Yes | Yes | Yes | Complete |
+| Decider | Yes | Yes | Yes | Complete |
+| Diary | Yes | Yes | Yes for its entropy-derived prompt | Complete |
+| Symphony | Yes | Yes | Not yet applicable to the current prose-only session log | Complete |
+| Constraint | Yes | Yes | Yes | Complete |
+| Canvas | Yes | Yes | Yes | Complete |
+| Beacon | Yes | Yes | Yes, derived from the exact sealed NIST pulse | Complete |
+| Lottery | Yes across all six tools | Yes across all six tools | Yes through its shared result shell | Complete |
 
-The remaining Lottery tools are Coin, Dice, Wheel, Name Picker, Number, and Shuffle. The Lottery family is one rollout unit because its result composition, receipt export, archive save, and provenance rendering are shared behavior.
+The Lottery tools are Coin, Dice, Wheel, Name Picker, Number, and Shuffle. The family is implemented as one rollout unit because its result composition, receipt export, archive save, lifecycle cancellation, and provenance rendering are shared behavior.
 
 Symphony's current Phase 2 surface has no structured per-result provenance object to disclose. Phase 9 explicitly owns capture of source event IDs and complete musical parameters. The Phase 2 rollout must not invent partial provenance or imply deterministic replay before that work is complete.
 
@@ -98,4 +98,4 @@ Domain-specific verbs may add context, but the canonical word remains present an
 
 ## Approval boundary
 
-No conversion listed in this document begins until the user explicitly approves the Phase 2 visual direction. Approval closes P2-21 only; P2-17, P2-18, verification, the exit gate, and the final Phase 2 audit close only after implementation and evidence prove them complete.
+The user explicitly approved the Phase 2 visual direction on 2026-07-13. P2-17, P2-18, every Phase 2 verification line, and the exit gate were subsequently closed by the implementation and evidence recorded in [PHASE_2_POST_APPROVAL_AUDIT.md](PHASE_2_POST_APPROVAL_AUDIT.md).
