@@ -15,7 +15,7 @@ test('adaptive navigation follows the approved information architecture exactly 
       ['Observe', ['symphony']],
       ['Verify', ['beacon']],
       ['Workspace', ['projects', 'practices']],
-      ['Memory', ['archive']],
+      ['Memory', ['archive', 'journal']],
     ],
   );
   assert.equal(new Set(NAVIGATION_ITEMS.map((item) => item.id)).size, NAVIGATION_ITEMS.length);

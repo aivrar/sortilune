@@ -848,6 +848,7 @@ function prepareExportSelection() {
   try {
     sessionStorage.setItem('sortilune.export-selection.v1', JSON.stringify(manifest));
     toast(`${selected.length} record${selected.length === 1 ? '' : 's'} prepared for journal export`, 'success');
+    void _context?.navigate?.('journal');
   } catch (error) {
     toast(`Could not prepare export selection: ${error?.message || error}`, 'danger');
   }

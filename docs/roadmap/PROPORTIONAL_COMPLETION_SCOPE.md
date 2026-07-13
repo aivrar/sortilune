@@ -74,10 +74,10 @@ Authoritative checklist:
 
 Authoritative checklist:
 
-- [ ] P11-S1 Journal model and adapters.
-- [ ] P11-S2 Preview and privacy options.
-- [ ] P11-S3 Self-contained HTML and print/PDF path.
-- [ ] P11-S4 Proportional tests and independent direct audit.
+- [x] P11-S1 Journal model and adapters.
+- [x] P11-S2 Preview and privacy options.
+- [x] P11-S3 Self-contained HTML and print/PDF path.
+- [x] P11-S4 Proportional tests and independent direct audit.
 
 ## Phase 12 — Windows release completion
 

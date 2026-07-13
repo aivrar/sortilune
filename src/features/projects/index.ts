@@ -304,6 +304,7 @@ function projectManagement(project: Project): HTMLElement {
       actionButton('Rename', () => openRenameDialog(project), 'btn', busy),
       actionButton('Duplicate', () => duplicate(project.id), 'btn', busy),
       actionButton('Export receipt', () => exportProjectReceipt(project), 'btn', busy),
+      actionButton('Print journal', () => context?.navigate('journal', { project_id: project.id }), 'btn', busy),
       project.status === 'closed'
         ? actionButton('Reopen', () => reopen(project.id), 'btn', busy)
         : actionButton('Close project', () => closeProject(project.id), 'btn', busy),

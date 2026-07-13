@@ -257,6 +257,7 @@ function renderConstellation(view: Extract<TodayState, { kind: 'daily' }>): HTML
         primary: [button('Evening reflection', () => openDiary(daily, diary), 'btn btn-primary')],
         secondary: [
           button('View receipt', () => openReceipt(daily), 'btn'),
+          button('Print journal', () => context?.navigate('journal', { record_id: daily.id }), 'btn'),
           button('Copy receipt data', () => copyReceipt(daily), 'btn btn-ghost'),
           button('Alternate edition', alternateEdition, 'btn btn-ghost'),
         ],
