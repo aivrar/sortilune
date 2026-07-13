@@ -15,6 +15,7 @@ const schemaPaths = [
   ['relation', 'src/schemas/v1/relation.schema.json'],
   ['assetReference', 'src/schemas/v1/asset-reference.schema.json'],
   ['archiveRecord', 'src/schemas/v1/archive-record.schema.json'],
+  ['dailyRecord', 'src/schemas/v1/daily-record.schema.json'],
   ['settingsV2', 'src/schemas/v2/settings.schema.json'],
 ];
 

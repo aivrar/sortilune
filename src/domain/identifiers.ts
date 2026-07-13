@@ -23,6 +23,15 @@ export function createStableId(): StableId {
   return parseStableId(crypto.randomUUID());
 }
 
+export async function stableIdFromText(value: string): Promise<StableId> {
+  if (typeof value !== 'string' || value.length < 1 || value.length > 4096) {
+    throw new TypeError('stable ID input must contain 1 to 4096 characters');
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
+  const hex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return parseStableId(`${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`);
+}
+
 export function isRfc3339Timestamp(value: unknown): value is Rfc3339Timestamp {
   if (typeof value !== 'string' || value.length > 64) return false;
   const match = RFC3339_PATTERN.exec(value);

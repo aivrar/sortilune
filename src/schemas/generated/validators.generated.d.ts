@@ -1,5 +1,6 @@
 import type { ArchiveRecord, AssetReference, Provenance, Relation } from '../../domain/archive-record.js';
 import type { SettingsV2 } from '../../domain/settings.js';
+import type { DailyRecord } from '../../features/today/daily-record.js';
 
 export interface ValidationError {
   instancePath: string;
@@ -18,4 +19,5 @@ export const validateProvenance: StandaloneValidator<Provenance>;
 export const validateRelation: StandaloneValidator<Relation>;
 export const validateAssetReference: StandaloneValidator<AssetReference>;
 export const validateArchiveRecord: StandaloneValidator<ArchiveRecord>;
+export const validateDailyRecord: StandaloneValidator<DailyRecord>;
 export const validateSettingsV2: StandaloneValidator<SettingsV2>;

@@ -1,4 +1,5 @@
 import type {
+  AlgorithmReference,
   ArchiveRecord,
   AssetMediaType,
   AssetReference,
@@ -6,12 +7,13 @@ import type {
   Provenance,
   Relation,
 } from '../domain/archive-record.js';
-import { createStableId, nowRfc3339, parseRfc3339Timestamp, parseSha256Hex } from '../domain/identifiers.js';
+import { createStableId, nowRfc3339, parseRfc3339Timestamp, parseSha256Hex, stableIdFromText } from '../domain/identifiers.js';
 import { validateArchiveRecord } from '../schemas/validate.js';
 import * as storage from '../lib/fs.js';
 import { normalizeLegacyDiary, normalizeLegacyJson } from './legacy.js';
 
 export const ARCHIVE_CHAMBERS = [
+  'today',
   'oracle',
   'decider',
   'diary',
@@ -53,6 +55,9 @@ export interface ArchiveRecordDraft {
   assets?: ArchiveAssetDraft[];
   /** Stable repository-owned overwrite slot, used only for mutable workflows such as Diary autosave. */
   logicalKey?: string;
+  /** Reject an existing logical slot instead of replacing it. */
+  immutableLogicalKey?: boolean;
+  algorithm?: AlgorithmReference;
 }
 
 export interface SavedArchiveRecord {
@@ -121,11 +126,14 @@ export class ArchiveRepository {
     if (draft.logicalKey && (draft.assets?.length ?? 0) > 0) {
       throw new TypeError('mutable archive slots cannot contain assets');
     }
+    if (draft.immutableLogicalKey && !draft.logicalKey) {
+      throw new TypeError('immutable logical slots require a logical key');
+    }
     if ((draft.assets?.length ?? 0) > 63) {
       throw new TypeError('an archive record can write at most 63 assets in one transaction');
     }
     const id = draft.logicalKey
-      ? await stableIdFor(`${draft.chamber}\0${draft.type}\0${draft.logicalKey}`)
+      ? await stableIdFromText(`${draft.chamber}\0${draft.type}\0${draft.logicalKey}`)
       : createStableId();
     const createdAt = draft.createdAt ? parseRfc3339Timestamp(draft.createdAt) : nowRfc3339();
     const stamp = fileSafeTimestamp(createdAt);
@@ -169,13 +177,16 @@ export class ArchiveRepository {
       relations: toJsonValue(draft.relations ?? []) as unknown as Relation[],
       assets,
     };
+    if (draft.algorithm) record.algorithm = toJsonValue(draft.algorithm) as unknown as AlgorithmReference;
     if (!validateArchiveRecord(record)) {
       throw new TypeError(`archive record is invalid: ${formatValidationErrors(validateArchiveRecord.errors)}`);
     }
 
     const recordPath = `${prefix}.json`;
     const recordBytes = textEncoder.encode(`${JSON.stringify(record, null, 2)}\n`);
-    if (draft.logicalKey) await this.#transport.writeBytes(recordPath, recordBytes);
+    if (draft.logicalKey && draft.immutableLogicalKey) {
+      await this.#transport.writeBatch([{ rel: recordPath, bytes: recordBytes }]);
+    } else if (draft.logicalKey) await this.#transport.writeBytes(recordPath, recordBytes);
     else await this.#transport.writeBatch([...assetFiles, { rel: recordPath, bytes: recordBytes }]);
     return { path: recordPath, record };
   }
@@ -360,11 +371,6 @@ function sourceKind(sourceId: string): Provenance['source']['kind'] {
 async function sha256(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', Uint8Array.from(bytes).buffer);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-async function stableIdFor(value: string): Promise<ReturnType<typeof createStableId>> {
-  const hex = await sha256(textEncoder.encode(value));
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}` as ReturnType<typeof createStableId>;
 }
 
 function formatValidationErrors(errors: unknown): string {

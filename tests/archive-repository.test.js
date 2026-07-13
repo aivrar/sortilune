@@ -7,6 +7,7 @@ class MemoryArchiveTransport {
   batches = [];
 
   async writeBatch(files) {
+    if (files.some((file) => this.files.has(file.rel))) throw new Error('archive destination already exists');
     this.batches.push(files);
     for (const file of files) this.files.set(file.rel, Uint8Array.from(file.bytes));
     return files.map((file) => file.rel);
@@ -147,7 +148,7 @@ test('logical-key saves overwrite one stable versioned record for Diary autosave
 test('every current chamber saves and reloads through the versioned repository contract', async () => {
   const transport = new MemoryArchiveTransport();
   const repository = new ArchiveRepository(transport);
-  const chambers = ['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery'];
+  const chambers = ['today', 'oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery'];
   for (const chamber of chambers) {
     await repository.save({
       chamber,

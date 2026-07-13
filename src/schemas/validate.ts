@@ -1,6 +1,7 @@
 export {
   validateArchiveRecord,
   validateAssetReference,
+  validateDailyRecord,
   validateProvenance,
   validateRelation,
   validateSettingsV2,
