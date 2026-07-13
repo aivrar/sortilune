@@ -1,6 +1,6 @@
 # Phase 6 implementation map — creative Projects
 
-- Status: approved for implementation under the proportional personal-app scope
+- Status: complete and verified under the proportional personal-app scope
 - Prepared: 2026-07-13
 - Scope: P6-01 through P6-12 and the complete Phase 6 verification/exit gate
 - Format: `sortilune.project/v1`, one readable JSON document per project

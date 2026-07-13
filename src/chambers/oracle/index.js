@@ -50,10 +50,12 @@ let _deckCache = {};
 let _decks = [];
 let _root = null;
 let _unsubscribeContent = null;
+let _route = null;
 
 export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
   _root = rootEl;
+  _route = route;
   _decks = ctx.content.oracleDecks();
   _unsubscribeContent?.();
   _unsubscribeContent = ctx.content.subscribe(() => {
@@ -88,6 +90,7 @@ export function unmount() {
   _unsubscribeContent?.();
   _unsubscribeContent = null;
   _root = null;
+  _route = null;
   _ctx = null;
 }
 
@@ -524,7 +527,7 @@ async function save() {
       summary,
       payload: { ...drawPayload, cards, reflection: _reflection },
       provenance,
-      relations: archiveRelations,
+      relations: _ctx.projects.relations(_route, archiveRelations),
       pack: packReference,
       assets: _lastDraw.cards.map((card, index) => ({
         role: `card-illustration-${index + 1}`,

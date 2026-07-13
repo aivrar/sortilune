@@ -45,10 +45,12 @@ let _librarySource = null;
 let _root = null;
 let _unsubscribeContent = null;
 let _entriesIndex = {};       // date → { hasPrompt, hasText }
+let _route = null;
 
 export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
   _root = rootEl;
+  _route = route;
   const previousToday = _today;
   _today = localDateKey();
   if (_selectedDate === previousToday) _selectedDate = _today;
@@ -75,6 +77,7 @@ export async function unmount() {
   _unsubscribeContent?.();
   _unsubscribeContent = null;
   _root = null;
+  _route = null;
   _ctx = null;
 }
 
@@ -455,9 +458,9 @@ async function saveToArchive({ silent = false } = {}) {
         body: _entryText || '',
       },
       provenance,
-      relations: archiveRelations,
+      relations: _ctx.projects.relations(_route, archiveRelations),
       pack: packReference,
-      logicalKey: _selectedDate,
+      ...(_ctx.projects.resolve(_route) ? {} : { logicalKey: _selectedDate }),
     });
     if (!silent) toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {

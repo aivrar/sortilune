@@ -16,6 +16,7 @@ const VIEWS = ['timeline', 'calendar', 'gallery', 'collections'];
 const PAGE_SIZE = 100;
 
 let _rootEl = null;
+let _context = null;
 let _unsubscribe = null;
 let _routeRecordId = '';
 let _routeRecordPath = '';
@@ -39,10 +40,12 @@ let _calendarMonth = localIsoDate().slice(0, 7);
 let _calendarSelectedDay = '';
 const _assetState = new Map();
 
-export async function mount(rootEl, _context, route) {
+export async function mount(rootEl, context, route) {
   _rootEl = rootEl;
+  _context = context;
   _routeRecordId = route?.params?.record_id || '';
   _routeRecordPath = route?.params?.record_path || '';
+  if (route?.params?.project_id) _filterProject = route.params.project_id;
   archiveWorkspace.setSearchDiaryBody(getState().searchDiaryBody);
   _unsubscribe = archiveWorkspace.subscribe(() => render());
   render();
@@ -56,6 +59,7 @@ export function unmount() {
   _unsubscribe = null;
   archiveWorkspace.stop();
   _rootEl = null;
+  _context = null;
   _selectedPath = null;
   _selectedPaths = new Set();
   _assetState.clear();
@@ -84,6 +88,7 @@ function render() {
     buildFilters(),
     buildActiveFilters(),
     buildHealthNotice(health),
+    buildProjectTimeline(items),
     buildOnThisDay(),
     _selectedPaths.size ? buildSelectionBar() : null,
     h('div', { class: `archive-workspace${selected || selectedUnavailable ? ' has-detail' : ''}` }, [
@@ -212,7 +217,7 @@ function activeFilters() {
   if (_filterType !== 'all') filters.push({ label: `Type: ${_filterType}`, clear: () => { _filterType = 'all'; } });
   if (_filterSource !== 'all') filters.push({ label: `Source: ${_filterSource}`, clear: () => { _filterSource = 'all'; } });
   if (_filterPack !== 'all') filters.push({ label: `Pack: ${_filterPack}`, clear: () => { _filterPack = 'all'; } });
-  if (_filterProject !== 'all') filters.push({ label: `Project: ${_filterProject}`, clear: () => { _filterProject = 'all'; } });
+  if (_filterProject !== 'all') filters.push({ label: `Project: ${projectName(_filterProject)}`, clear: () => { _filterProject = 'all'; } });
   if (_filterCollection !== 'all') filters.push({ label: `Collection: ${collectionName(_filterCollection)}`, clear: () => { _filterCollection = 'all'; } });
   if (_favoriteOnly) filters.push({ label: 'Favorites', clear: () => { _favoriteOnly = false; } });
   if (_errorsOnly) filters.push({ label: 'Read errors', clear: () => { _errorsOnly = false; } });
@@ -229,6 +234,52 @@ function buildHealthNotice(health) {
   if (health.last_error && !health.last_error.includes('Automatic Archive refresh')) notices.push(health.last_error);
   if (!notices.length) return null;
   return h('div', { class: 'archive-health-notice', role: 'status' }, notices.map((notice) => h('p', null, [notice])));
+}
+
+function buildProjectTimeline(items) {
+  if (_filterProject === 'all') return null;
+  const project = _context?.projects?.repository?.get?.(_filterProject) || null;
+  const normalized = items.filter((item) => item.status === 'ok');
+  const name = project?.name || projectName(_filterProject);
+  const ordered = project
+    ? project.steps.map((step) => ({
+        step,
+        item: step.record_reference
+          ? normalized.find((candidate) => candidate.id === step.record_reference.id) || null
+          : null,
+      }))
+    : normalized.map((item) => ({
+        step: {
+          title: relationText(item, 'step_title') || capitalize(item.chamber),
+          status: 'completed',
+          record_reference: { summary: item.summary },
+        },
+        item,
+      }));
+  return h('section', { class: 'archive-project-timeline panel', 'aria-labelledby': 'archive-project-title' }, [
+    h('div', { class: 'archive-project-heading' }, [
+      h('div', null, [
+        h('div', { class: 'chamber-id' }, [project ? `${project.template.name} · linked history` : 'Retained project history']),
+        h('h2', { id: 'archive-project-title' }, [name]),
+        h('p', { class: 'muted' }, [project
+          ? `${normalized.length} related Archive record${normalized.length === 1 ? '' : 's'} · ${project.status}`
+          : `${normalized.length} Archive record${normalized.length === 1 ? ' remains' : 's remain'} after the mutable project was removed.`]),
+      ]),
+      project ? h('button', {
+        class: 'btn', type: 'button', onclick: () => void _context?.navigate?.('projects', { project_id: project.id }),
+      }, ['Open project']) : h('span', { class: 'badge' }, ['Project removed']),
+    ]),
+    h('ol', { class: 'archive-project-steps' }, ordered.map(({ step, item }, index) => h('li', {
+      class: `archive-project-step is-${step.status}`,
+    }, [
+      h('span', { class: 'archive-project-step-number', 'aria-hidden': 'true' }, [step.status === 'completed' ? '✓' : step.status === 'skipped' ? '–' : String(index + 1)]),
+      h('span', { class: 'archive-project-step-copy' }, [
+        h('strong', null, [step.title]),
+        h('span', { class: 'small muted' }, [item?.summary || step.record_reference?.summary || (step.status === 'skipped' ? 'Skipped' : 'No Archive result yet')]),
+      ]),
+      item ? h('button', { class: 'btn btn-small', type: 'button', onclick: () => selectItem(item.path) }, ['Open record']) : null,
+    ]))),
+  ]);
 }
 
 function buildOnThisDay() {
@@ -511,6 +562,22 @@ function buildRelations(relations) {
   return h('section', { class: 'archive-relations', 'aria-labelledby': 'archive-relations-title' }, [
     h('h3', { id: 'archive-relations-title' }, ['Linked history']),
     h('ul', null, relations.map((view) => {
+      if (view.relation.kind === 'project') {
+        const name = relationMetadata(view.relation).project_name || projectName(view.relation.target_id);
+        const step = relationMetadata(view.relation).step_title;
+        const project = _context?.projects?.repository?.get?.(view.relation.target_id);
+        return h('li', { class: `archive-relation archive-project-relation${project ? '' : ' dangling'}` }, [
+          h('span', { class: 'archive-relation-kind small mono' }, ['outgoing · project']),
+          h('span', { class: 'archive-project-relation-copy' }, [
+            h('strong', null, [name]),
+            step ? h('span', { class: 'small muted' }, [step]) : null,
+          ]),
+          project ? h('button', {
+            class: 'archive-relation-link', type: 'button',
+            onclick: () => void _context?.navigate?.('projects', { project_id: project.id }),
+          }, ['Open project']) : h('span', { class: 'small muted' }, ['Project removed; record retained']),
+        ]);
+      }
       const related = view.direction === 'incoming' ? [view.source] : view.targets;
       return h('li', { class: `archive-relation${view.dangling ? ' dangling' : ''}` }, [
         h('span', { class: 'archive-relation-kind small mono' }, [`${view.direction} · ${view.relation.kind}`]),
@@ -619,18 +686,48 @@ function filteredItems() {
 }
 
 function optionsFor(kind, allLabel) {
+  if (kind === 'project') {
+    const values = new Set();
+    for (const item of archiveWorkspace.items) {
+      if (item.status === 'error') continue;
+      const project = item.relations.find((relation) => relation.kind === 'project')?.target_id;
+      if (project) values.add(project);
+    }
+    return [['all', allLabel], ...[...values].sort((left, right) => projectName(left).localeCompare(projectName(right)))
+      .map((value) => [value, projectName(value)])];
+  }
   const values = new Set();
   for (const item of archiveWorkspace.items) {
     if (item.status === 'error') continue;
     if (kind === 'type') values.add(item.type);
     if (kind === 'source' && item.provenance[0]?.source.id) values.add(item.provenance[0].source.id);
     if (kind === 'pack' && item.record.pack?.id) values.add(item.record.pack.id);
-    if (kind === 'project') {
-      const project = item.relations.find((relation) => relation.kind === 'project')?.target_id;
-      if (project) values.add(project);
-    }
   }
   return [['all', allLabel], ...[...values].sort().map((value) => [value, value])];
+}
+
+function projectName(projectId) {
+  const stored = _context?.projects?.repository?.get?.(projectId)?.name;
+  if (stored) return stored;
+  for (const item of archiveWorkspace.items) {
+    if (item.status === 'error') continue;
+    const relation = item.relations.find((candidate) => candidate.kind === 'project' && candidate.target_id === projectId);
+    const name = relation && relationMetadata(relation).project_name;
+    if (name) return name;
+  }
+  return `Retained project · ${String(projectId).slice(0, 8)}`;
+}
+
+function relationMetadata(relation) {
+  return relation?.metadata && typeof relation.metadata === 'object' && !Array.isArray(relation.metadata)
+    ? relation.metadata
+    : {};
+}
+
+function relationText(item, key) {
+  const relation = item.relations.find((candidate) => candidate.kind === 'project' && candidate.target_id === _filterProject);
+  const value = relation && relationMetadata(relation)[key];
+  return typeof value === 'string' ? value : '';
 }
 
 function collectionOptions() {

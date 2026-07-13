@@ -1,4 +1,5 @@
 import type { AppContext } from '../../domain/contracts.js';
+import type { SavedArchiveRecord } from '../../archive/repository.js';
 import type { RouteReference } from '../../domain/settings.js';
 import { isStableId } from '../../domain/identifiers.js';
 import { clear, h } from '../../lib/dom.js';
@@ -66,7 +67,7 @@ export async function mount(root: HTMLElement, appContext: AppContext, route?: R
     const shared = await repository.find(localDate, timeZone, 1, 'nist');
     if (token !== lifecycle) return;
     if (shared.status === 'found') {
-      await showDaily(shared.daily, true, token);
+      await showDaily(shared.daily, true, token, { path: shared.archive.path, record: shared.archive.record });
       return;
     }
     if (shared.status === 'corrupt') {
@@ -77,7 +78,7 @@ export async function mount(root: HTMLElement, appContext: AppContext, route?: R
     const local = await repository.find(localDate, timeZone, 1, 'local');
     if (token !== lifecycle) return;
     if (local.status === 'found') {
-      await showDaily(local.daily, true, token);
+      await showDaily(local.daily, true, token, { path: local.archive.path, record: local.archive.record });
       return;
     }
     if (local.status === 'corrupt') state = { kind: 'corrupt', errors: local.errors };
@@ -305,7 +306,7 @@ async function beginNist(): Promise<void> {
     const daily = await createDailyRecord({ localDate, timeZone, source: { kind: 'nist', value: source } });
     const saved = await repository.saveOnce(daily);
     const archived = saved.record.payload as unknown as DailyRecord;
-    await showDaily(archived, JSON.stringify(archived) !== JSON.stringify(daily), token);
+    await showDaily(archived, JSON.stringify(archived) !== JSON.stringify(daily), token, saved);
   } catch (error) {
     if (token !== lifecycle) return;
     state = {
@@ -326,7 +327,7 @@ async function beginLocal(): Promise<void> {
     const daily = await createDailyRecord({ localDate, timeZone, source: { kind: 'local' } });
     const saved = await repository.saveOnce(daily);
     const archived = saved.record.payload as unknown as DailyRecord;
-    await showDaily(archived, JSON.stringify(archived) !== JSON.stringify(daily), token);
+    await showDaily(archived, JSON.stringify(archived) !== JSON.stringify(daily), token, saved);
   } catch (error) {
     if (token !== lifecycle) return;
     state = { kind: 'error', code: 'local-generation-failed', detail: messageOf(error) };
@@ -369,7 +370,7 @@ async function alternateEdition(): Promise<void> {
     });
     const saved = await repository.saveOnce(daily);
     const archived = saved.record.payload as unknown as DailyRecord;
-    await showDaily(archived, JSON.stringify(archived) !== JSON.stringify(daily), token);
+    await showDaily(archived, JSON.stringify(archived) !== JSON.stringify(daily), token, saved);
   } catch (error) {
     if (token !== lifecycle) return;
     state = { kind: 'error', code: 'alternate-failed', detail: messageOf(error) };
@@ -377,11 +378,23 @@ async function alternateEdition(): Promise<void> {
   }
 }
 
-async function showDaily(daily: DailyRecord, reopened: boolean, token: number): Promise<void> {
+async function showDaily(
+  daily: DailyRecord,
+  reopened: boolean,
+  token: number,
+  saved?: SavedArchiveRecord,
+): Promise<void> {
   const visuals = await createVisuals(daily);
   if (token !== lifecycle) return;
   state = { kind: 'daily', daily, verification: daily.verification, reopened, visuals };
   render();
+  if (saved && context && routeReference) {
+    try {
+      await context.projects.captureToday(routeReference, saved);
+    } catch (error) {
+      toast(`Today is saved, but project progress could not be recorded: ${messageOf(error)}`, 'danger');
+    }
+  }
 }
 
 async function createVisuals(daily: DailyRecord): Promise<DailyVisuals> {

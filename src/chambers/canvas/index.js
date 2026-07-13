@@ -49,11 +49,13 @@ let _palettes = [];
 let _paletteId = 'sortilune';
 let _root = null;
 let _unsubscribeContent = null;
+let _route = null;
 
 export async function mount(rootEl, ctx, route) {
   const lifecycle = ++_lifecycle;
   _ctx = ctx;
   _root = rootEl;
+  _route = route;
   _palettes = ctx.content.canvasPalettes();
   if (!_palettes.some((palette) => palette.id === _paletteId)) _paletteId = 'sortilune';
   _unsubscribeContent?.();
@@ -79,6 +81,7 @@ export function unmount() {
   _unsubscribeContent?.();
   _unsubscribeContent = null;
   _root = null;
+  _route = null;
 }
 
 async function hydrateDailyCanvas(route) {
@@ -408,7 +411,7 @@ async function save(rootEl) {
       summary: result.title,
       payload,
       provenance,
-      relations: archiveRelations,
+      relations: ctx.projects.relations(_route, archiveRelations),
       pack: packReference,
       assets: [{
         role: 'artwork',

@@ -33,9 +33,11 @@ let _useWeights = false;
 let _last = null;           // most recent decision result (saved or not)
 let _prior = null;          // previous decision (for re-roll receipt)
 let _deciding = false;
+let _route = null;
 
-export function mount(rootEl, ctx) {
+export function mount(rootEl, ctx, route) {
   _ctx = ctx;
+  _route = route;
   // Reset transient state when entering the chamber.
   if (!_question && _options.every((o) => !o.text)) {
     _options = [
@@ -48,6 +50,7 @@ export function mount(rootEl, ctx) {
 
 export function unmount() {
   _ctx = null;
+  _route = null;
 }
 
 function render(rootEl) {
@@ -417,7 +420,7 @@ async function saveDecision(decision, prior) {
     const rel = await writeDecision(decision, {
       outcome_status: 'saved',
       rerolled_from: decision.rerolled_from || (prior ? decisionRef(prior) : null),
-    });
+    }, _ctx.archive, _ctx.projects.relations(_route));
     toast(`Saved → ${rel}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
@@ -428,7 +431,7 @@ function decisionRef(decision) {
   return decision ? { id: decision.id, chosen: decision.chosen, drawn_at: decision.drawn_at } : null;
 }
 
-async function writeDecision(decision, links = {}, repository = _ctx?.archive) {
+async function writeDecision(decision, links = {}, repository = _ctx?.archive, relations = []) {
   if (!repository) throw new Error('archive is not available');
   const { provenance, ...payload } = decision;
   const saved = await repository.save({
@@ -443,6 +446,7 @@ async function writeDecision(decision, links = {}, repository = _ctx?.archive) {
       rerolled_to: links.rerolled_to || null,
     },
     provenance,
+    relations,
   });
   return saved.path;
 }

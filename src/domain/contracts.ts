@@ -2,6 +2,8 @@ import type { ArchiveRepository } from '../archive/repository.js';
 import type { AppState } from '../lib/state.js';
 import type { ContentRegistry } from '../packs/content-registry.js';
 import type { PackRepository } from '../packs/repository.js';
+import type { ProjectService } from '../projects/service.js';
+import type { RouteReference } from './settings.js';
 
 export type EntropyKind = 'bytes' | 'float' | 'integer' | 'choice' | 'permutation';
 
@@ -44,6 +46,7 @@ export interface AppContext {
   archive: ArchiveRepository;
   content: ContentRegistry;
   packs: PackRepository;
+  projects: ProjectService;
   state: {
     get(): AppState;
     set(patch: Partial<AppState>): void;
@@ -53,5 +56,5 @@ export interface AppContext {
     get(): AppState;
     set(patch: Partial<AppState>): void;
   };
-  navigate(destination: string, params?: Record<string, string>): Promise<void>;
+  navigate(destination: string | RouteReference, params?: Record<string, string>): Promise<void>;
 }

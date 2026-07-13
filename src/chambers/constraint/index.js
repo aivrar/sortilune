@@ -34,11 +34,13 @@ let _dailyResult = false;
 let _libraries = [];
 let _root = null;
 let _unsubscribeContent = null;
+let _route = null;
 
 export async function mount(rootEl, ctx, route) {
   const lifecycle = ++_lifecycle;
   _ctx = ctx;
   _root = rootEl;
+  _route = route;
   refreshLibraries(ctx.content.constraintLibraries());
   _unsubscribeContent?.();
   _unsubscribeContent = ctx.content.subscribe(() => {
@@ -64,6 +66,7 @@ export function unmount() {
   _unsubscribeContent?.();
   _unsubscribeContent = null;
   _root = null;
+  _route = null;
 }
 
 function refreshLibraries(nextLibraries) {
@@ -398,7 +401,7 @@ async function writeConstraint(ctx, r, disposition) {
     summary: `Constraint ${verb} (${r.category}): "${r.text}"`,
     payload: { ...result, ...disposition, disposition_at: new Date().toISOString() },
     provenance,
-    relations: archiveRelations,
+    relations: ctx.projects.relations(_route, archiveRelations),
     pack: packReference,
   });
   return saved.path;

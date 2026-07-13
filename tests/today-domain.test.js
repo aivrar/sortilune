@@ -362,7 +362,7 @@ test('DailyRecord repository rejects schema-valid output tampering and duplicate
   assert.match(duplicate.errors[0].detail, /duplicate DailyRecord/);
 });
 
-test('Today route context produces bounded derived provenance and daily/project relations', () => {
+test('Today route context produces bounded derived provenance and a DailyRecord relation', () => {
   const route = {
     destination: 'oracle',
     params: {
@@ -372,7 +372,7 @@ test('Today route context produces bounded derived provenance and daily/project 
     },
   };
   assert.equal(readDailyRouteContext(route).dailyRecordId, route.params.daily_record_id);
-  assert.deepEqual(relationsFromDailyRoute(route).map((relation) => relation.kind), ['daily-record', 'project']);
+  assert.deepEqual(relationsFromDailyRoute(route).map((relation) => relation.kind), ['daily-record']);
   const provenance = dailyDerivedProvenance(route, '00'.repeat(64), 'Oracle');
   assert.equal(provenance.source_id, 'daily-record');
   assert.equal(provenance.extra.daily_record_id, route.params.daily_record_id);

@@ -4,6 +4,7 @@ export {
   validateAssetReference,
   validateDailyRecord,
   validateProvenance,
+  validateProject,
   validateRelation,
   validateSettingsV2,
 } from './generated/validators.generated.js';

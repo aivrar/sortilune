@@ -4,10 +4,10 @@ import process from 'node:process';
 import { inspectBuildDirectory } from './lib/build-artifacts.mjs';
 
 const root = process.cwd();
-// Phase 0 shipped 344,748 bytes. Phase 3 closed with a 536 KiB ceiling. Archive
-// v2 and local content packs now complete the measured Phase 5 surface; ADR
-// 0005 records the validator split and bounds the resulting build at 672 KiB.
-const frontendBudget = 672 * 1024;
+// Phase 0 shipped 344,748 bytes. Archive v2 and local packs closed Phase 5 at
+// 672 KiB. Creative Projects now complete the measured Phase 6 surface; ADR
+// 0006 records the rejected validator duplication and bounds the build at 752 KiB.
+const frontendBudget = 752 * 1024;
 const windowsBinaryBudget = 7 * 1024 * 1024;
 const frontendOnly = process.argv.includes('--frontend-only');
 const binaryOnly = process.argv.includes('--binary-only');

@@ -25,6 +25,10 @@
     "allow-write-pack-content",
     "allow-delete-pack-content",
     "allow-export-pack-file",
+    "allow-list-projects",
+    "allow-read-project",
+    "allow-write-project",
+    "allow-delete-project",
 
     {
       "identifier": "http:default",

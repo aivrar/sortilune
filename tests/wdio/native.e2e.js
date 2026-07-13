@@ -142,6 +142,65 @@ describe('Sortilune native desktop', () => {
     )), { timeout: 15_000, timeoutMsg: 'annotation did not survive cache clear and rebuild' });
   });
 
+  it('persists and resumes a Project through a native desktop restart', async () => {
+    const name = `Native resume ${Date.now()}`;
+    await browser.tauri.execute(async () => {
+      const ids = await window.__TAURI_INTERNALS__.invoke('list_projects');
+      for (const projectId of ids) {
+        const source = await window.__TAURI_INTERNALS__.invoke('read_project', { projectId });
+        const project = source ? JSON.parse(source) : null;
+        if (project?.name?.startsWith('Native resume ')) {
+          await window.__TAURI_INTERNALS__.invoke('delete_project', { projectId });
+        }
+      }
+    });
+    await $('.rail-item[data-destination="projects"]').click();
+    await expect($('.chamber-title-big')).toHaveText('Projects');
+    await $('button=Start Decision reflection').click();
+    await $('.dialog-panel input').setValue(name);
+    await $('.dialog-panel').$('button=Create project').click();
+    await $('.project-current-stage').waitForDisplayed({ timeout: 30_000 });
+    await expect($('.chamber-title-big')).toHaveText(name);
+    const projectId = await browser.tauri.execute(async () => {
+      const expected = document.querySelector('.chamber-title-big')?.textContent;
+      const ids = await window.__TAURI_INTERNALS__.invoke('list_projects');
+      for (const id of ids) {
+        const source = await window.__TAURI_INTERNALS__.invoke('read_project', { projectId: id });
+        if (source && JSON.parse(source).name === expected) return id;
+      }
+      return null;
+    });
+    if (!projectId) throw new Error('native Project repository did not expose the created project');
+
+    await browser.reloadSession();
+    await $('.shell').waitForDisplayed({ timeout: 30_000 });
+    await $('.project-current-stage').waitForDisplayed({ timeout: 30_000 });
+    await expect($('.chamber-title-big')).toHaveText(name);
+    const resumed = await browser.tauri.execute(async () => {
+      const expected = document.querySelector('.chamber-title-big')?.textContent;
+      const ids = await window.__TAURI_INTERNALS__.invoke('list_projects');
+      for (const id of ids) {
+        const source = await window.__TAURI_INTERNALS__.invoke('read_project', { projectId: id });
+        const project = source ? JSON.parse(source) : null;
+        if (project?.name === expected) {
+          return { id: project.id, name: project.name, notes: project.notes, step: project.current_step_id };
+        }
+      }
+      return null;
+    });
+    expect(resumed).toEqual({
+      id: projectId,
+      name,
+      notes: '',
+      step: 'decider',
+    });
+
+    await $('.project-management-actions .btn-danger').click();
+    await $('.dialog-panel').waitForDisplayed();
+    await $('.dialog-panel').$('button=Delete project only').click();
+    await expect($('.chamber-title-big')).toHaveText('Projects');
+  });
+
   it('keeps keyboard dialogs and large-text reflow functional in WebView2', async () => {
     await browser.tauri.execute(() => document.querySelector('.command-trigger')?.focus());
     await browser.keys(['Control', 'k']);

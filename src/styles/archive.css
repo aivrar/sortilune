@@ -3,6 +3,7 @@
 .archive-v2 { --archive-max: 1440px; }
 
 .archive-header,
+.archive-project-timeline,
 .archive-viewbar,
 .archive-filter-panel,
 .archive-active-filters,
@@ -20,6 +21,61 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-5);
+}
+
+.archive-project-timeline {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+  border-left: 3px solid var(--accent);
+}
+.archive-project-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.archive-project-heading h2,
+.archive-project-heading p { margin: 3px 0 0; }
+.archive-project-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.archive-project-step {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  background: var(--bg);
+}
+.archive-project-step .btn { grid-column: 2; justify-self: start; }
+.archive-project-step-number {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font: var(--size-xs) var(--font-mono);
+}
+.archive-project-step.is-completed .archive-project-step-number { color: var(--success); border-color: var(--success); }
+.archive-project-step-copy { min-width: 0; display: grid; gap: 4px; }
+.archive-project-step-copy span { overflow-wrap: anywhere; }
+.archive-project-relation { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+.archive-project-relation-copy { display: grid; min-width: 0; }
+
+@media (max-width: 620px) {
+  .archive-project-heading { flex-direction: column; }
+  .archive-project-relation { grid-template-columns: 1fr !important; }
 }
 .archive-header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 

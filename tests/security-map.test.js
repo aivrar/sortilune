@@ -5,9 +5,12 @@ import test from 'node:test';
 const CUSTOM_COMMANDS = [
   'clear_archive_cache',
   'delete_pack_content',
+  'delete_project',
   'export_pack_file',
+  'list_projects',
   'read_pack_content',
   'read_pack_registry',
+  'read_project',
   'reveal_archive',
   'select_pack_file',
   'set_wallpaper',
@@ -17,6 +20,7 @@ const CUSTOM_COMMANDS = [
   'write_archive_cache',
   'write_pack_content',
   'write_pack_registry',
+  'write_project',
 ];
 
 test('renderer IPC calls are registered by the native application', async () => {
@@ -24,11 +28,12 @@ test('renderer IPC calls are registered by the native application', async () => 
     await readFile(new URL('../src/lib/fs.ts', import.meta.url), 'utf8'),
     await readFile(new URL('../src/chambers/canvas/index.js', import.meta.url), 'utf8'),
     await readFile(new URL('../src/packs/repository.ts', import.meta.url), 'utf8'),
+    await readFile(new URL('../src/projects/repository.ts', import.meta.url), 'utf8'),
   ];
   const native = await readFile(new URL('../src-tauri/src/lib.rs', import.meta.url), 'utf8');
   const calls = rendererFiles.flatMap((source) => [...source.matchAll(/invoke(?:<[^>]+>)?\('([a-z_]+)'/g)].map((match) => match[1]));
   assert.deepEqual([...new Set(calls)].sort(), CUSTOM_COMMANDS);
-  for (const command of calls) assert.match(native, new RegExp(`(?:archive|packs|wallpaper)::${command}\\b`));
+  for (const command of calls) assert.match(native, new RegExp(`(?:archive|packs|projects|wallpaper)::${command}\\b`));
 });
 
 test('custom commands use generated allow and deny permissions and only required allows reach main', async () => {

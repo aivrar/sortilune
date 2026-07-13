@@ -13,6 +13,8 @@ import type { RailMode, RouteReference, ThemeId } from './domain/settings.js';
 import { createCommandPalette, type CommandPaletteController } from './ui/command-palette.js';
 import { packRepository } from './packs/repository.js';
 import { contentRegistry } from './packs/content-registry.js';
+import { projectRepository } from './projects/repository.js';
+import { ProjectService } from './projects/service.js';
 
 if (import.meta.env.MODE === 'wdio') await import('@wdio/tauri-plugin');
 
@@ -281,12 +283,15 @@ async function init(): Promise<void> {
   refreshTextScaleMode();
 
   await packRepository.load();
+  const projectService = new ProjectService(projectRepository, archiveRepository);
+  await projectService.start();
 
   const context: AppContext = {
     entropy,
     archive: archiveRepository,
     content: contentRegistry,
     packs: packRepository,
+    projects: projectService,
     state: { get: getState, set: setState, subscribe },
     settings: { get: getState, set: setState },
     navigate: go,

@@ -178,8 +178,9 @@
 .skeleton-line:last-child { width: 62%; }
 @keyframes skeleton-shift { to { background-position: -200% 0; } }
 
-.toast-region { position: fixed; inset: auto var(--space-5) var(--space-5) auto; z-index: 200; display: grid; gap: var(--space-2); pointer-events: none; }
-.toast-region .toast { position: static; }
+.toast-region { position: fixed; inset: auto var(--space-5) var(--space-5) auto; z-index: 200; display: grid; justify-items: end; gap: var(--space-2); max-width: calc(100vw - (2 * var(--space-5))); pointer-events: none; }
+.toast-region .toast { position: static; max-width: min(560px, calc(100vw - (2 * var(--space-5)))); overflow-wrap: anywhere; transform: translateY(8px); }
+.toast-region .toast.visible { transform: translateY(0); }
 
 @media (max-width: 640px) {
   .provenance-row { grid-template-columns: 1fr; gap: 2px; }

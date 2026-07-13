@@ -69,6 +69,11 @@ export interface SavedArchiveRecord {
   record: ArchiveRecord;
 }
 
+export type ArchiveSavedListener = (
+  saved: SavedArchiveRecord,
+  draft: Readonly<ArchiveRecordDraft>,
+) => void | Promise<void>;
+
 export interface ArchiveReadError {
   status: 'error';
   chamber: string;
@@ -119,6 +124,7 @@ const MEDIA_TYPE_BY_EXTENSION: Record<ArchiveAssetDraft['extension'], AssetMedia
 
 export class ArchiveRepository {
   readonly #transport: ArchiveTransport;
+  readonly #savedListeners = new Set<ArchiveSavedListener>();
 
   constructor(transport: ArchiveTransport = storage) {
     this.#transport = transport;
@@ -199,7 +205,14 @@ export class ArchiveRepository {
       await this.#transport.writeBatch([{ rel: recordPath, bytes: recordBytes }]);
     } else if (draft.logicalKey) await this.#transport.writeBytes(recordPath, recordBytes);
     else await this.#transport.writeBatch([...assetFiles, { rel: recordPath, bytes: recordBytes }]);
-    return { path: recordPath, record };
+    const saved = { path: recordPath, record };
+    for (const listener of this.#savedListeners) await listener(saved, draft);
+    return saved;
+  }
+
+  subscribeSaved(listener: ArchiveSavedListener): () => void {
+    this.#savedListeners.add(listener);
+    return () => this.#savedListeners.delete(listener);
   }
 
   async list(): Promise<ArchiveItem[]> {

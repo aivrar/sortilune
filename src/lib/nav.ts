@@ -13,7 +13,7 @@ export const routes = new RouteRegistry()
   .register({ id: 'symphony', kind: 'chamber', load: () => import('../chambers/symphony/index.js') })
   .register({ id: 'beacon', kind: 'chamber', load: () => import('../chambers/beacon/index.js') })
   .register({ id: 'lottery', kind: 'chamber', load: () => import('../chambers/lottery/index.js') })
-  .register({ id: 'projects', kind: 'workspace', load: () => import('../features/placeholders/index.js') })
+  .register({ id: 'projects', kind: 'workspace', load: () => import('../features/projects/index.js') })
   .register({ id: 'archive', kind: 'system', load: () => import('../archive/browser.js') });
 
 let rootElement: HTMLElement | null = null;
@@ -62,6 +62,7 @@ async function performGo(route: RouteReference, requestId: number): Promise<void
       console.error('unmount failed', error);
     }
   }
+  appContext.projects.resetRouteHost();
   if (requestId !== requestedNavigation) return;
 
   rootElement.innerHTML = '';
@@ -69,7 +70,8 @@ async function performGo(route: RouteReference, requestId: number): Promise<void
   try {
     module = await routes.get(route.destination).load();
     if (requestId !== requestedNavigation) return;
-    await module.mount(rootElement, appContext, route);
+    const routeRoot = appContext.projects.createRouteHost(rootElement, route, appContext.navigate);
+    await module.mount(routeRoot, appContext, route);
   } catch (error) {
     if (requestId === requestedNavigation) {
       renderNavigationError(rootElement, route.destination, error);
