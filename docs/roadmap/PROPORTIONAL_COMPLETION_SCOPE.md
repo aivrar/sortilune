@@ -61,8 +61,8 @@ Authoritative checklist:
 
 Authoritative checklist:
 
-- [ ] P10-S1 Confirm foreground-only Windows behavior.
-- [ ] P10-S2 Document the decision and audit that no background integration was introduced.
+- [x] P10-S1 Confirm foreground-only Windows behavior.
+- [x] P10-S2 Document the decision and audit that no background integration was introduced.
 
 ## Phase 11 — printable journal export
 
