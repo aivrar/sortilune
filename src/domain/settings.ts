@@ -23,6 +23,10 @@ export interface SettingsV2 {
     starfield: boolean;
     reduce_motion: MotionPreference;
   };
+  archive?: {
+    search_diary_body: boolean;
+    on_this_day: boolean;
+  };
   chambers: {
     last_used_deck: 'tarot' | 'i-ching' | 'runes' | 'cosmic';
   };

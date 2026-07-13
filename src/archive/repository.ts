@@ -33,6 +33,7 @@ interface ArchiveTransport {
   listDir(rel: string): Promise<Array<{ name: string; isFile?: boolean; isDirectory?: boolean }>>;
   isAvailable(): Promise<boolean>;
   revealArchive(): Promise<string>;
+  exists?(rel: string): Promise<boolean>;
 }
 
 export interface ArchiveAssetDraft {
@@ -97,6 +98,12 @@ export interface NormalizedArchiveItem {
 }
 
 export type ArchiveItem = NormalizedArchiveItem | ArchiveReadError;
+
+export interface ArchiveDescriptor {
+  chamber: ArchiveChamber;
+  name: string;
+  path: string;
+}
 
 const textEncoder = new TextEncoder();
 const MEDIA_TYPE_BY_EXTENSION: Record<ArchiveAssetDraft['extension'], AssetMediaType> = {
@@ -200,10 +207,11 @@ export class ArchiveRepository {
     return this.#listChambers([chamber]);
   }
 
-  async #listChambers(chambers: readonly ArchiveChamber[]): Promise<ArchiveItem[]> {
+  async listDescriptors(chambers: readonly ArchiveChamber[] = ARCHIVE_CHAMBERS): Promise<ArchiveDescriptor[]> {
     if (!(await this.#transport.isAvailable())) return [];
-    const descriptors: Array<{ chamber: ArchiveChamber; name: string; path: string }> = [];
+    const descriptors: ArchiveDescriptor[] = [];
     for (const chamber of chambers) {
+      if (!ARCHIVE_CHAMBERS.includes(chamber)) throw new TypeError(`unsupported archive chamber: ${chamber}`);
       const entries = await this.#transport.listDir(`archive/${chamber}`);
       if (!Array.isArray(entries)) continue;
       for (const entry of entries) {
@@ -211,24 +219,40 @@ export class ArchiveRepository {
         descriptors.push({ chamber, name: entry.name, path: `archive/${chamber}/${entry.name}` });
       }
     }
-    const items = await mapConcurrent(descriptors, 32, async ({ chamber, name, path }) => {
+    return descriptors.sort((left, right) => left.path.localeCompare(right.path));
+  }
+
+  async readPath(path: string): Promise<ArchiveItem | null> {
+    const match = /^archive\/([a-z][a-z0-9._-]*)\/([^/]+\.(?:json|md))$/u.exec(path);
+    if (!match) throw new TypeError('archive record path is invalid');
+    const chamber = match[1] as ArchiveChamber;
+    const name = match[2]!;
+    if (!ARCHIVE_CHAMBERS.includes(chamber) || (name.endsWith('.md') && chamber !== 'diary')) {
+      throw new TypeError('archive record path is not supported');
+    }
+    const text = await this.#transport.readText(path);
+    if (text == null) return null;
+    try {
+      if (name.endsWith('.md')) return archiveItem(normalizeLegacyDiary(name, path, text), name, path, true);
+      let data: unknown;
       try {
-        const text = await this.#transport.readText(path);
-        if (text == null) throw new Error('file disappeared while the archive was loading');
-        if (name.endsWith('.md')) return archiveItem(normalizeLegacyDiary(name, path, text), name, path, true);
-        let data: unknown;
-        try {
-          data = JSON.parse(text);
-        } catch (error) {
-          throw new Error(`could not parse JSON: ${error instanceof Error ? error.message : String(error)}`);
-        }
-        const legacy = !data || typeof data !== 'object' || Array.isArray(data)
-          || (data as Record<string, unknown>).schema !== 'sortilune.archive-record';
-        return archiveItem(normalizeLegacyJson(chamber, name, path, data), name, path, legacy);
+        data = JSON.parse(text);
       } catch (error) {
-        return recoverableError(chamber, name, path, error);
+        throw new Error(`could not parse JSON: ${error instanceof Error ? error.message : String(error)}`);
       }
-    });
+      const legacy = !data || typeof data !== 'object' || Array.isArray(data)
+        || (data as Record<string, unknown>).schema !== 'sortilune.archive-record';
+      return archiveItem(normalizeLegacyJson(chamber, name, path, data), name, path, legacy);
+    } catch (error) {
+      return recoverableError(chamber, name, path, error);
+    }
+  }
+
+  async #listChambers(chambers: readonly ArchiveChamber[]): Promise<ArchiveItem[]> {
+    const descriptors = await this.listDescriptors(chambers);
+    const items = await mapConcurrent(descriptors, 32, async ({ chamber, name, path }) => (
+      await this.readPath(path) ?? recoverableError(chamber, name, path, new Error('file disappeared while the archive was loading'))
+    ));
     return items.sort((left, right) => String(right.at).localeCompare(String(left.at)));
   }
 
@@ -238,6 +262,11 @@ export class ArchiveRepository {
 
   reveal(): Promise<string> {
     return this.#transport.revealArchive();
+  }
+
+  async assetExists(path: string): Promise<boolean | null> {
+    if (!/^archive\/[a-z][a-z0-9._-]*\/[^/]+\.(?:svg|png|json|md|wav)$/u.test(path)) return false;
+    return this.#transport.exists ? this.#transport.exists(path) : null;
   }
 }
 

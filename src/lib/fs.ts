@@ -12,7 +12,9 @@ import {
   exists as fsExists,
   readDir,
   readTextFile,
+  watch,
   type DirEntry,
+  type WatchEvent,
 } from '@tauri-apps/plugin-fs';
 import { invoke } from '@tauri-apps/api/core';
 
@@ -53,9 +55,68 @@ export async function writeBatch(files: ArchiveBatchFile[]): Promise<string[]> {
   });
 }
 
+export async function writeArchiveAnnotations(bytes: Uint8Array): Promise<string> {
+  if (!window.__TAURI_INTERNALS__) {
+    throw new Error('Archive annotations are available only in the desktop build');
+  }
+  return invoke<string>('write_archive_annotations', { bytes: Array.from(bytes) });
+}
+
+export async function writeArchiveCache(name: string, bytes: Uint8Array): Promise<string> {
+  if (!window.__TAURI_INTERNALS__) {
+    throw new Error('Archive cache is available only in the desktop build');
+  }
+  return invoke<string>('write_archive_cache', { name, bytes: Array.from(bytes) });
+}
+
+export async function clearArchiveCache(): Promise<number> {
+  if (!window.__TAURI_INTERNALS__) return 0;
+  return invoke<number>('clear_archive_cache');
+}
+
+export type ArchiveWatchListener = (paths: string[], event: WatchEvent) => void | Promise<void>;
+
+export async function watchArchive(listener: ArchiveWatchListener): Promise<() => void> {
+  if (!fsAvailable()) return () => undefined;
+  return watch('archive', (event) => {
+    const paths = event.paths.map(normalizeArchiveWatchPath).filter((path): path is string => Boolean(path));
+    if (paths.length > 0) {
+      void Promise.resolve(listener(paths, event)).catch((error) => {
+        console.error('Archive watcher refresh failed', error);
+      });
+    }
+  }, {
+    baseDir: BaseDirectory.AppData,
+    recursive: true,
+    delayMs: 250,
+  });
+}
+
+export function normalizeArchiveWatchPath(input: string): string | null {
+  const normalized = input.replaceAll('\\', '/').replace(/\/+$/u, '');
+  const relative = normalized.startsWith('archive/')
+    ? normalized
+    : normalized === 'archive'
+      ? normalized
+      : (() => {
+          const marker = '/archive/';
+          const offset = normalized.lastIndexOf(marker);
+          if (offset >= 0) return `archive/${normalized.slice(offset + marker.length)}`;
+          return normalized.endsWith('/archive') ? 'archive' : null;
+        })();
+  if (!relative || relative.includes('/../') || relative.includes('/./')) return null;
+  return relative;
+}
+
 export async function readText(rel: string): Promise<string | null> {
   if (!fsAvailable()) return null;
-  return readTextFile(rel, { baseDir: BaseDirectory.AppData });
+  if (!(await exists(rel))) return null;
+  try {
+    return await readTextFile(rel, { baseDir: BaseDirectory.AppData });
+  } catch (error) {
+    if (!(await exists(rel))) return null;
+    throw error;
+  }
 }
 
 export async function readJSON(rel: string): Promise<unknown | null> {

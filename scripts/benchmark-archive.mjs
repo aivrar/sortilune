@@ -9,7 +9,7 @@ import { generateArchive } from './archive-fixtures.mjs';
 
 const root = resolve('.tmp', 'archive-fixtures', 'benchmark-10000');
 const archiveRoot = join(root, 'archive');
-const output = resolve('docs', 'benchmarks', 'phase1-archive-index.json');
+const output = resolve('docs', 'benchmarks', 'phase4-archive-index.json');
 const gates = { cold_ms: 2_000, warm_ms: 300, search_p95_ms: 100, incremental_ms: 100 };
 
 class DiskTransport {

@@ -7,6 +7,7 @@ import { humanDate } from '../lib/format.js';
 import { revealArchive } from '../lib/fs.js';
 import { toast } from '../lib/notify.js';
 import { Dialog } from '../ui/primitives.js';
+import { archiveWorkspace } from '../archive/workspace.js';
 
 const SOURCE_IDS = ['nist-beacon', 'usgs-seismic', 'open-meteo', 'random-org', 'anu-quantum', 'system'];
 const SECTION_IDS = ['appearance', 'sources', 'archive', 'packs', 'desktop', 'accessibility', 'about'];
@@ -72,6 +73,32 @@ function render() {
       h('p', { class: 'muted' }, ['Sortilune stores archived items as readable JSON and Markdown in your operating system application-data directory.']),
       h('p', { class: 'mono small selectable' }, [archiveLocation()]),
       h('button', { class: 'btn', type: 'button', onclick: openArchiveFolder }, ['Open archive folder']),
+      h('label', { class: 'settings-control settings-check' }, [
+        h('span', { class: 'settings-control-copy' }, [
+          h('strong', null, ['Search Diary body']),
+          h('span', { class: 'muted small' }, ['Off by default. When enabled, Diary text is indexed only in memory and is never written into the disposable cache.']),
+        ]),
+        h('input', {
+          type: 'checkbox',
+          checked: state.searchDiaryBody ? true : null,
+          onchange: (event) => {
+            setState({ searchDiaryBody: event.target.checked });
+            archiveWorkspace.setSearchDiaryBody(event.target.checked);
+          },
+        }),
+      ]),
+      h('label', { class: 'settings-control settings-check' }, [
+        h('span', { class: 'settings-control-copy' }, [
+          h('strong', null, ['On this day']),
+          h('span', { class: 'muted small' }, ['Show optional memories from the same calendar day in previous years.']),
+        ]),
+        h('input', {
+          type: 'checkbox',
+          checked: state.onThisDay ? true : null,
+          onchange: (event) => setState({ onThisDay: event.target.checked }),
+        }),
+      ]),
+      archiveHealth(state),
     ]),
     section('packs', 'Packs', [
       h('p', { class: 'muted' }, ['Content packs will be managed locally in Phase 5. No pack is downloaded, installed, or enabled from this preview.']),
@@ -288,4 +315,33 @@ async function openArchiveFolder() {
   } catch (error) {
     toast(`Could not open archive: ${error?.message || error}`, 'danger');
   }
+}
+
+function archiveHealth() {
+  const health = archiveWorkspace.health;
+  return h('div', { class: 'settings-archive-health panel' }, [
+    h('div', { class: 'spread' }, [
+      h('strong', null, ['Index health']),
+      h('span', { class: `badge${health.status === 'error' ? ' bad' : ''}` }, [health.status]),
+    ]),
+    h('dl', { class: 'settings-status-list small' }, [
+      statusRow('Records indexed', `${health.indexed_count} / ${health.source_count}`),
+      statusRow('Read errors', String(health.error_count)),
+      statusRow('Automatic refresh', health.watcher),
+      statusRow('Last rebuild', health.last_rebuild_at ? humanDate(health.last_rebuild_at) : 'Not yet'),
+    ]),
+    health.annotation_error ? h('p', { class: 'bad small', role: 'alert' }, [health.annotation_error]) : null,
+    h('button', {
+      class: 'btn btn-ghost', type: 'button',
+      onclick: async () => {
+        try {
+          await archiveWorkspace.rebuild(true);
+          toast('Archive index rebuilt', 'success');
+          render();
+        } catch (error) {
+          toast(`Archive rebuild failed: ${error?.message || error}`, 'danger');
+        }
+      },
+    }, ['Rebuild index']),
+  ]);
 }

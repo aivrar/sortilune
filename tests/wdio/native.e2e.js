@@ -44,8 +44,10 @@ describe('Sortilune native desktop', () => {
     }
 
     await $('.rail-item[data-destination="archive"]').click();
-    await expect($('.chamber-title-big')).toHaveText('Archive');
-    await $('button=Reload').click();
+    await browser.waitUntil(async () => browser.tauri.execute(() => (
+      document.querySelector('.chamber-title-big')?.textContent === 'Archive'
+    )), { timeout: 15_000, timeoutMsg: 'Archive did not finish mounting after save' });
+    await $('button=Rebuild').click();
     try {
       await browser.waitUntil(async () => {
         const summaries = await browser.tauri.execute(() => (
@@ -65,8 +67,79 @@ describe('Sortilune native desktop', () => {
       [...document.querySelectorAll('.archive-summary')].map((summary) => summary.textContent || '')
     ));
     expect(summaries[0]).toContain(constraintText);
-    await browser.tauri.execute(() => document.querySelector('.archive-row')?.click());
+    await browser.tauri.execute(() => document.querySelector('.archive-row-main')?.click());
     await expect($('.archive-detail')).toHaveText(expect.stringContaining(constraintText));
+  });
+
+  it('persists annotations outside source/cache and refreshes watcher changes incrementally', async () => {
+    await $('.rail-item[data-destination="archive"]').click();
+    await expect($('.chamber-title-big')).toHaveText('Archive');
+    await browser.tauri.execute(async () => {
+      const id = crypto.randomUUID();
+      const path = `archive/beacon/2026-07-13T18-00-00-000Z__phase4-watcher-fixture_${id}.json`;
+      window.__phase4NativeFixture = { id, path };
+      const record = {
+        schema: 'sortilune.archive-record', schema_version: 1,
+        id, chamber: 'beacon', type: 'phase4-watcher-fixture',
+        created_at: '2026-07-13T18:00:00.000Z', summary: 'Native watcher original',
+        payload: { title: 'Watcher fixture', result: 'original' }, provenance: [], relations: [], assets: [],
+      };
+      const bytes = Array.from(new TextEncoder().encode(`${JSON.stringify(record, null, 2)}\n`));
+      await window.__TAURI_INTERNALS__.invoke('write_archive', { rel: path, bytes });
+    });
+    await browser.waitUntil(async () => browser.tauri.execute(() => (
+      [...document.querySelectorAll('.archive-summary')].some((node) => node.textContent?.includes('Native watcher original'))
+    )), { timeout: 15_000, timeoutMsg: 'native archive watcher did not add the record' });
+
+    await browser.tauri.execute(async () => {
+      const { id, path } = window.__phase4NativeFixture;
+      const record = {
+        schema: 'sortilune.archive-record', schema_version: 1,
+        id, chamber: 'beacon', type: 'phase4-watcher-fixture',
+        created_at: '2026-07-13T18:00:00.000Z', summary: 'Native watcher changed',
+        payload: { title: 'Watcher fixture', result: 'changed' }, provenance: [], relations: [], assets: [],
+      };
+      const bytes = Array.from(new TextEncoder().encode(`${JSON.stringify(record, null, 2)}\n`));
+      await window.__TAURI_INTERNALS__.invoke('write_archive', { rel: path, bytes });
+    });
+    await browser.waitUntil(async () => browser.tauri.execute(() => (
+      [...document.querySelectorAll('.archive-summary')].some((node) => node.textContent?.includes('Native watcher changed'))
+    )), { timeout: 15_000, timeoutMsg: 'native archive watcher did not update the changed record' });
+
+    await browser.tauri.execute(() => {
+      [...document.querySelectorAll('.archive-row-main')]
+        .find((button) => button.textContent?.includes('Native watcher changed'))?.click();
+    });
+    await expect($('.archive-detail h2')).toHaveText('Native watcher changed');
+    await $('button=Annotate').click();
+    await $$('.archive-dialog-field input')[0].setValue('Native annotated title');
+    await $$('.archive-dialog-field input')[1].setValue('native, watcher');
+    await $('button=Save annotation').click();
+    await $('.archive-annotation-dialog').waitForExist({ reverse: true });
+    await expect($('.archive-detail h2')).toHaveText('Native annotated title');
+
+    const sourceText = await browser.tauri.execute(async () => {
+      const { path } = window.__phase4NativeFixture;
+      const value = await window.__TAURI_INTERNALS__.invoke('plugin:fs|read_text_file', {
+        path, options: { baseDir: 14 },
+      });
+      return new TextDecoder().decode(value instanceof ArrayBuffer ? value : Uint8Array.from(value));
+    });
+    expect(sourceText).toContain('Native watcher changed');
+    expect(sourceText).not.toContain('Native annotated title');
+
+    await browser.tauri.execute(() => window.__TAURI_INTERNALS__.invoke('clear_archive_cache'));
+    const annotationTextAfterCacheClear = await browser.tauri.execute(async () => {
+      const value = await window.__TAURI_INTERNALS__.invoke('plugin:fs|read_text_file', {
+        path: 'archive/_sortilune/annotations.json', options: { baseDir: 14 },
+      });
+      return new TextDecoder().decode(value instanceof ArrayBuffer ? value : Uint8Array.from(value));
+    });
+    expect(annotationTextAfterCacheClear).toContain('Native annotated title');
+    await $('button=Rebuild').click();
+    await browser.waitUntil(async () => browser.tauri.execute(() => (
+      document.querySelector('.archive-detail h2')?.textContent?.trim() === 'Native annotated title'
+    )), { timeout: 15_000, timeoutMsg: 'annotation did not survive cache clear and rebuild' });
   });
 
   it('keeps keyboard dialogs and large-text reflow functional in WebView2', async () => {

@@ -20,6 +20,10 @@
     "starfield": true,
     "reduce_motion": "system"
   },
+  "archive": {
+    "search_diary_body": false,
+    "on_this_day": true
+  },
   "chambers": {
     "last_used_deck": "cosmic"
   }

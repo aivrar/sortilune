@@ -16,6 +16,8 @@ const MAX_BATCH_BYTES: usize = 128 * 1024 * 1024;
 const MAX_ARCHIVE_PATH_BYTES: usize = 520;
 const MAX_ARCHIVE_DEPTH: usize = 8;
 const MAX_JSON_DEPTH: usize = 64;
+const MAX_ANNOTATION_BYTES: usize = 10 * 1024 * 1024;
+const MAX_CACHE_BYTES: usize = 10 * 1024 * 1024;
 const TEMP_PREFIX: &str = ".sortilune-tmp-";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -48,6 +50,59 @@ pub fn write_archive_batch(
         .app_data_dir()
         .map_err(|e| format!("could not resolve app data dir: {e}"))?;
     write_batch_at(&root, &files, None)
+}
+
+#[tauri::command]
+pub fn write_archive_annotations(app: tauri::AppHandle, bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > MAX_ANNOTATION_BYTES {
+        return Err("archive annotations exceed the 10 MB limit".to_string());
+    }
+    let text = std::str::from_utf8(&bytes)
+        .map_err(|_| "archive annotations must contain valid UTF-8".to_string())?;
+    validate_json(text)?;
+    let value: serde_json::Value = serde_json::from_str(text)
+        .map_err(|error| format!("archive annotations are invalid: {error}"))?;
+    validate_annotation_envelope(&value)?;
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("could not resolve app data dir: {error}"))?;
+    let relative = Path::new("archive/_sortilune/annotations.json");
+    let destination = secure_archive_destination(&root, relative)?;
+    write_atomic(&destination, &bytes)?;
+    Ok(relative.to_string_lossy().replace('\\', "/"))
+}
+
+#[tauri::command]
+pub fn write_archive_cache(
+    app: tauri::AppHandle,
+    name: String,
+    bytes: Vec<u8>,
+) -> Result<String, String> {
+    if bytes.len() > MAX_CACHE_BYTES {
+        return Err("archive cache file exceeds the 10 MB limit".to_string());
+    }
+    let cache_name = validate_cache_name(&name)?;
+    let text = std::str::from_utf8(&bytes)
+        .map_err(|_| "archive cache JSON must contain valid UTF-8".to_string())?;
+    validate_json(text)?;
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("could not resolve app data dir: {error}"))?;
+    let relative = Path::new("archive/_sortilune/cache").join(cache_name);
+    let destination = secure_archive_destination(&root, &relative)?;
+    write_atomic(&destination, &bytes)?;
+    Ok(relative.to_string_lossy().replace('\\', "/"))
+}
+
+#[tauri::command]
+pub fn clear_archive_cache(app: tauri::AppHandle) -> Result<usize, String> {
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("could not resolve app data dir: {error}"))?;
+    clear_archive_cache_at(&root)
 }
 
 fn validate_archive_size(path: &Path, size: usize) -> Result<(), String> {
@@ -116,6 +171,283 @@ fn validate_archive_path(rel: &str) -> Result<&Path, String> {
         _ => return Err("archive file type is not allowed".to_string()),
     }
     Ok(path)
+}
+
+fn validate_cache_name(name: &str) -> Result<&Path, String> {
+    if name.is_empty() || name.len() > 260 {
+        return Err("archive cache name has an invalid length".to_string());
+    }
+    let path = Path::new(name);
+    if path.is_absolute() {
+        return Err("archive cache name must be relative".to_string());
+    }
+    let components = path.components().collect::<Vec<_>>();
+    if components.is_empty() || components.len() > 2 || path.file_name().is_none() {
+        return Err("archive cache name is nested too deeply".to_string());
+    }
+    for component in components {
+        let Component::Normal(value) = component else {
+            return Err("archive cache name contains an unsafe component".to_string());
+        };
+        validate_portable_component(value)?;
+    }
+    match path.extension().and_then(|extension| extension.to_str()) {
+        Some("json") => Ok(path),
+        _ => Err("archive cache file type is not allowed".to_string()),
+    }
+}
+
+fn clear_archive_cache_at(root: &Path) -> Result<usize, String> {
+    let cache = root.join("archive/_sortilune/cache");
+    let metadata = match std::fs::symlink_metadata(&cache) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+        Err(error) => return Err(format!("could not inspect archive cache: {error}")),
+    };
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return Err("archive cache is not a safe directory".to_string());
+    }
+    std::fs::create_dir_all(root)
+        .map_err(|error| format!("could not create application data directory: {error}"))?;
+    let canonical_root = std::fs::canonicalize(root)
+        .map_err(|error| format!("could not resolve application data directory: {error}"))?;
+    validate_cache_ancestors(root, &canonical_root)?;
+    let canonical_cache = std::fs::canonicalize(&cache)
+        .map_err(|error| format!("could not resolve archive cache: {error}"))?;
+    if !canonical_cache.starts_with(&canonical_root) {
+        return Err("archive cache resolves outside application data".to_string());
+    }
+    let count = count_regular_files_without_links(&cache, 0)?;
+    std::fs::remove_dir_all(&cache)
+        .map_err(|error| format!("could not clear archive cache: {error}"))?;
+    Ok(count)
+}
+
+fn validate_cache_ancestors(root: &Path, canonical_root: &Path) -> Result<(), String> {
+    for relative in ["archive", "archive/_sortilune"] {
+        let path = root.join(relative);
+        let metadata = std::fs::symlink_metadata(&path)
+            .map_err(|error| format!("could not inspect archive cache parent: {error}"))?;
+        if metadata.file_type().is_symlink() || !metadata.is_dir() {
+            return Err("archive cache parent is not a safe directory".to_string());
+        }
+        let canonical = std::fs::canonicalize(&path)
+            .map_err(|error| format!("could not resolve archive cache parent: {error}"))?;
+        if canonical != canonical_root.join(relative) {
+            return Err("archive cache parent resolves through a link or junction".to_string());
+        }
+    }
+    Ok(())
+}
+
+fn validate_annotation_envelope(value: &serde_json::Value) -> Result<(), String> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| "archive annotations must be a JSON object".to_string())?;
+    let allowed = [
+        "schema",
+        "schema_version",
+        "updated_at",
+        "records",
+        "collections",
+    ];
+    if object.len() != allowed.len() || object.keys().any(|key| !allowed.contains(&key.as_str())) {
+        return Err("archive annotations contain missing or unsupported root fields".to_string());
+    }
+    if object.get("schema").and_then(serde_json::Value::as_str)
+        != Some("sortilune.archive-annotations")
+        || object
+            .get("schema_version")
+            .and_then(serde_json::Value::as_u64)
+            != Some(1)
+    {
+        return Err("archive annotations have an unsupported schema".to_string());
+    }
+    require_bounded_string(object.get("updated_at"), 1, 64, "annotation timestamp")?;
+    let records = object
+        .get("records")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(|| "archive annotation records must be an object".to_string())?;
+    if records.len() > 25_000 {
+        return Err("archive annotations contain too many records".to_string());
+    }
+    for (id, annotation) in records {
+        if !is_uuid(id) {
+            return Err("archive annotation record ID is invalid".to_string());
+        }
+        validate_annotation(id, annotation)?;
+    }
+    let collections = object
+        .get("collections")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(|| "archive annotation collections must be an object".to_string())?;
+    if collections.len() > 1_000 {
+        return Err("archive annotations contain too many collections".to_string());
+    }
+    for (id, collection) in collections {
+        if !is_uuid(id) {
+            return Err("archive collection ID is invalid".to_string());
+        }
+        validate_collection(id, collection)?;
+    }
+    Ok(())
+}
+
+fn validate_annotation(_id: &str, value: &serde_json::Value) -> Result<(), String> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| "archive annotation must be an object".to_string())?;
+    let allowed = [
+        "title",
+        "tags",
+        "favorite",
+        "hidden",
+        "collections",
+        "updated_at",
+    ];
+    if object.keys().any(|key| !allowed.contains(&key.as_str())) {
+        return Err("archive annotation contains unsupported fields".to_string());
+    }
+    for required in ["tags", "favorite", "hidden", "collections", "updated_at"] {
+        if !object.contains_key(required) {
+            return Err(format!("archive annotation is missing {required}"));
+        }
+    }
+    if object.contains_key("title") {
+        require_bounded_string(object.get("title"), 1, 240, "annotation title")?;
+    }
+    validate_string_array(object.get("tags"), 32, 64, false, "annotation tags")?;
+    if object
+        .get("favorite")
+        .and_then(serde_json::Value::as_bool)
+        .is_none()
+        || object
+            .get("hidden")
+            .and_then(serde_json::Value::as_bool)
+            .is_none()
+    {
+        return Err("archive annotation flags must be booleans".to_string());
+    }
+    validate_string_array(
+        object.get("collections"),
+        32,
+        36,
+        true,
+        "annotation collection IDs",
+    )?;
+    require_bounded_string(object.get("updated_at"), 1, 64, "annotation timestamp")?;
+    Ok(())
+}
+
+fn validate_collection(id: &str, value: &serde_json::Value) -> Result<(), String> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| "archive collection must be an object".to_string())?;
+    let allowed = ["id", "name", "created_at", "updated_at"];
+    if object.len() != allowed.len() || object.keys().any(|key| !allowed.contains(&key.as_str())) {
+        return Err("archive collection contains missing or unsupported fields".to_string());
+    }
+    if object.get("id").and_then(serde_json::Value::as_str) != Some(id) {
+        return Err("archive collection key and ID do not match".to_string());
+    }
+    require_bounded_string(object.get("name"), 1, 120, "collection name")?;
+    require_bounded_string(
+        object.get("created_at"),
+        1,
+        64,
+        "collection creation timestamp",
+    )?;
+    require_bounded_string(
+        object.get("updated_at"),
+        1,
+        64,
+        "collection update timestamp",
+    )?;
+    Ok(())
+}
+
+fn validate_string_array(
+    value: Option<&serde_json::Value>,
+    maximum_items: usize,
+    maximum_length: usize,
+    require_uuid: bool,
+    label: &str,
+) -> Result<(), String> {
+    let values = value
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(|| format!("{label} must be an array"))?;
+    if values.len() > maximum_items {
+        return Err(format!("{label} contain too many values"));
+    }
+    let mut unique = HashSet::new();
+    for value in values {
+        let text = value
+            .as_str()
+            .ok_or_else(|| format!("{label} must contain strings"))?;
+        if text.is_empty() || text.chars().count() > maximum_length {
+            return Err(format!("{label} contain an invalid string length"));
+        }
+        if require_uuid && !is_uuid(text) {
+            return Err(format!("{label} contain an invalid ID"));
+        }
+        if !unique.insert(text) {
+            return Err(format!("{label} must be unique"));
+        }
+    }
+    Ok(())
+}
+
+fn require_bounded_string(
+    value: Option<&serde_json::Value>,
+    minimum: usize,
+    maximum: usize,
+    label: &str,
+) -> Result<(), String> {
+    let text = value
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| format!("{label} must be a string"))?;
+    let length = text.chars().count();
+    if length < minimum || length > maximum {
+        return Err(format!("{label} has an invalid length"));
+    }
+    Ok(())
+}
+
+fn is_uuid(value: &str) -> bool {
+    value.len() == 36
+        && value.bytes().enumerate().all(|(index, byte)| {
+            if [8, 13, 18, 23].contains(&index) {
+                byte == b'-'
+            } else {
+                byte.is_ascii_hexdigit()
+            }
+        })
+}
+
+fn count_regular_files_without_links(directory: &Path, depth: usize) -> Result<usize, String> {
+    if depth > 2 {
+        return Err("archive cache is nested too deeply".to_string());
+    }
+    let mut count = 0;
+    for entry in std::fs::read_dir(directory)
+        .map_err(|error| format!("could not inspect archive cache: {error}"))?
+    {
+        let entry = entry.map_err(|error| format!("could not inspect archive cache: {error}"))?;
+        let file_type = entry
+            .file_type()
+            .map_err(|error| format!("could not inspect archive cache entry: {error}"))?;
+        if file_type.is_symlink() {
+            return Err("archive cache contains a symbolic link or junction".to_string());
+        }
+        if file_type.is_dir() {
+            count += count_regular_files_without_links(&entry.path(), depth + 1)?;
+        } else if file_type.is_file() {
+            count += 1;
+        } else {
+            return Err("archive cache contains an unsupported entry".to_string());
+        }
+    }
+    Ok(count)
 }
 
 fn validate_portable_component(component: &std::ffi::OsStr) -> Result<(), String> {
@@ -605,6 +937,106 @@ mod tests {
         assert!(validate_archive_path("archive/oracle/CON.json").is_err());
         assert!(validate_archive_path("archive/oracle/trailing./entry.json").is_err());
         assert!(validate_archive_path(&format!("archive/diary/{}.json", "a".repeat(500))).is_err());
+    }
+
+    #[test]
+    fn cache_names_are_confined_and_allowlisted() {
+        assert!(validate_cache_name("archive-index-v1.json").is_ok());
+        assert!(validate_cache_name("segments/fixture.json").is_ok());
+        assert!(validate_cache_name("thumbnails/fixture.svg").is_err());
+        assert!(validate_cache_name("../annotations.json").is_err());
+        assert!(validate_cache_name("nested/too/deep.json").is_err());
+        assert!(validate_cache_name("C:\\outside.json").is_err());
+        assert!(validate_cache_name("payload.html").is_err());
+        assert!(validate_cache_name("CON.json").is_err());
+    }
+
+    #[test]
+    fn cache_clear_removes_only_the_disposable_subtree() {
+        let root = test_root("cache-clear");
+        let source = root.join("archive/oracle/source.json");
+        let annotations = root.join("archive/_sortilune/annotations.json");
+        let cache = root.join("archive/_sortilune/cache/thumbnails");
+        std::fs::create_dir_all(source.parent().unwrap()).unwrap();
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::write(&source, b"{}").unwrap();
+        std::fs::write(&annotations, b"{}").unwrap();
+        std::fs::write(cache.join("one.json"), b"{}").unwrap();
+        std::fs::write(cache.join("two.json"), b"{}").unwrap();
+        assert_eq!(clear_archive_cache_at(&root).unwrap(), 2);
+        assert!(source.exists());
+        assert!(annotations.exists());
+        assert!(!root.join("archive/_sortilune/cache").exists());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn cache_clear_refuses_links() {
+        use std::os::windows::fs::symlink_file;
+
+        let root = test_root("cache-clear-link");
+        let cache = root.join("archive/_sortilune/cache");
+        let outside = test_root("cache-clear-outside").join("outside.svg");
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::write(&outside, b"outside").unwrap();
+        let link = cache.join("linked.svg");
+        if symlink_file(&outside, &link).is_ok() {
+            assert!(clear_archive_cache_at(&root)
+                .unwrap_err()
+                .contains("symbolic link"));
+            assert!(outside.exists());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+        std::fs::remove_dir_all(outside.parent().unwrap()).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn cache_clear_refuses_a_linked_parent_even_when_it_points_inside_root() {
+        use std::os::windows::fs::symlink_dir;
+
+        let root = test_root("cache-clear-parent-link");
+        let redirected = root.join("redirected");
+        let archive_link = root.join("archive");
+        std::fs::create_dir_all(redirected.join("_sortilune/cache")).unwrap();
+        std::fs::write(redirected.join("_sortilune/cache/keep.json"), b"{}").unwrap();
+        if symlink_dir(&redirected, &archive_link).is_ok() {
+            assert!(clear_archive_cache_at(&root).is_err());
+            assert!(redirected.join("_sortilune/cache/keep.json").exists());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn annotation_envelope_rejects_unknown_fields_and_malformed_entries() {
+        let valid = serde_json::json!({
+            "schema": "sortilune.archive-annotations",
+            "schema_version": 1,
+            "updated_at": "2026-07-13T12:00:00.000Z",
+            "records": {
+                "11111111-1111-4111-8111-111111111111": {
+                    "tags": ["moon"],
+                    "favorite": true,
+                    "hidden": false,
+                    "collections": [],
+                    "updated_at": "2026-07-13T12:00:00.000Z"
+                }
+            },
+            "collections": {}
+        });
+        assert!(validate_annotation_envelope(&valid).is_ok());
+
+        let mut unknown = valid.clone();
+        unknown
+            .as_object_mut()
+            .unwrap()
+            .insert("unknown".into(), true.into());
+        assert!(validate_annotation_envelope(&unknown).is_err());
+
+        let mut malformed = valid;
+        malformed["records"]["11111111-1111-4111-8111-111111111111"]["favorite"] = "yes".into();
+        assert!(validate_annotation_envelope(&malformed).is_err());
     }
 
     #[test]

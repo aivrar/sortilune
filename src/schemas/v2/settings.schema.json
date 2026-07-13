@@ -54,6 +54,15 @@
       },
       "additionalProperties": false
     },
+    "archive": {
+      "type": "object",
+      "required": ["search_diary_body", "on_this_day"],
+      "properties": {
+        "search_diary_body": { "type": "boolean" },
+        "on_this_day": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
     "chambers": {
       "type": "object",
       "required": ["last_used_deck"],

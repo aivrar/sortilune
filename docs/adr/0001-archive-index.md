@@ -24,7 +24,7 @@ The Windows x64 reference run on Node 24.11.1 measured:
 | Search p95 across 200 mixed queries | 1.75 ms | 100 ms |
 | Single-record incremental update | 0.21 ms | 100 ms |
 
-The compact snapshot was 2,478,891 bytes. Source digests before and after corrupt-cache deletion were identical. The machine-readable result is committed at `docs/benchmarks/phase1-archive-index.json` and can be reproduced with `npm run benchmark:archive`.
+The compact snapshot was 2,478,891 bytes. Source digests before and after corrupt-cache deletion were identical. The immutable Phase 1 evidence is committed at `docs/benchmarks/phase1-archive-index.json`. `npm run benchmark:archive` exercises the current implementation and writes its current-phase result separately; Phase 4 evidence is at `docs/benchmarks/phase4-archive-index.json`.
 
 ## Consequences
 

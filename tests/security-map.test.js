@@ -9,7 +9,15 @@ test('renderer IPC calls are registered by the native application', async () => 
   ];
   const native = await readFile(new URL('../src-tauri/src/lib.rs', import.meta.url), 'utf8');
   const calls = rendererFiles.flatMap((source) => [...source.matchAll(/invoke(?:<[^>]+>)?\('([a-z_]+)'/g)].map((match) => match[1]));
-  assert.deepEqual([...new Set(calls)].sort(), ['reveal_archive', 'set_wallpaper', 'write_archive', 'write_archive_batch']);
+  assert.deepEqual([...new Set(calls)].sort(), [
+    'clear_archive_cache',
+    'reveal_archive',
+    'set_wallpaper',
+    'write_archive',
+    'write_archive_annotations',
+    'write_archive_batch',
+    'write_archive_cache',
+  ]);
   for (const command of calls) assert.match(native, new RegExp(`(?:archive|wallpaper)::${command}\\b`));
 });
 
@@ -18,7 +26,15 @@ test('custom commands use generated allow and deny permissions and only required
   const capability = JSON.parse(await readFile(new URL('../src-tauri/capabilities/default.json', import.meta.url), 'utf8'));
   const commands = [...buildScript.matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
   const permissions = capability.permissions.filter((permission) => typeof permission === 'string');
-  assert.deepEqual(commands.sort(), ['reveal_archive', 'set_wallpaper', 'write_archive', 'write_archive_batch']);
+  assert.deepEqual(commands.sort(), [
+    'clear_archive_cache',
+    'reveal_archive',
+    'set_wallpaper',
+    'write_archive',
+    'write_archive_annotations',
+    'write_archive_batch',
+    'write_archive_cache',
+  ]);
   assert.deepEqual(
     permissions.filter((permission) => permission.startsWith('allow-')).sort(),
     commands.map((command) => `allow-${command.replaceAll('_', '-')}`).sort(),
@@ -57,4 +73,6 @@ test('archive capability is read-only and confined to the archive tree', async (
   assert.equal(identifiers.some((identifier) => /^fs:allow-(write|remove|create|mkdir)/.test(identifier)), false);
   const scope = capability.permissions.find((permission) => permission?.identifier === 'fs:scope');
   assert.deepEqual(scope.allow, ['$APPDATA/archive', '$APPDATA/archive/**/*']);
+  assert.equal(identifiers.includes('fs:allow-watch'), true);
+  assert.equal(identifiers.includes('fs:allow-unwatch'), true);
 });

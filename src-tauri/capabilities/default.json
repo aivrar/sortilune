@@ -12,7 +12,10 @@
     "core:path:default",
 
     "allow-reveal-archive",
+    "allow-clear-archive-cache",
     "allow-set-wallpaper",
+    "allow-write-archive-annotations",
+    "allow-write-archive-cache",
     "allow-write-archive",
     "allow-write-archive-batch",
 
@@ -31,6 +34,8 @@
     "fs:allow-read-text-file",
     "fs:allow-read-dir",
     "fs:allow-exists",
+    "fs:allow-watch",
+    "fs:allow-unwatch",
     {
       "identifier": "fs:scope",
       "allow": [

@@ -1,0 +1,37 @@
+{
+  "schema": "sortilune.archive-benchmark",
+  "schema_version": 1,
+  "generated_at": "2026-07-13T19:20:50.180Z",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.11.1"
+  },
+  "fixture_records": 10000,
+  "compact_snapshot_bytes": 3268891,
+  "measurements_ms": {
+    "cold_indexed_view": 1479.04,
+    "cold_indexed_view_p95": 1618.62,
+    "cold_indexed_view_maximum": 1618.62,
+    "cold_indexed_view_samples": [
+      1411.01,
+      1458.31,
+      1479.04,
+      1521.43,
+      1618.62
+    ],
+    "warm_open": 166.24,
+    "search_p95": 1.11,
+    "incremental_update": 0.3
+  },
+  "gates_ms": {
+    "cold_ms": 2000,
+    "warm_ms": 300,
+    "search_p95_ms": 100,
+    "incremental_ms": 100
+  },
+  "source_digest_before": "5034a36ce305c30009121f9184d4474fddb56e9c21f4232e5a8ca48257dd04b0",
+  "source_digest_after": "5034a36ce305c30009121f9184d4474fddb56e9c21f4232e5a8ca48257dd04b0",
+  "source_unchanged_after_cache_deletion": true,
+  "decision": "compact-json-and-in-memory-token-index"
+}

@@ -17,6 +17,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             archive::reveal_archive,
+            archive::clear_archive_cache,
+            archive::write_archive_annotations,
+            archive::write_archive_cache,
             archive::write_archive,
             archive::write_archive_batch,
             wallpaper::set_wallpaper

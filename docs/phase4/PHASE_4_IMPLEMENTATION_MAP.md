@@ -1,6 +1,6 @@
 # Phase 4 implementation map — Archive v2
 
-- Status: implementation-ready
+- Status: complete; smoke-tested and independently audited
 - Prepared: 2026-07-13
 - Scope: P4-01 through P4-15 and the complete Phase 4 verification/exit gate
 - Prior decision: [ADR 0001](../adr/0001-archive-index.md), compact JSON snapshot plus an in-memory token index
@@ -160,3 +160,5 @@ After every smoke test is green, perform a separate direct code review and recor
 7. unmount/remount to listener cleanup and absence of duplicate watchers.
 
 Phase 4 is complete only when P4-01 through P4-15, every verification checkbox, the exit gate, the full smoke suite, visual review, and this independent connection audit are all green and committed.
+
+Completion evidence is recorded in [the verification report](./PHASE_4_VERIFICATION.md), [visual review](./PHASE_4_VISUAL_REVIEW.md), and [post-smoke self-audit](./PHASE_4_POST_SMOKE_SELF_AUDIT.md).

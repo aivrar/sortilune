@@ -1,4 +1,5 @@
 export {
+  validateArchiveAnnotationStore,
   validateArchiveRecord,
   validateAssetReference,
   validateDailyRecord,

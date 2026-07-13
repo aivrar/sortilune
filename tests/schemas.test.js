@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
+  validateArchiveAnnotationStore,
   validateArchiveRecord,
   validateAssetReference,
   validateProvenance,
@@ -21,6 +22,13 @@ test('standalone validators accept committed valid fixtures', async () => {
   assert.equal(validateRelation(record.relations[0]), true, JSON.stringify(validateRelation.errors));
   assert.equal(validateAssetReference(record.assets[0]), true, JSON.stringify(validateAssetReference.errors));
   assert.equal(validateSettingsV2(settings), true, JSON.stringify(validateSettingsV2.errors));
+  assert.equal(validateArchiveAnnotationStore({
+    schema: 'sortilune.archive-annotations',
+    schema_version: 1,
+    updated_at: '2026-07-13T00:00:00.000Z',
+    records: {},
+    collections: {},
+  }), true, JSON.stringify(validateArchiveAnnotationStore.errors));
 });
 
 test('standalone validators reject malformed and unknown fields', async () => {

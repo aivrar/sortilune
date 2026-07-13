@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-clear-archive-cache"
+description = "Enables the clear_archive_cache command without any pre-configured scope."
+commands.allow = ["clear_archive_cache"]
+
+[[permission]]
+identifier = "deny-clear-archive-cache"
+description = "Denies the clear_archive_cache command without any pre-configured scope."
+commands.deny = ["clear_archive_cache"]

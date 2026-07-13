@@ -1,7 +1,10 @@
 fn main() {
     const COMMANDS: &[&str] = &[
+        "clear_archive_cache",
         "reveal_archive",
         "set_wallpaper",
+        "write_archive_annotations",
+        "write_archive_cache",
         "write_archive",
         "write_archive_batch",
     ];

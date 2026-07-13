@@ -1,6 +1,6 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phases 0–3 are complete and Phase 4 is next
+Status: execution in progress; Phases 0–4 are complete and Phase 5 is next
 
 Prepared: 2026-07-10
 
@@ -240,36 +240,36 @@ Objective: turn the Archive into the durable memory of the application while pre
 
 ### Tasks: index and observation
 
-- [ ] P4-01 Implement the Phase 1 index decision and keep it disposable.
-- [ ] P4-02 Add incremental invalidation through filesystem watch where supported and a manual rebuild command everywhere.
-- [ ] P4-03 Detect new, changed, removed, malformed, and restored files without a full UI reset.
-- [ ] P4-04 Expose index health, last rebuild, error count, and rebuild action in Settings.
+- [x] P4-01 Implement the Phase 1 index decision and keep it disposable.
+- [x] P4-02 Add incremental invalidation through filesystem watch where supported and a manual rebuild command everywhere.
+- [x] P4-03 Detect new, changed, removed, malformed, and restored files without a full UI reset.
+- [x] P4-04 Expose index health, last rebuild, error count, and rebuild action in Settings.
 
 ### Tasks: annotations and relationships
 
-- [ ] P4-05 Add atomic AnnotationStore for tags, favorites, collections, hidden status, and user titles.
-- [ ] P4-06 Never modify a historical source record solely to annotate it.
-- [ ] P4-07 Render DailyRecord, project, reroll, scheduled ceremony, and source-result relations as navigable linked history.
-- [ ] P4-08 Handle dangling relations and missing assets explicitly.
+- [x] P4-05 Add atomic AnnotationStore for tags, favorites, collections, hidden status, and user titles.
+- [x] P4-06 Never modify a historical source record solely to annotate it.
+- [x] P4-07 Render DailyRecord, project, reroll, scheduled ceremony, and source-result relations as navigable linked history.
+- [x] P4-08 Handle dangling relations and missing assets explicitly.
 
 ### Tasks: views
 
-- [ ] P4-09 Add Timeline, Calendar, Gallery, and Collections views.
-- [ ] P4-10 Add full-text search across summaries, questions, user-authorized Diary body, tags, project names, and safe payload fields.
-- [ ] P4-11 Add filter chips for chamber, type, source, date, pack, project, favorite, and error state.
-- [ ] P4-12 Add deterministic thumbnail generation for Oracle, Canvas, Today, Lottery receipts, and other visual records.
-- [ ] P4-13 Add On this day resurfacing with an explicit disable setting.
-- [ ] P4-14 Add multi-select and an export-selection handoff for Phase 11.
-- [ ] P4-15 Retain Open folder, Reload/Rebuild, and raw payload inspection.
+- [x] P4-09 Add Timeline, Calendar, Gallery, and Collections views.
+- [x] P4-10 Add full-text search across summaries, questions, user-authorized Diary body, tags, project names, and safe payload fields.
+- [x] P4-11 Add filter chips for chamber, type, source, date, pack, project, favorite, and error state.
+- [x] P4-12 Add deterministic thumbnail generation for Oracle, Canvas, Today, Lottery receipts, and other visual records.
+- [x] P4-13 Add On this day resurfacing with an explicit disable setting.
+- [x] P4-14 Add multi-select and an export-selection handoff for Phase 11.
+- [x] P4-15 Retain Open folder, Reload/Rebuild, and raw payload inspection.
 
 ### Verification
 
-- [ ] 10,000-record cold, warm, query, and incremental-update performance gates pass.
-- [ ] Search never leaks hidden Diary body when body search is disabled.
-- [ ] Deleting cache preserves annotations and source records.
-- [ ] External edits appear without restarting and do not overwrite in-app annotations.
-- [ ] Gallery works with missing or corrupted thumbnails.
-- [ ] Calendar and relation navigation are fully keyboard accessible.
+- [x] 10,000-record cold, warm, query, and incremental-update performance gates pass.
+- [x] Search never leaks hidden Diary body when body search is disabled.
+- [x] Deleting cache preserves annotations and source records.
+- [x] External edits appear without restarting and do not overwrite in-app annotations.
+- [x] Gallery works with missing or corrupted thumbnails.
+- [x] Calendar and relation navigation are fully keyboard accessible.
 
 ### Exit gate
 

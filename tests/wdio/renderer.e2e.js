@@ -189,16 +189,14 @@ describe('Sortilune renderer', () => {
     const reveal = await browser.tauri.mock('reveal_archive');
     await reveal.mockResolvedValue('C:\\fixture\\archive');
     await $('.rail-item[data-destination="archive"]').click();
-    await $('.archive-body-single').waitForDisplayed();
+    await $('.archive-v2').waitForDisplayed();
     await expect($('.page-context')).toHaveText('Memory / Archive');
     await expect($('.rail-item[data-destination="archive"]')).toHaveAttribute('aria-current', 'page');
     await expect($('#chamber-root')).toHaveAttribute('aria-busy', 'true');
-    expect(await $$('.archive-detail-empty')).toBeElementsArrayOfSize(0);
     await expect($('.chamber-title-big')).toHaveText('Archive');
-    await expect($('.archive-header .chamber-tagline')).toHaveText(expect.stringContaining('0 items'));
-    await expect($('.archive-body')).toHaveElementClass('archive-body-single');
+    await expect($('.archive-header .chamber-tagline')).toHaveText(expect.stringContaining('0 records'));
     await expect($('#chamber-root')).toHaveAttribute('aria-busy', 'false');
-    expect(await $$('.archive-detail-empty')).toBeElementsArrayOfSize(0);
+    await expect($('.empty-state')).toHaveText(expect.stringContaining('Nothing archived yet'));
     await $('[data-archive-search="true"]').setValue('no match');
     await expect($('button=Clear filters')).toBeDisplayed();
     await $('button=Clear filters').click();
@@ -225,7 +223,7 @@ describe('Sortilune renderer', () => {
       return [];
     });
     await $('.rail-item[data-destination="archive"]').click();
-    await $('.archive-body-single .skeleton').waitForDisplayed();
+    await $('.archive-state .skeleton').waitForDisplayed();
     await expect($('.page-context')).toHaveText('Memory / Archive');
 
     await $('.rail-item[data-destination="today"]').click();

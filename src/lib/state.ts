@@ -29,6 +29,8 @@ export interface AppState {
   enabledSources: Readonly<Record<string, boolean>>;
   starfield: boolean;
   reduceMotion: MotionPreference;
+  searchDiaryBody: boolean;
+  onThisDay: boolean;
 }
 
 const DEFAULT_STATE: AppState = freezeState({
@@ -41,6 +43,8 @@ const DEFAULT_STATE: AppState = freezeState({
   enabledSources: DEFAULT_ENABLED_SOURCES,
   starfield: true,
   reduceMotion: 'system',
+  searchDiaryBody: false,
+  onThisDay: true,
 });
 
 const FRESH_STATE: AppState = freezeState({
@@ -83,6 +87,7 @@ export function migrateSettings(candidate: unknown): SettingsV2 {
       starfield: typeof input.starfield === 'boolean' ? input.starfield : DEFAULT_STATE.starfield,
       reduce_motion: 'system',
     },
+    archive: { search_diary_body: false, on_this_day: true },
     chambers: { last_used_deck: lastUsedDeck },
   };
 }
@@ -154,6 +159,8 @@ function normalizeState(candidate: AppState): AppState {
     enabledSources,
     starfield: typeof candidate.starfield === 'boolean' ? candidate.starfield : DEFAULT_STATE.starfield,
     reduceMotion: ['system', 'reduce', 'allow'].includes(candidate.reduceMotion) ? candidate.reduceMotion : 'system',
+    searchDiaryBody: typeof candidate.searchDiaryBody === 'boolean' ? candidate.searchDiaryBody : false,
+    onThisDay: typeof candidate.onThisDay === 'boolean' ? candidate.onThisDay : true,
   });
 }
 
@@ -181,6 +188,8 @@ function settingsToState(settings: SettingsV2): AppState {
     enabledSources: settings.entropy.enabled_sources,
     starfield: settings.visual.starfield,
     reduceMotion: settings.visual.reduce_motion,
+    searchDiaryBody: settings.archive?.search_diary_body ?? false,
+    onThisDay: settings.archive?.on_this_day ?? true,
   });
 }
 
@@ -196,6 +205,7 @@ function stateToSettings(value: AppState): SettingsV2 {
       enabled_sources: { ...value.enabledSources },
     },
     visual: { starfield: value.starfield, reduce_motion: value.reduceMotion },
+    archive: { search_diary_body: value.searchDiaryBody, on_this_day: value.onThisDay },
     chambers: { last_used_deck: value.lastUsedDeck },
   };
 }
