@@ -1,12 +1,19 @@
 fn main() {
     const COMMANDS: &[&str] = &[
         "clear_archive_cache",
+        "delete_pack_content",
+        "export_pack_file",
+        "read_pack_content",
+        "read_pack_registry",
         "reveal_archive",
+        "select_pack_file",
         "set_wallpaper",
         "write_archive_annotations",
         "write_archive_cache",
         "write_archive",
         "write_archive_batch",
+        "write_pack_content",
+        "write_pack_registry",
     ];
     tauri_build::try_build(
         tauri_build::Attributes::new()

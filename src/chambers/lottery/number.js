@@ -4,7 +4,9 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
+import {
+  buildLotteryResult, buildPresetControl, ceremoniously, createLotteryActions, presetKey, presetReference, settleAfter,
+} from './_shared.js';
 
 export const id = 'number';
 export const label = 'Number';
@@ -14,12 +16,14 @@ let stopActive = null;
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
   const onPushRecent = opts.onPushRecent;
+  const presets = opts.presets || [];
 
   let lo = 1;
   let hi = 100;
   let count = 1;
   let last = null;
   let drawing = false;
+  let activePreset = null;
   const actions = createLotteryActions({
     ctx, type: 'number', ceremony, render, current: () => last, isRunning: () => drawing,
   });
@@ -32,14 +36,19 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['A number from the universe. Uniform across the range.']),
       ]),
+      buildPresetControl(presets, presetKey(activePreset), (preset) => {
+        activePreset = preset;
+        if (preset) { lo = preset.minimum; hi = preset.maximum; }
+        render();
+      }, drawing || actions.busy),
       h('div', { class: 'number-controls row center', style: { gap: '20px' } }, [
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['Min']),
-          h('input', { type: 'number', class: 'input', value: String(lo), disabled: drawing || actions.busy, style: { width: '110px' }, oninput: (e) => { lo = parseInt(e.target.value, 10) || 0; } }),
+          h('input', { type: 'number', class: 'input', value: String(lo), disabled: drawing || actions.busy, style: { width: '110px' }, oninput: (e) => { lo = parseInt(e.target.value, 10) || 0; activePreset = null; } }),
         ]),
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['Max']),
-          h('input', { type: 'number', class: 'input', value: String(hi), disabled: drawing || actions.busy, style: { width: '110px' }, oninput: (e) => { hi = parseInt(e.target.value, 10) || 0; } }),
+          h('input', { type: 'number', class: 'input', value: String(hi), disabled: drawing || actions.busy, style: { width: '110px' }, oninput: (e) => { hi = parseInt(e.target.value, 10) || 0; activePreset = null; } }),
         ]),
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['How many']),
@@ -65,8 +74,8 @@ export async function mount(rootEl, ctx, opts) {
   async function doDraw(repeatRequest = null) {
     if (drawing || actions.busy) return;
     const request = repeatRequest
-      ? { lo: repeatRequest.lo, hi: repeatRequest.hi, count: repeatRequest.count }
-      : { lo, hi, count };
+      ? { lo: repeatRequest.lo, hi: repeatRequest.hi, count: repeatRequest.count, preset: repeatRequest.preset || null }
+      : { lo, hi, count, preset: activePreset ? structuredClone(activePreset) : null };
     if (request.hi < request.lo) { last = { error: 'max must be ≥ min' }; render(); return; }
     drawing = true;
     render();
@@ -76,7 +85,10 @@ export async function mount(rootEl, ctx, opts) {
       );
       if (!actions.active) return;
       const values = Array.isArray(result.value) ? result.value : [result.value];
-      last = { values, ...request, request, provenance: result.provenance, drawn_at: new Date().toISOString() };
+      last = {
+        values, ...request, request, provenance: result.provenance, drawn_at: new Date().toISOString(),
+        ...(request.preset ? { pack_reference: presetReference(ctx, request.preset) } : {}),
+      };
       onPushRecent({
         type: 'number',
         summary: `[${request.lo},${request.hi}] → ${values.slice(0, 6).join(', ')}${values.length > 6 ? '…' : ''}`,

@@ -1,0 +1,6 @@
+{
+  "schema": "sortilune.pack", "schema_version": 1,
+  "pack_id": "invalid.canvas", "version": "1.0.0", "kind": "canvas-palettes", "name": "Invalid canvas",
+  "author": { "name": "Fixture" }, "attribution": "Fixture", "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "palettes": [{ "id": "bad", "name": "Bad", "colors": ["red", "url(example)", "#000000"] }] }
+}

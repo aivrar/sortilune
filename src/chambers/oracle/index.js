@@ -29,45 +29,6 @@ export const displayName = meta.displayName;
 export const tagline = meta.tagline;
 export const icon = meta.icon;
 
-const DECKS = [
-  {
-    id: 'tarot',
-    label: 'Tarot',
-    count: 78,
-    hint: '78 cards · Major + Minor Arcana',
-    origin: 'Rider–Waite tradition',
-    blurb:
-      'The classic 78-card divination deck. 22 Major Arcana for life’s larger movements, plus four suits (Wands, Cups, Swords, Pentacles) of 14 Minor Arcana each — daily currents, choices, and pressures.',
-  },
-  {
-    id: 'i-ching',
-    label: 'I-Ching',
-    count: 64,
-    hint: '64 hexagrams',
-    origin: 'Wilhelm / Baynes tradition',
-    blurb:
-      'The Chinese Book of Changes. Sixty-four hexagrams — each a stack of six broken or unbroken lines — whose patterns describe the character of a moment. Contemplative, archaic, exact.',
-  },
-  {
-    id: 'runes',
-    label: 'Runes',
-    count: 24,
-    hint: '24 runes · Elder Futhark',
-    origin: 'Germanic Iron Age tradition',
-    blurb:
-      'The Elder Futhark — 24 carved symbols from pre-Christian Germanic culture. Each rune names something material or communal: cattle, journey, ice, hall, gift, the ancestral land.',
-  },
-  {
-    id: 'cosmic',
-    label: 'Cosmic',
-    count: 36,
-    hint: '36 original cards',
-    origin: 'Original to Sortilune',
-    blurb:
-      'An original deck of 36 cards designed for Sortilune. Each card names a concept drawn from astronomy and philosophy — Stillness, Threshold, Penumbra, Catenary, Inflection — across six categories of mind and matter.',
-  },
-];
-
 const SPREADS = {
   single: { label: 'One card',     positions: ['Draw'] },
   three:  { label: 'Three cards',  positions: ['Past', 'Present', 'Future'] },
@@ -86,18 +47,24 @@ let _reflection = '';
 let _revealTimer = null;
 let _illustrationDialog = null;
 let _deckCache = {};
-
-const DECK_LOADERS = Object.freeze({
-  tarot: () => import('./decks/generated/tarot.generated.js'),
-  'i-ching': () => import('./decks/generated/i-ching.generated.js'),
-  runes: () => import('./decks/generated/runes.generated.js'),
-  cosmic: () => import('./decks/generated/cosmic.generated.js'),
-});
+let _decks = [];
+let _root = null;
+let _unsubscribeContent = null;
 
 export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
+  _root = rootEl;
+  _decks = ctx.content.oracleDecks();
+  _unsubscribeContent?.();
+  _unsubscribeContent = ctx.content.subscribe(() => {
+    _deckCache = {};
+    _decks = ctx.content.oracleDecks();
+    if (!_decks.some((deck) => deck.id === _deck)) _deck = 'cosmic';
+    if (_ctx === ctx && _root) render(_root);
+  });
   const s = ctx.state?.get?.();
   if (s?.lastUsedDeck) _deck = s.lastUsedDeck;
+  if (!_decks.some((deck) => deck.id === _deck)) _deck = 'cosmic';
   const hydrated = await hydrateDailyDraw(route);
   if (!hydrated) {
     if (_dailyDraw) {
@@ -118,6 +85,9 @@ export function unmount() {
   }
   _illustrationDialog?.close();
   _illustrationDialog = null;
+  _unsubscribeContent?.();
+  _unsubscribeContent = null;
+  _root = null;
   _ctx = null;
 }
 
@@ -161,10 +131,9 @@ async function hydrateDailyDraw(route) {
 async function loadDeck(deckId) {
   if (_deckCache[deckId]) return _deckCache[deckId];
   try {
-    const loader = DECK_LOADERS[deckId];
-    if (!loader) throw new RangeError(`unknown built-in deck: ${deckId}`);
-    const mod = await loader();
-    const arr = mod.default || mod;
+    const definition = _decks.find((deck) => deck.id === deckId);
+    if (!definition) throw new RangeError(`unknown deck: ${deckId}`);
+    const arr = await definition.load();
     _deckCache[deckId] = arr;
     return arr;
   } catch (e) {
@@ -203,7 +172,7 @@ function buildDeckRow(rootEl) {
   return h('div', { class: 'oracle-row' }, [
     h('span', { class: 'oracle-row-label' }, ['Deck']),
     h('div', { class: 'oracle-deck-pills' },
-      DECKS.map((d) => h('button', {
+      _decks.map((d) => h('button', {
         class: 'oracle-deck-pill',
         'aria-current': d.id === _deck ? 'true' : 'false',
         title: d.hint,
@@ -249,7 +218,8 @@ function buildSpreadRow(rootEl) {
 }
 
 function buildStage(rootEl) {
-  const deck = DECKS.find((d) => d.id === _deck) || DECKS[0];
+  const deck = _decks.find((d) => d.id === _deck) || _decks[0];
+  if (!deck) return h('div', { class: 'panel' }, ['No Oracle decks are available.']);
   const positionCount = _useCustom
     ? Math.max(1, _customPositions.length || 1)
     : SPREADS[_spread].positions.length;
@@ -348,7 +318,7 @@ const DECK_MOTIFS = {
 };
 
 function buildResult(rootEl) {
-  const deck = DECKS.find((candidate) => candidate.id === _lastDraw.deckId);
+  const deck = _decks.find((candidate) => candidate.id === _lastDraw.deckId);
   return ResultStage({
     className: 'oracle-result',
     label: 'Oracle draw result',
@@ -443,7 +413,7 @@ function cardMeaning(card, deckId) {
   if (deckId === 'i-ching') return card.meaning;
   if (deckId === 'runes') return card.meaning;
   if (deckId === 'cosmic') return card.description;
-  return card.meaning || '';
+  return card.meaning || card.description || '';
 }
 
 async function doDraw(rootEl) {
@@ -504,6 +474,13 @@ async function doDraw(rootEl) {
       });
     }
     const drawId = (await sha256Hex(result.provenance.raw)).slice(0, 12);
+    const definition = _decks.find((candidate) => candidate.id === _deck);
+    const packReference = definition?.source.type === 'pack'
+      ? _ctx.content.reference(definition.source, cards.length === 1 ? String(cards[0].card.id) : 'spread', {
+          deck: definition.label,
+          cards: cards.map((entry) => entry.card),
+        })
+      : undefined;
     _lastDraw = {
       deckId: _deck,
       spread: _useCustom ? 'custom' : _spread,
@@ -511,6 +488,7 @@ async function doDraw(rootEl) {
       cards,
       drawn_at: new Date().toISOString(),
       id: drawId,
+      ...(packReference ? { pack_reference: packReference } : {}),
     };
   } catch (e) {
     if (_ctx) toast(`Draw failed: ${e.message || e}`, 'danger');
@@ -534,7 +512,7 @@ async function save() {
   try {
     const summary = `Oracle (${_lastDraw.deckId}) draw: ${_lastDraw.cards.map((c) => `${c.position}=${cardName(c.card, _lastDraw.deckId)}`).join('; ')}`;
     const provenance = _lastDraw.cards.map((card) => card.provenance);
-    const { archive_relations: archiveRelations = [], ...drawPayload } = _lastDraw;
+    const { archive_relations: archiveRelations = [], pack_reference: packReference, ...drawPayload } = _lastDraw;
     const cards = _lastDraw.cards.map(({ illustration: _illustration, provenance: _provenance, ...card }, index) => ({
       ...card,
       illustration_asset_role: `card-illustration-${index + 1}`,
@@ -547,6 +525,7 @@ async function save() {
       payload: { ...drawPayload, cards, reflection: _reflection },
       provenance,
       relations: archiveRelations,
+      pack: packReference,
       assets: _lastDraw.cards.map((card, index) => ({
         role: `card-illustration-${index + 1}`,
         mediaType: 'image/svg+xml',

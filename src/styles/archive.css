@@ -289,6 +289,10 @@
 .archive-detail-facts { display: grid; grid-template-columns: minmax(100px, auto) minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: var(--space-5) 0; }
 .archive-detail-facts dt { color: var(--text-faint); }
 .archive-detail-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--text-primary); }
+.archive-pack-reference { margin-block: var(--space-5); padding-block: var(--space-4); border-block: 1px solid var(--border); }
+.archive-pack-reference h3 { margin: 0; }
+.archive-pack-reference .archive-detail-facts { margin-block: var(--space-3); }
+.archive-pack-snapshot pre { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .archive-detail h3 { margin: var(--space-5) 0 var(--space-3); font-size: var(--size-md); }
 .archive-detail ul { list-style: none; margin: 0; padding: 0; }
 .archive-diary-text, .archive-raw pre {

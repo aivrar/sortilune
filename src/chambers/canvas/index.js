@@ -45,10 +45,23 @@ let _last = null;          // { typeId, svg, provenance, drawn_at, id, title }
 let _error = null;
 let _lifecycle = 0;
 let _dailyResult = false;
+let _palettes = [];
+let _paletteId = 'sortilune';
+let _root = null;
+let _unsubscribeContent = null;
 
 export async function mount(rootEl, ctx, route) {
   const lifecycle = ++_lifecycle;
   _ctx = ctx;
+  _root = rootEl;
+  _palettes = ctx.content.canvasPalettes();
+  if (!_palettes.some((palette) => palette.id === _paletteId)) _paletteId = 'sortilune';
+  _unsubscribeContent?.();
+  _unsubscribeContent = ctx.content.subscribe(() => {
+    _palettes = ctx.content.canvasPalettes();
+    if (!_palettes.some((palette) => palette.id === _paletteId)) _paletteId = 'sortilune';
+    if (_ctx === ctx && _root) render(_root);
+  });
   const hydrated = await hydrateDailyCanvas(route);
   if (_ctx !== ctx || _lifecycle !== lifecycle) return;
   if (!hydrated && _dailyResult) {
@@ -63,6 +76,9 @@ export function unmount() {
   _ctx = null;
   _generating = false;
   _busyAction = null;
+  _unsubscribeContent?.();
+  _unsubscribeContent = null;
+  _root = null;
 }
 
 async function hydrateDailyCanvas(route) {
@@ -120,6 +136,7 @@ function render(rootEl) {
         ),
       ]),
       h('div', { class: 'row spread', style: { marginTop: '20px' } }, [
+        h('div', { class: 'row', style: { gap: '16px', flexWrap: 'wrap' } }, [
         h('label', { class: 'row', style: { gap: '8px' } }, [
           h('span', { class: 'label', style: { marginBottom: 0 } }, ['Source']),
           h('select', {
@@ -137,6 +154,16 @@ function render(rootEl) {
               ['system', 'System fallback'],
             ].map(([v, l]) => h('option', { value: v, selected: v === _source ? true : null }, [l]))
           ),
+        ]),
+        h('label', { class: 'row', style: { gap: '8px' } }, [
+          h('span', { class: 'label', style: { marginBottom: 0 } }, ['Palette']),
+          h('select', {
+            class: 'select', style: { width: '220px' }, disabled: busy,
+            onchange: (event) => { _paletteId = event.target.value; },
+          }, _palettes.map((palette) => h('option', {
+            value: palette.id, selected: palette.id === _paletteId ? true : null,
+          }, [`${palette.name}${palette.source.type === 'pack' ? ` · ${palette.source.label}` : ''}`]))),
+        ]),
         ]),
         h('button', {
           class: 'btn btn-primary btn-big',
@@ -170,8 +197,18 @@ async function generate(rootEl, repeatRequest = null) {
   if (!ctx) return;
   const lifecycle = _lifecycle;
   const request = repeatRequest
-    ? { type: repeatRequest.type, source: repeatRequest.source }
-    : { type: _type, source: _source };
+    ? structuredClone(repeatRequest)
+    : (() => {
+        const palette = _palettes.find((candidate) => candidate.id === _paletteId) || _palettes[0];
+        return {
+          type: _type,
+          source: _source,
+          palette_id: palette?.id || 'sortilune',
+          palette_name: palette?.name || 'Sortilune',
+          palette_colors: palette?.colors?.slice() || [],
+          palette_source: palette?.source ? structuredClone(palette.source) : null,
+        };
+      })();
   _generating = true;
   _error = null;
   render(rootEl);
@@ -193,9 +230,16 @@ async function generate(rootEl, repeatRequest = null) {
     });
     const bytes = hexToBytes(entropy.provenance.raw);
 
-    const svgStr = gen.generate(bytes, { width: 1600, height: 1000 });
+    const svgStr = gen.generate(bytes, { width: 1600, height: 1000, palette: request.palette_colors });
     const drawnAt = new Date().toISOString();
     const idHex = (await sha256Hex(entropy.provenance.raw + typeId)).slice(0, 10);
+    const packReference = request.palette_source?.type === 'pack'
+      ? ctx.content.reference(request.palette_source, request.palette_id, {
+          id: request.palette_id,
+          name: request.palette_name,
+          colors: request.palette_colors,
+        })
+      : undefined;
     const result = {
       typeId,
       type_label: gen.label,
@@ -205,6 +249,7 @@ async function generate(rootEl, repeatRequest = null) {
       id: idHex,
       title: titleFor(typeId, entropy.provenance),
       request,
+      ...(packReference ? { pack_reference: packReference } : {}),
     };
     if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     _last = result;
@@ -353,6 +398,7 @@ async function save(rootEl) {
       provenance,
       saved_path: _savedPath,
       archive_relations: archiveRelations = [],
+      pack_reference: packReference,
       ...payload
     } = result;
     return ctx.archive.save({
@@ -363,6 +409,7 @@ async function save(rootEl) {
       payload,
       provenance,
       relations: archiveRelations,
+      pack: packReference,
       assets: [{
         role: 'artwork',
         mediaType: 'image/svg+xml',

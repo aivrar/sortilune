@@ -2,23 +2,33 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 
+const CUSTOM_COMMANDS = [
+  'clear_archive_cache',
+  'delete_pack_content',
+  'export_pack_file',
+  'read_pack_content',
+  'read_pack_registry',
+  'reveal_archive',
+  'select_pack_file',
+  'set_wallpaper',
+  'write_archive',
+  'write_archive_annotations',
+  'write_archive_batch',
+  'write_archive_cache',
+  'write_pack_content',
+  'write_pack_registry',
+];
+
 test('renderer IPC calls are registered by the native application', async () => {
   const rendererFiles = [
     await readFile(new URL('../src/lib/fs.ts', import.meta.url), 'utf8'),
     await readFile(new URL('../src/chambers/canvas/index.js', import.meta.url), 'utf8'),
+    await readFile(new URL('../src/packs/repository.ts', import.meta.url), 'utf8'),
   ];
   const native = await readFile(new URL('../src-tauri/src/lib.rs', import.meta.url), 'utf8');
   const calls = rendererFiles.flatMap((source) => [...source.matchAll(/invoke(?:<[^>]+>)?\('([a-z_]+)'/g)].map((match) => match[1]));
-  assert.deepEqual([...new Set(calls)].sort(), [
-    'clear_archive_cache',
-    'reveal_archive',
-    'set_wallpaper',
-    'write_archive',
-    'write_archive_annotations',
-    'write_archive_batch',
-    'write_archive_cache',
-  ]);
-  for (const command of calls) assert.match(native, new RegExp(`(?:archive|wallpaper)::${command}\\b`));
+  assert.deepEqual([...new Set(calls)].sort(), CUSTOM_COMMANDS);
+  for (const command of calls) assert.match(native, new RegExp(`(?:archive|packs|wallpaper)::${command}\\b`));
 });
 
 test('custom commands use generated allow and deny permissions and only required allows reach main', async () => {
@@ -26,15 +36,7 @@ test('custom commands use generated allow and deny permissions and only required
   const capability = JSON.parse(await readFile(new URL('../src-tauri/capabilities/default.json', import.meta.url), 'utf8'));
   const commands = [...buildScript.matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
   const permissions = capability.permissions.filter((permission) => typeof permission === 'string');
-  assert.deepEqual(commands.sort(), [
-    'clear_archive_cache',
-    'reveal_archive',
-    'set_wallpaper',
-    'write_archive',
-    'write_archive_annotations',
-    'write_archive_batch',
-    'write_archive_cache',
-  ]);
+  assert.deepEqual(commands.sort(), CUSTOM_COMMANDS);
   assert.deepEqual(
     permissions.filter((permission) => permission.startsWith('allow-')).sort(),
     commands.map((command) => `allow-${command.replaceAll('_', '-')}`).sort(),

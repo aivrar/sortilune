@@ -101,6 +101,31 @@ test('repository rejects invalid drafts before invoking the transport', async ()
   assert.equal(transport.batches.length, 0);
 });
 
+test('repository pins imported pack identity and selected content snapshot', async () => {
+  const transport = new MemoryArchiveTransport();
+  const repository = new ArchiveRepository(transport);
+  const pack = {
+    id: 'example.small-oracles',
+    version: '1.0.0',
+    digest: 'a'.repeat(64),
+    item_id: 'threshold',
+    content_snapshot: { id: 'threshold', name: 'Threshold', meaning: 'A frozen meaning.' },
+  };
+  const saved = await repository.save({
+    chamber: 'oracle', type: 'oracle-draw', summary: 'Pinned custom card',
+    payload: { card: 'Threshold' }, pack,
+  });
+  assert.deepEqual(saved.record.pack, pack);
+  const loaded = await repository.readPath(saved.path);
+  assert.equal(loaded.status, 'ok');
+  assert.deepEqual(loaded.record.pack, pack);
+
+  await assert.rejects(() => repository.save({
+    chamber: 'oracle', type: 'oracle-draw', summary: 'Bad pack version', payload: {},
+    pack: { ...pack, version: 'v1' },
+  }), /archive record is invalid/);
+});
+
 test('repository returns malformed files as recoverable errors without mutation', async () => {
   const transport = new MemoryArchiveTransport();
   transport.files.set('archive/oracle/broken.json', new TextEncoder().encode('{broken'));

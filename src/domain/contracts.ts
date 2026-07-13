@@ -1,5 +1,7 @@
 import type { ArchiveRepository } from '../archive/repository.js';
 import type { AppState } from '../lib/state.js';
+import type { ContentRegistry } from '../packs/content-registry.js';
+import type { PackRepository } from '../packs/repository.js';
 
 export type EntropyKind = 'bytes' | 'float' | 'integer' | 'choice' | 'permutation';
 
@@ -40,6 +42,8 @@ export interface EntropyService {
 export interface AppContext {
   entropy: EntropyService;
   archive: ArchiveRepository;
+  content: ContentRegistry;
+  packs: PackRepository;
   state: {
     get(): AppState;
     set(patch: Partial<AppState>): void;

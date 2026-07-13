@@ -4,9 +4,9 @@ export const id = 'constellation';
 export const label = 'Constellation';
 export const description = 'A field of stars with suggestive line-clusters; a plate from an imagined atlas.';
 
-export function generate(bytes, { width = 1600, height = 1000 } = {}) {
+export function generate(bytes, { width = 1600, height = 1000, palette } = {}) {
   const rng = makeRng(bytes);
-  const accent = deriveAccent(bytes);
+  const accent = deriveAccent(bytes, palette);
   const W = width, H = height;
   const starCount = 90 + rng.int(0, 80);
   const stars = [];

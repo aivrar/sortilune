@@ -4,7 +4,9 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
+import {
+  buildLotteryResult, buildPresetControl, ceremoniously, createLotteryActions, presetKey, presetReference, settleAfter, toast,
+} from './_shared.js';
 
 export const id = 'shuffle';
 export const label = 'Shuffle';
@@ -14,10 +16,12 @@ let stopActive = null;
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
   const onPushRecent = opts.onPushRecent;
+  const presets = opts.presets || [];
 
   let items = ['ace', 'two', 'three', 'four', 'five'];
   let last = null;
   let shuffling = false;
+  let activePreset = null;
   const actions = createLotteryActions({
     ctx, type: 'shuffle', ceremony, render, current: () => last, isRunning: () => shuffling,
   });
@@ -30,16 +34,33 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['Paste a list (one per line). Get a new permutation.']),
       ]),
+      buildPresetControl(presets, presetKey(activePreset), (preset) => {
+        activePreset = preset;
+        if (preset) items = preset.items.slice();
+        render();
+      }, shuffling || actions.busy),
       h('label', { class: 'stack-1' }, [
         h('span', { class: 'label' }, ['Items (one per line)']),
         h('textarea', {
           class: 'textarea',
           rows: 8,
           disabled: shuffling || actions.busy,
-          oninput: (e) => { items = parseList(e.target.value); },
+          oninput: (e) => { items = parseList(e.target.value); activePreset = null; },
           value: items.join('\n'),
         }),
       ]),
+      h('div', { class: 'center' }, [h('button', {
+        class: 'btn btn-ghost', type: 'button', disabled: shuffling || actions.busy || items.length < 2,
+        onclick: async () => {
+          try {
+            const saved = await ctx.packs.exportStarter({
+              kind: 'lottery-presets', name: 'Shuffle list',
+              content: { presets: [{ id: 'shuffle-list', name: 'Shuffle list', tool: 'shuffle', items: items.slice() }] },
+            });
+            if (saved) toast('Starter pack exported.', 'success');
+          } catch (error) { toast(`Starter export failed: ${error.message || error}`, 'danger'); }
+        },
+      }, ['Export starter pack'])]),
       h('div', { class: 'center' }, [
         h('button', {
           class: 'btn btn-primary btn-big',
@@ -53,7 +74,9 @@ export async function mount(rootEl, ctx, opts) {
 
   async function doShuffle(repeatRequest = null) {
     if (shuffling || actions.busy) return;
-    const request = repeatRequest ? { items: repeatRequest.items.slice() } : { items: items.slice() };
+    const request = repeatRequest
+      ? { items: repeatRequest.items.slice(), preset: repeatRequest.preset || null }
+      : { items: items.slice(), preset: activePreset ? structuredClone(activePreset) : null };
     if (request.items.length < 2) { last = { error: 'Need at least 2 items' }; render(); return; }
     shuffling = true;
     render();
@@ -69,6 +92,7 @@ export async function mount(rootEl, ctx, opts) {
         request,
         provenance: result.provenance,
         drawn_at: new Date().toISOString(),
+        ...(request.preset ? { pack_reference: presetReference(ctx, request.preset) } : {}),
       };
       onPushRecent({
         type: 'shuffle',

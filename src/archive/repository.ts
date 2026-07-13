@@ -4,6 +4,7 @@ import type {
   AssetMediaType,
   AssetReference,
   JsonValue,
+  PackReference,
   Provenance,
   Relation,
 } from '../domain/archive-record.js';
@@ -59,6 +60,8 @@ export interface ArchiveRecordDraft {
   /** Reject an existing logical slot instead of replacing it. */
   immutableLogicalKey?: boolean;
   algorithm?: AlgorithmReference;
+  /** Immutable imported-content identity and selected snapshot. */
+  pack?: PackReference;
 }
 
 export interface SavedArchiveRecord {
@@ -185,6 +188,7 @@ export class ArchiveRepository {
       assets,
     };
     if (draft.algorithm) record.algorithm = toJsonValue(draft.algorithm) as unknown as AlgorithmReference;
+    if (draft.pack) record.pack = toJsonValue(draft.pack) as unknown as PackReference;
     if (!validateArchiveRecord(record)) {
       throw new TypeError(`archive record is invalid: ${formatValidationErrors(validateArchiveRecord.errors)}`);
     }

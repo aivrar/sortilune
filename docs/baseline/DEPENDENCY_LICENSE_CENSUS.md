@@ -4,7 +4,7 @@ Generated: 2026-07-13
 
 This target-inclusive census is generated from the exact installed npm tree and Cargo.lock-resolved metadata. The lockfiles remain the authority for checksums and dependency graph. Re-run after every lockfile change. OR expressions permit selecting a listed license; this report does not replace review of license texts or distribution notices.
 
-## npm packages (526)
+## npm packages (529)
 
 ### (missing) (1)
 
@@ -182,7 +182,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `yargs-parser@20.2.9`
 - `yargs-parser@21.1.1`
 
-### MIT (385)
+### MIT (386)
 
 - `@babel/code-frame@7.29.7`
 - `@babel/helper-validator-identifier@7.29.7`
@@ -326,6 +326,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `create-wdio@9.29.1`
 - `cross-spawn@7.0.6`
 - `css-shorthand-properties@1.1.2`
+- `cssesc@3.0.0`
 - `data-uri-to-buffer@6.0.2`
 - `debug@4.4.3`
 - `decamelize@4.0.0`
@@ -576,8 +577,10 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `@tauri-apps/plugin-http@2.5.9`
 - `@tauri-apps/plugin-log@2.8.0`
 
-### MPL-2.0 (2)
+### MPL-2.0 (4)
 
+- `@axe-core/webdriverio@4.12.1`
+- `axe-core@4.12.1`
 - `lightningcss@1.32.0`
 - `lightningcss-win32-x64-msvc@1.32.0`
 
@@ -589,7 +592,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 
 - `stream-buffers@3.0.3`
 
-## Cargo packages, all locked targets (526)
+## Cargo packages, all locked targets (537)
 
 ### (Apache-2.0 OR MIT) AND BSD-3-Clause (1)
 
@@ -629,7 +632,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `hyper-rustls@0.27.9`
 - `rustls@0.23.40`
 
-### Apache-2.0 OR MIT (34)
+### Apache-2.0 OR MIT (35)
 
 - `atomic-waker@1.1.2`
 - `autocfg@1.5.0`
@@ -655,6 +658,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `tauri-codegen@2.6.1`
 - `tauri-macros@2.6.1`
 - `tauri-plugin@2.6.1`
+- `tauri-plugin-dialog@2.7.1`
 - `tauri-plugin-fs@2.5.1`
 - `tauri-plugin-http@2.5.9`
 - `tauri-runtime@2.11.1`
@@ -724,9 +728,10 @@ This target-inclusive census is generated from the exact installed npm tree and 
 
 - `brotli-decompressor@5.0.0`
 
-### CC0-1.0 (1)
+### CC0-1.0 (2)
 
 - `constant_time_eq@0.1.5`
+- `notify@8.2.0`
 
 ### CC0-1.0 OR MIT-0 OR Apache-2.0 (1)
 
@@ -736,13 +741,15 @@ This target-inclusive census is generated from the exact installed npm tree and 
 
 - `webpki-roots@1.0.7`
 
-### ISC (3)
+### ISC (5)
 
+- `inotify@0.11.1`
+- `inotify-sys@0.1.5`
 - `libloading@0.7.4`
 - `rustls-webpki@0.103.13`
 - `untrusted@0.9.0`
 
-### MIT (117)
+### MIT (121)
 
 - `atk@0.18.2`
 - `atk-sys@0.18.2`
@@ -766,6 +773,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `dlopen2_derive@0.4.3`
 - `dom_query@0.27.0`
 - `embed-resource@3.0.9`
+- `fsevent-sys@4.1.0`
 - `gdk@0.18.2`
 - `gdk-pixbuf@0.18.5`
 - `gdk-pixbuf-sys@0.18.0`
@@ -797,6 +805,8 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `infer@0.19.0`
 - `javascriptcore-rs@1.1.2`
 - `javascriptcore-rs-sys@1.1.1`
+- `kqueue@1.1.1`
+- `kqueue-sys@1.1.1`
 - `libredox@0.1.16`
 - `memoffset@0.9.1`
 - `mio@1.2.0`
@@ -818,6 +828,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `redox_syscall@0.5.18`
 - `redox_users@0.3.5`
 - `redox_users@0.5.2`
+- `rfd@0.16.0`
 - `rust-ini@0.12.2`
 - `schemars@0.8.22`
 - `schemars@0.9.0`
@@ -866,7 +877,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 
 - `matchit@0.8.4`
 
-### MIT OR Apache-2.0 (241)
+### MIT OR Apache-2.0 (244)
 
 - `anyhow@1.0.102`
 - `async-trait@0.1.89`
@@ -909,6 +920,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `errno@0.3.14`
 - `fdeflate@0.3.7`
 - `field-offset@0.3.6`
+- `file-id@0.2.3`
 - `find-msvc-tools@0.1.9`
 - `flate2@1.1.9`
 - `form_urlencoded@1.2.2`
@@ -955,6 +967,8 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `mime@0.3.17`
 - `ndk@0.9.0`
 - `ndk-sys@0.6.0+11769913`
+- `notify-debouncer-full@0.6.0`
+- `notify-types@2.1.0`
 - `num-conv@0.2.1`
 - `num-traits@0.2.19`
 - `once_cell@1.21.4`

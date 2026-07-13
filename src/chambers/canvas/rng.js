@@ -16,8 +16,8 @@ export function makeRng(bytes) {
 }
 
 /** Compute a deterministic accent color from bytes. */
-export function deriveAccent(bytes) {
-  const palettes = [
+export function deriveAccent(bytes, palette) {
+  const palettes = Array.isArray(palette) && palette.length > 0 ? palette : [
     '#d4a574', '#7fb3d5', '#e08552', '#5fb3a5', '#c98a4a', '#9d8fc0', '#8db58a', '#c97171',
   ];
   return palettes[bytes[0] % palettes.length];

@@ -26,6 +26,7 @@
     "test:renderer": "node scripts/run-wdio-browser.mjs",
     "test:phase3": "node scripts/run-wdio-browser.mjs wdio.phase3.conf.mjs",
     "test:phase4": "node scripts/run-wdio-browser.mjs wdio.phase4.conf.mjs",
+    "test:phase5": "node scripts/run-wdio-browser.mjs wdio.phase5.conf.mjs",
     "review:phase2:capture": "node scripts/run-wdio-browser.mjs wdio.phase2-review.conf.mjs",
     "test:desktop:build": "tauri build --debug --no-bundle --features wdio --config src-tauri/tauri.wdio.conf.json",
     "test:desktop": "wdio run wdio.native.conf.mjs",
@@ -60,7 +61,8 @@
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-fs": "^2.0.3",
-    "@tauri-apps/plugin-http": "^2.0.4"
+    "@tauri-apps/plugin-http": "^2.0.4",
+    "spdx-expression-parse": "3.0.1"
   },
   "overrides": {
     "@wdio/native-utils": "2.5.0",

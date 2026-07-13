@@ -1,0 +1,6 @@
+{
+  "schema": "sortilune.pack", "schema_version": 1,
+  "pack_id": "../../outside", "version": "1.0.0", "kind": "constraints", "name": "Path-shaped ID",
+  "author": { "name": "Fixture" }, "attribution": "Fixture", "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "items": [{ "id": "one", "text": "One" }] }
+}

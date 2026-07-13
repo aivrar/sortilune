@@ -1,6 +1,6 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phases 0–4 are complete and Phase 5 is next
+Status: execution in progress; Phases 0–5 are complete and Phase 6 is next
 
 Prepared: 2026-07-10
 
@@ -10,7 +10,7 @@ Decision records use [the ADR template](../adr/0000-template.md). Phase evidence
 
 ## 1. Execution contract
 
-This plan is dependency ordered. A phase is not complete because its UI appears to work; it is complete only when its exit gate is satisfied. No later phase may bypass an incomplete persistence, security, determinism, accessibility, or compatibility gate.
+This plan is dependency ordered. A phase is not complete because its UI appears to work; it is complete only when its proportionate exit gate is satisfied. No later phase may bypass an incomplete persistence, reliability, determinism, accessibility, or compatibility gate that applies to the product described below.
 
 Implementation rules:
 
@@ -24,6 +24,20 @@ Implementation rules:
 8. Do not make security, timestamp, fairness, replay, accessibility, or archival claims before their tests pass.
 9. Update the research record when evidence changes a decision.
 10. Produce a reviewable, green commit or pull request at each phase boundary.
+
+### Product scope and proportionality amendment (2026-07-13)
+
+Sortilune is a polished personal Windows application, not a hosted service or an enterprise security product. It is operated by one trusted local user, calls documented trusted APIs, and reads local files the user intentionally selects. There are no accounts, shared database, untrusted tenants, server endpoints, or expected hostile operators. The primary release artifact is the portable Windows build.
+
+This scope changes implementation depth, not the approved user-facing phase order or feature set. Before coding each remaining phase, its implementation map must classify requirements as **keep**, **simplify**, or **drop**:
+
+- **Keep** work that directly improves usefulness, visual quality, accessibility, predictable behavior, ordinary error recovery, or protection from accidental data loss.
+- **Simplify** work whose user-facing outcome is valuable but whose planned architecture, formal proof, version machinery, test matrix, or dependency cost is disproportionate.
+- **Drop** attacker-oriented hardening, enterprise policy systems, formal cryptographic claims, and mandatory non-Windows certification unless current evidence shows they are necessary for the feature to work.
+
+The following remain non-negotiable ordinary reliability: API timeouts and unavailable states, expected response-shape validation, malformed or accidentally oversized file handling, atomic replacement of important local data, migration compatibility, cleanup after cancelled writes, safe text rendering, and preservation of Archive history. These safeguards address normal failures, not a presumed attacker.
+
+Scope reviews are evidence-led and happen phase by phase. A core visible feature may not be silently removed: any material user-facing reduction requires explicit user direction. Engineering-only simplifications are recorded with their rationale and may proceed autonomously. Tests must be proportional to realistic local use and the changed code; passing tests are followed by the required independent direct source audit.
 
 ## 2. Phase dependency map
 
@@ -52,12 +66,12 @@ The finished expansion is rated complete only if all ten dimensions pass:
 1. **Functional completeness:** every approved use case has its full happy path, cancellation path, empty state, failure state, recovery path, and documentation.
 2. **Correctness and determinism:** all versioned deterministic features reproduce from golden vectors; fallback and non-deterministic states are labeled.
 3. **Data durability:** legacy and new files survive migration, interruption, corruption tests, external edits, and index deletion without data loss.
-4. **Security and privacy:** imports are bounded and untrusted, Rust paths are confined, permissions are minimal, CSP remains strict, network endpoints are disclosed, and no telemetry exists.
-5. **Accessibility:** WCAG 2.2 AA gates pass, critical workflows are keyboard-complete, screen-reader labels are meaningful, and reduced motion/transparency/forced colors work.
+4. **Local reliability and privacy:** intentionally selected imports fail safely when malformed, writes do not accidentally corrupt user data, trusted API failures are clear, network use is disclosed, and no telemetry exists.
+5. **Accessibility:** critical workflows are keyboard-complete, labels are meaningful, contrast and focus are readable, and common reduced-motion and text-scaling needs work in the Windows app.
 6. **Visual quality:** the shell and all feature states are coherent at supported sizes and themes; each chamber is distinct without sacrificing readability.
 7. **Performance:** agreed startup, navigation, Archive, search, generation, replay, and export budgets pass on reference systems.
-8. **Cross-platform quality:** Windows, macOS, and Linux builds pass; platform integrations degrade explicitly where an API differs.
-9. **Test and operational quality:** unit, integration, E2E, Rust, visual-regression, build, audit, and smoke gates are green in CI.
+8. **Windows desktop quality:** the portable Windows build passes and desktop integrations are predictable, opt-in where appropriate, and cleanly recoverable.
+9. **Test and operational quality:** proportional unit, integration, renderer, Rust, build, and practical Windows smoke gates are green for the behavior changed in each phase.
 10. **Documentation and honesty:** schemas, user docs, developer docs, migration notes, credits, limitations, and screenshots match the release exactly.
 
 ## 4. Phase 0 — Baseline, safety net, and measurable targets
@@ -281,31 +295,31 @@ Objective: let users safely extend content without allowing executable plugins.
 
 ### Tasks: format and import boundary
 
-- [ ] P5-01 Finalize common Pack and type-specific payload schemas.
-- [ ] P5-02 Publish valid example packs and invalid fixture packs for every supported kind.
-- [ ] P5-03 Add a dedicated Rust import command that reads only the dialog-selected file, enforces the 5 MB limit before parsing, rejects duplicate JSON keys, enforces depth, and returns structured validation errors.
-- [ ] P5-04 Normalize imported strings to NFC, generate storage paths, and compute SHA-256 digest.
-- [ ] P5-05 Enforce pack ID, SemVer version, attribution, SPDX/custom license declaration, unique item IDs, and type-specific limits.
-- [ ] P5-06 Add path traversal, oversized input, deeply nested input, malformed UTF-8, duplicate key, ReDoS, and active-content fixtures.
+- [x] P5-01 Finalize common Pack and type-specific payload schemas.
+- [x] P5-02 Publish valid example packs and invalid fixture packs for every supported kind.
+- [x] P5-03 Add a dedicated Rust import command that reads only the dialog-selected file, enforces the 5 MB limit before parsing, rejects duplicate JSON keys, enforces depth, and returns structured validation errors.
+- [x] P5-04 Normalize imported strings to NFC, generate storage paths, and compute SHA-256 digest.
+- [x] P5-05 Enforce pack ID, SemVer version, attribution, SPDX/custom license declaration, unique item IDs, and type-specific limits.
+- [x] P5-06 Add representative malformed, oversized, deeply nested, duplicate-key, Unicode-collision, and unsupported-field fixtures. Existing cheap adversarial regression fixtures may remain, but expanding an attacker-oriented corpus is out of scope.
 
 ### Tasks: repository and UI
 
-- [ ] P5-07 Implement PackRepository with install, update, side-by-side version, enable, disable, uninstall, and integrity recheck.
-- [ ] P5-08 Build Pack Manager states for installed, update available from local file, invalid, disabled, missing dependency, and in-use historical version.
-- [ ] P5-09 Refactor built-in decks/libraries behind the same read-only ContentRegistry contract.
-- [ ] P5-10 Add custom Oracle decks using safe generated illustrations.
-- [ ] P5-11 Add custom Constraint libraries, Diary prompts/words, Lottery presets, and Canvas palettes.
-- [ ] P5-12 Pin pack ID/version/digest and selected content snapshot in every result.
-- [ ] P5-13 Let users export a starter pack from eligible custom lists/presets without creating an arbitrary pack editor.
-- [ ] P5-14 Add pack authoring and licensing documentation.
+- [x] P5-07 Implement PackRepository with install, update, side-by-side version, enable, disable, uninstall, and integrity recheck.
+- [x] P5-08 Build Pack Manager states for installed, update available from local file, invalid, disabled, missing dependency, and in-use historical version.
+- [x] P5-09 Refactor built-in decks/libraries behind the same read-only ContentRegistry contract.
+- [x] P5-10 Add custom Oracle decks using safe generated illustrations.
+- [x] P5-11 Add custom Constraint libraries, Diary prompts/words, Lottery presets, and Canvas palettes.
+- [x] P5-12 Pin pack ID/version/digest and selected content snapshot in every result.
+- [x] P5-13 Let users export a starter pack from eligible custom lists/presets without creating an arbitrary pack editor.
+- [x] P5-14 Add pack authoring and licensing documentation.
 
 ### Verification
 
-- [ ] No pack content is inserted with innerHTML or interpreted as HTML/CSS/URL/code.
-- [ ] Installing, updating, disabling, or uninstalling a pack cannot alter an archived result.
-- [ ] Broken packs fail before storage and leave no partial registry entry.
-- [ ] Pack actions work offline and make no network request.
-- [ ] Every pack kind passes round-trip and malicious fixture tests.
+- [x] No pack content is inserted with innerHTML or interpreted as HTML/CSS/URL/code.
+- [x] Installing, updating, disabling, or uninstalling a pack cannot alter an archived result.
+- [x] Broken packs fail before storage and leave no partial registry entry.
+- [x] Pack actions work offline and make no network request.
+- [x] Every pack kind passes round-trip and representative malformed-file tests.
 
 ### Exit gate
 

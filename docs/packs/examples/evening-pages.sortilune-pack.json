@@ -1,0 +1,22 @@
+{
+  "schema": "sortilune.pack",
+  "schema_version": 1,
+  "pack_id": "example.evening-pages",
+  "version": "1.0.0",
+  "kind": "diary-prompts",
+  "name": "Evening Pages",
+  "author": { "name": "Sortilune examples" },
+  "attribution": "Original example content included with Sortilune.",
+  "license": { "type": "spdx", "expression": "CC0-1.0" },
+  "content": {
+    "prompts": [
+      { "id": "unexpected-detail", "text": "Which small detail surprised you today?" },
+      { "id": "carry-forward", "text": "What would you like to carry into tomorrow?" }
+    ],
+    "words": [
+      { "id": "afterglow", "text": "afterglow" },
+      { "id": "harbor", "text": "harbor" },
+      { "id": "thread", "text": "thread" }
+    ]
+  }
+}

@@ -5,7 +5,9 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
+import {
+  buildLotteryResult, buildPresetControl, ceremoniously, createLotteryActions, presetKey, presetReference, settleAfter,
+} from './_shared.js';
 
 export const id = 'dice';
 export const label = 'Dice';
@@ -16,11 +18,13 @@ let stopActive = null;
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
   const onPushRecent = opts.onPushRecent;
+  const presets = opts.presets || [];
 
   let count = 2;
   let sides = 6;
   let last = null;
   let rolling = false;
+  let activePreset = null;
   const actions = createLotteryActions({
     ctx, type: 'dice', ceremony, render, current: () => last, isRunning: () => rolling,
   });
@@ -34,15 +38,20 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, [`${count}d${sides} · roll N dice of M sides; entropy gives each face.`]),
       ]),
+      buildPresetControl(presets, presetKey(activePreset), (preset) => {
+        activePreset = preset;
+        if (preset) { count = preset.count; sides = preset.sides; }
+        render();
+      }, rolling || actions.busy),
       h('div', { class: 'dice-controls row center', style: { gap: '24px' } }, [
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['Dice']),
-          h('input', { type: 'number', class: 'input', min: 1, max: 20, value: String(count), disabled: rolling || actions.busy, style: { width: '88px' }, oninput: (e) => { count = clamp(parseInt(e.target.value, 10) || 1, 1, 20); render(); } }),
+          h('input', { type: 'number', class: 'input', min: 1, max: 20, value: String(count), disabled: rolling || actions.busy, style: { width: '88px' }, oninput: (e) => { count = clamp(parseInt(e.target.value, 10) || 1, 1, 20); activePreset = null; render(); } }),
         ]),
         h('label', { class: 'stack-1' }, [
           h('span', { class: 'label' }, ['Sides']),
-          h('select', { class: 'select', disabled: rolling || actions.busy, style: { width: '110px' }, onchange: (e) => { sides = parseInt(e.target.value, 10); render(); } },
-            SIDE_OPTIONS.map((s) => h('option', { value: String(s), selected: s === sides ? true : null }, [`d${s}`]))
+          h('select', { class: 'select', disabled: rolling || actions.busy, style: { width: '110px' }, onchange: (e) => { sides = parseInt(e.target.value, 10); activePreset = null; render(); } },
+            [...new Set([...SIDE_OPTIONS, sides])].sort((a, b) => a - b).map((s) => h('option', { value: String(s), selected: s === sides ? true : null }, [`d${s}`]))
           ),
         ]),
       ]),
@@ -63,8 +72,8 @@ export async function mount(rootEl, ctx, opts) {
   async function doRoll(repeatRequest = null) {
     if (rolling || actions.busy) return;
     const request = repeatRequest
-      ? { count: repeatRequest.count, sides: repeatRequest.sides }
-      : { count, sides };
+      ? { count: repeatRequest.count, sides: repeatRequest.sides, preset: repeatRequest.preset || null }
+      : { count, sides, preset: activePreset ? structuredClone(activePreset) : null };
     rolling = true;
     render();
     try {
@@ -74,7 +83,11 @@ export async function mount(rootEl, ctx, opts) {
       if (!actions.active) return;
       const values = Array.isArray(result.value) ? result.value : [result.value];
       const sum = values.reduce((a, b) => a + b, 0);
-      last = { values, sum, sides: request.sides, count: request.count, request, provenance: result.provenance, drawn_at: new Date().toISOString() };
+      last = {
+        values, sum, sides: request.sides, count: request.count, request,
+        provenance: result.provenance, drawn_at: new Date().toISOString(),
+        ...(request.preset ? { pack_reference: presetReference(ctx, request.preset) } : {}),
+      };
       onPushRecent({
         type: 'dice',
         summary: `${request.count}d${request.sides} → ${values.join(', ')} (Σ ${sum})`,

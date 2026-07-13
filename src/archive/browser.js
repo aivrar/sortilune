@@ -455,6 +455,7 @@ function buildDetail(item) {
       ]),
       h('pre', { class: 'archive-diary-text' }, [typeof diaryPayload.body === 'string' && diaryPayload.body ? diaryPayload.body : '(empty)']),
     ]) : null,
+    buildPackReference(item.record.pack),
     buildRelations(relations),
     buildAssets(item),
     h('details', { class: 'archive-raw' }, [
@@ -465,6 +466,30 @@ function buildDetail(item) {
       class: 'btn btn-ghost archive-hide-action', type: 'button', disabled: archiveWorkspace.health.annotation_error ? true : null,
       onclick: () => updateAnnotation(item.id, { hidden: !annotation.hidden }),
     }, [annotation.hidden ? 'Restore from hidden' : 'Hide from default views']),
+  ]);
+}
+
+function buildPackReference(pack) {
+  if (!pack || typeof pack !== 'object') return null;
+  if (typeof pack.version !== 'string') return h('section', { class: 'archive-pack-reference' }, [
+    h('h3', null, ['Content pack']),
+    h('p', { class: 'small muted' }, [`Legacy reference · ${pack.id} · version ${pack.version}`]),
+  ]);
+  return h('section', { class: 'archive-pack-reference' }, [
+    h('div', { class: 'spread' }, [
+      h('h3', null, ['Content pack']),
+      h('span', { class: 'badge' }, ['snapshot preserved']),
+    ]),
+    h('dl', { class: 'archive-detail-facts small' }, [
+      fact('Pack', pack.id),
+      fact('Version', pack.version),
+      fact('Selected item', pack.item_id),
+      fact('Digest', pack.digest),
+    ]),
+    h('details', { class: 'archive-pack-snapshot' }, [
+      h('summary', null, ['Selected content snapshot']),
+      h('pre', { class: 'mono selectable' }, [JSON.stringify(pack.content_snapshot, null, 2)]),
+    ]),
   ]);
 }
 

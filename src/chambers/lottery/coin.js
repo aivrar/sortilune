@@ -6,7 +6,9 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
+import {
+  buildLotteryResult, buildPresetControl, ceremoniously, createLotteryActions, presetKey, presetReference, settleAfter,
+} from './_shared.js';
 
 export const id = 'coin';
 export const label = 'Coin';
@@ -16,9 +18,11 @@ let stopActive = null;
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
   const onPushRecent = opts.onPushRecent;
+  const presets = opts.presets || [];
 
   let last = null;
   let flipping = false;
+  let activePreset = null;
   const actions = createLotteryActions({
     ctx, type: 'coin', ceremony, render, current: () => last, isRunning: () => flipping,
   });
@@ -40,13 +44,17 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['One bit drawn from the universe. Heads or tails.']),
       ]),
+      buildPresetControl(presets, presetKey(activePreset), (preset) => {
+        activePreset = preset;
+        render();
+      }, flipping || actions.busy),
       stage,
       !last ? h('div', { class: 'center' }, [action]) : null,
       last && !flipping ? buildResultPanel(last) : null,
     ]));
   }
 
-  async function doFlip() {
+  async function doFlip(repeatPreset = undefined) {
     if (flipping || actions.busy) return;
     flipping = true;
     render();
@@ -56,14 +64,19 @@ export async function mount(rootEl, ctx, opts) {
       );
       if (!actions.active) return;
       const side = result.value === 0 ? 'heads' : 'tails';
+      const preset = repeatPreset === undefined ? activePreset : repeatPreset;
+      const sideLabel = preset ? (side === 'heads' ? preset.heads : preset.tails) : side;
       last = {
         side,
+        side_label: sideLabel,
+        preset: preset ? structuredClone(preset) : null,
         provenance: result.provenance,
         drawn_at: new Date().toISOString(),
+        ...(preset ? { pack_reference: presetReference(ctx, preset) } : {}),
       };
       onPushRecent({
         type: 'coin',
-        summary: `${side} · ${result.provenance.source_id}`,
+        summary: `${sideLabel} · ${result.provenance.source_id}`,
         at: last.drawn_at,
         payload: last,
       });
@@ -82,17 +95,17 @@ export async function mount(rootEl, ctx, opts) {
     return buildLotteryResult({
       label: 'Coin flip',
       result: r,
-      content: r.error ? [] : [h('h2', { class: 'coin-result-big' }, [r.side])],
+      content: r.error ? [] : [h('h2', { class: 'coin-result-big' }, [r.side_label || r.side])],
       meta: r.error ? '' : `Drawn at ${humanDate(r.drawn_at)}`,
       busyAction: actions.busyAction,
       ceremony,
       receipt,
       onSave: () => actions.save(r, {
-        human_summary: `Coin flip: ${r.side}`,
-        side: r.side, drawn_at: r.drawn_at, provenance: r.provenance,
+        human_summary: `Coin flip: ${r.side_label || r.side}`,
+        side: r.side, label: r.side_label || r.side, drawn_at: r.drawn_at, provenance: r.provenance,
       }),
       onExport: () => actions.export(receiptFor(r)),
-      onRepeat: () => doFlip(),
+      onRepeat: () => doFlip(r.preset),
       onClear: () => {
         if (flipping || actions.busy) return;
         last = null;
@@ -110,7 +123,7 @@ export function unmount() {
 }
 
 function receiptFor(r) {
-  return { type: 'coin', summary: `Coin flip: ${r.side}`, drawn_at: r.drawn_at, provenance: r.provenance };
+  return { type: 'coin', summary: `Coin flip: ${r.side_label || r.side}`, drawn_at: r.drawn_at, provenance: r.provenance };
 }
 
 function coinFace(face) {

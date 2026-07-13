@@ -62,11 +62,21 @@ export interface AssetReference {
   height?: number;
 }
 
-export interface PackReference {
+export interface LegacyPackReference {
   id: StableId;
   version: number;
   content_hash?: Sha256Hex;
 }
+
+export interface ContentPackReference {
+  id: string;
+  version: string;
+  digest: Sha256Hex;
+  item_id: string;
+  content_snapshot: JsonValue;
+}
+
+export type PackReference = LegacyPackReference | ContentPackReference;
 
 export interface AlgorithmReference {
   id: string;

@@ -854,7 +854,7 @@ fn cleanup_temps_at(directory: &Path, depth: usize) -> Result<usize, String> {
     Ok(removed)
 }
 
-fn write_atomic(destination: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_atomic(destination: &Path, bytes: &[u8]) -> Result<(), String> {
     let parent = destination
         .parent()
         .ok_or_else(|| "archive destination has no parent directory".to_string())?;

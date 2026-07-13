@@ -4,9 +4,9 @@ export const id = 'spectral';
 export const label = 'Spectrum';
 export const description = 'A horizontal spectrum plot with emission and absorption lines, like a stellar spectrogram.';
 
-export function generate(bytes, { width = 1600, height = 1000 } = {}) {
+export function generate(bytes, { width = 1600, height = 1000, palette } = {}) {
   const rng = makeRng(bytes);
-  const accent = deriveAccent(bytes);
+  const accent = deriveAccent(bytes, palette);
   const W = width, H = height;
   const margin = 80;
   const baselineY = H / 2;

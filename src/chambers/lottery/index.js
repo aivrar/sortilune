@@ -144,7 +144,11 @@ async function loadPicker(id) {
     if (requestId !== _pickerRequest || !_activeRoot || !_ctx) return;
     _activeMod = mod;
     clear(_activeRoot);
-    await mod.mount(_activeRoot, _ctx, { ceremony: _ceremony, onPushRecent: pushRecent });
+    await mod.mount(_activeRoot, _ctx, {
+      ceremony: _ceremony,
+      onPushRecent: pushRecent,
+      presets: _ctx.content.lotteryPresets(id),
+    });
   } catch (e) {
     if (requestId !== _pickerRequest || !_activeRoot) return;
     clear(_activeRoot);

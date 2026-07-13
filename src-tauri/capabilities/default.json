@@ -18,6 +18,13 @@
     "allow-write-archive-cache",
     "allow-write-archive",
     "allow-write-archive-batch",
+    "allow-select-pack-file",
+    "allow-read-pack-registry",
+    "allow-write-pack-registry",
+    "allow-read-pack-content",
+    "allow-write-pack-content",
+    "allow-delete-pack-content",
+    "allow-export-pack-file",
 
     {
       "identifier": "http:default",

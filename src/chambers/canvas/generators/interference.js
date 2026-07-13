@@ -4,9 +4,9 @@ export const id = 'interference';
 export const label = 'Wave interference';
 export const description = 'Concentric wavefronts from N sources; bright fringes where they meet.';
 
-export function generate(bytes, { width = 1600, height = 1000 } = {}) {
+export function generate(bytes, { width = 1600, height = 1000, palette } = {}) {
   const rng = makeRng(bytes);
-  const accent = deriveAccent(bytes);
+  const accent = deriveAccent(bytes, palette);
   const W = width, H = height;
   const sources = 2 + rng.int(0, 3);
   const points = [];

@@ -22,16 +22,8 @@ export const displayName = meta.displayName;
 export const tagline = meta.tagline;
 export const icon = meta.icon;
 
-const CATEGORIES = [
-  { id: 'creative',   label: 'Creative',   desc: 'Apply a discipline to your making.' },
-  { id: 'behavioral', label: 'Behavioral', desc: 'A small move different from usual.' },
-  { id: 'perceptual', label: 'Perceptual', desc: 'Something to notice, count, or watch.' },
-  { id: 'linguistic', label: 'Linguistic', desc: 'A constraint on language and speech.' },
-  { id: 'whimsical',  label: 'Whimsical',  desc: 'Slower, stranger, quieter.' },
-];
-
 let _ctx = null;
-let _enabled = new Set(CATEGORIES.map((c) => c.id));
+let _enabled = new Set();
 let _pickedCategory = 'any';
 let _last = null;
 let _drawing = false;
@@ -39,10 +31,22 @@ let _settling = false;
 let _libraryCache = {};
 let _lifecycle = 0;
 let _dailyResult = false;
+let _libraries = [];
+let _root = null;
+let _unsubscribeContent = null;
 
 export async function mount(rootEl, ctx, route) {
   const lifecycle = ++_lifecycle;
   _ctx = ctx;
+  _root = rootEl;
+  refreshLibraries(ctx.content.constraintLibraries());
+  _unsubscribeContent?.();
+  _unsubscribeContent = ctx.content.subscribe(() => {
+    _libraryCache = {};
+    refreshLibraries(ctx.content.constraintLibraries());
+    if (_pickedCategory !== 'any' && !_libraries.some((library) => library.id === _pickedCategory)) _pickedCategory = 'any';
+    if (_ctx === ctx && _root) render(_root);
+  });
   const hydrated = await hydrateDailyConstraint(route);
   if (_ctx !== ctx || _lifecycle !== lifecycle) return;
   if (!hydrated && _dailyResult) {
@@ -57,13 +61,31 @@ export function unmount() {
   _ctx = null;
   _drawing = false;
   _settling = false;
+  _unsubscribeContent?.();
+  _unsubscribeContent = null;
+  _root = null;
+}
+
+function refreshLibraries(nextLibraries) {
+  const previousIds = new Set(_libraries.map((library) => library.id));
+  const nextIds = new Set(nextLibraries.map((library) => library.id));
+  if (_enabled.size === 0) {
+    _enabled = new Set(nextIds);
+  } else {
+    _enabled = new Set([
+      ...[..._enabled].filter((id) => nextIds.has(id)),
+      ...[...nextIds].filter((id) => !previousIds.has(id)),
+    ]);
+  }
+  _libraries = nextLibraries;
 }
 
 async function loadLibrary(catId) {
   if (_libraryCache[catId]) return _libraryCache[catId];
   try {
-    const mod = await import(`./libraries/${catId}.json`);
-    const arr = mod.default || mod;
+    const definition = _libraries.find((library) => library.id === catId);
+    if (!definition) throw new RangeError(`unknown constraint library: ${catId}`);
+    const arr = await definition.load();
     _libraryCache[catId] = arr;
     return arr;
   } catch (e) {
@@ -77,7 +99,7 @@ async function hydrateDailyConstraint(route) {
   if (!daily || daily.params.daily_stream !== 'constraint') return false;
   const category = daily.params.daily_category;
   const itemIndex = Number(daily.params.daily_item_index);
-  if (!CATEGORIES.some((candidate) => candidate.id === category) || !Number.isSafeInteger(itemIndex)) {
+  if (!_libraries.some((candidate) => candidate.id === category && candidate.source.type === 'builtin') || !Number.isSafeInteger(itemIndex)) {
     throw new TypeError('Today Constraint handoff is invalid');
   }
   const library = await loadLibrary(category);
@@ -91,7 +113,9 @@ async function hydrateDailyConstraint(route) {
   _dailyResult = true;
   _last = {
     category,
-    text: library[itemIndex],
+    text: library[itemIndex].text,
+    item_id: library[itemIndex].id,
+    category_label: _libraries.find((candidate) => candidate.id === category)?.label || category,
     provenance,
     drawn_at: provenance.fetched_at,
     request: { pickedCategory: category, enabled: [category] },
@@ -145,7 +169,7 @@ function render(rootEl) {
     h('section', { class: 'constraint-categories panel' }, [
       h('div', { class: 'label' }, ['Category']),
       h('div', { class: 'category-grid' },
-        [{ id: 'any', label: 'Any enabled', desc: 'Draw from any enabled category.' }, ...CATEGORIES].map((c) =>
+        [{ id: 'any', label: 'Any enabled', description: 'Draw from any enabled category.' }, ..._libraries].map((c) =>
           h('button', {
             class: 'category-pill',
             'aria-current': c.id === _pickedCategory ? 'true' : 'false',
@@ -153,7 +177,7 @@ function render(rootEl) {
             onclick: () => { _pickedCategory = c.id; render(rootEl); },
           }, [
             h('span', { class: 'cat-label' }, [c.label]),
-            h('span', { class: 'cat-desc small muted' }, [c.desc]),
+            h('span', { class: 'cat-desc small muted' }, [c.description]),
             c.id !== 'any' ? h('label', {
               class: 'cat-enable',
               onclick: (e) => e.stopPropagation(),
@@ -215,12 +239,19 @@ async function draw(rootEl, repeatRequest = null) {
     if (!lib.length) throw new Error(`No items in ${categoryId} library`);
     const pick = await ctx.entropy.request({ kind: 'integer', range: [0, lib.length - 1], source: 'preferred' });
     const constraint = lib[pick.value];
+    const definition = _libraries.find((library) => library.id === categoryId);
+    const packReference = definition?.source.type === 'pack'
+      ? ctx.content.reference(definition.source, constraint.id, constraint)
+      : undefined;
     const result = {
       category: categoryId,
-      text: constraint,
+      category_label: definition?.label || categoryId,
+      text: constraint.text,
+      item_id: constraint.id,
       provenance: pick.provenance,
       drawn_at: new Date().toISOString(),
       request,
+      ...(packReference ? { pack_reference: packReference } : {}),
     };
     result.id = (await sha256Hex(result.text + result.drawn_at)).slice(0, 10);
     if (_ctx !== ctx || _lifecycle !== lifecycle) return;
@@ -270,7 +301,7 @@ function buildResultPanel(r, rootEl) {
     status: 'result',
     children: [
       h('div', { class: 'small muted center-x' }, [
-        h('span', { class: 'badge badge-accent' }, [r.category]),
+        h('span', { class: 'badge badge-accent' }, [r.category_label || r.category]),
         h('span', null, [` · drawn at ${humanDate(r.drawn_at)}`]),
       ]),
       h('blockquote', { class: 'constraint-text' }, [r.text]),
@@ -357,6 +388,7 @@ async function writeConstraint(ctx, r, disposition) {
     provenance,
     archived_disposition: _archivedDisposition,
     archive_relations: archiveRelations = [],
+    pack_reference: packReference,
     ...result
   } = r;
   const saved = await ctx.archive.save({
@@ -367,6 +399,7 @@ async function writeConstraint(ctx, r, disposition) {
     payload: { ...result, ...disposition, disposition_at: new Date().toISOString() },
     provenance,
     relations: archiveRelations,
+    pack: packReference,
   });
   return saved.path;
 }

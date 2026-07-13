@@ -1,0 +1,6 @@
+{
+  "schema": "sortilune.pack", "schema_version": 1,
+  "pack_id": "invalid.oracle", "version": "1.0.0", "kind": "oracle-deck", "name": "Invalid oracle",
+  "author": { "name": "Fixture" }, "attribution": "Fixture", "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "cards": [{ "id": "one", "name": "One", "meaning": "Text", "html": "<script>alert(1)</script>" }] }
+}

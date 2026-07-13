@@ -352,7 +352,14 @@ describe('Sortilune renderer', () => {
     const canvasArchive = recordFromBatchCall(writeArchiveBatch.mock.calls[2]);
     expect(canvasArchive.files).toHaveLength(2);
     expect(canvasArchive.record.chamber).toBe('canvas');
-    expect(canvasArchive.record.payload.request).toEqual({ type: 'constellation', source: 'system' });
+    expect(canvasArchive.record.payload.request).toEqual({
+      type: 'constellation',
+      source: 'system',
+      palette_id: 'sortilune',
+      palette_name: 'Sortilune',
+      palette_colors: ['#D4A574', '#7FB3D5', '#E08552', '#5FB3A5', '#C98A4A', '#9D8FC0', '#8DB58A', '#C97171'],
+      palette_source: { type: 'builtin', id: 'builtin.sortilune', label: 'Built into Sortilune', version: '1.0.0' },
+    });
     expect(canvasArchive.record.provenance[0].source.id).toBe('system');
     expect(canvasArchive.record.assets).toEqual([
       expect.objectContaining({ role: 'artwork', media_type: 'image/svg+xml', width: 1600, height: 1000 }),

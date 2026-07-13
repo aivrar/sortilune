@@ -4,7 +4,9 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { buildLotteryResult, ceremoniously, createLotteryActions, settleAfter } from './_shared.js';
+import {
+  buildLotteryResult, buildPresetControl, ceremoniously, createLotteryActions, presetKey, presetReference, settleAfter, toast,
+} from './_shared.js';
 
 export const id = 'name-picker';
 export const label = 'Names';
@@ -14,11 +16,13 @@ let stopActive = null;
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
   const onPushRecent = opts.onPushRecent;
+  const presets = opts.presets || [];
 
   let names = ['Ada', 'Carl', 'Erin', 'Hua', 'Iliya', 'Marta', 'Noor', 'Riku'];
   let winnerCount = 1;
   let last = null;
   let picking = false;
+  let activePreset = null;
   const actions = createLotteryActions({
     ctx, type: 'name-picker', ceremony, render, current: () => last, isRunning: () => picking,
   });
@@ -31,13 +35,18 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['Paste a list of names. Get N winners drawn by physical randomness.']),
       ]),
+      buildPresetControl(presets, presetKey(activePreset), (preset) => {
+        activePreset = preset;
+        if (preset) names = preset.items.slice();
+        render();
+      }, picking || actions.busy),
       h('div', { class: 'row', style: { gap: '24px', alignItems: 'flex-start' } }, [
         h('label', { class: 'stack-1', style: { flex: '1' } }, [
           h('span', { class: 'label' }, ['Names (one per line)']),
           h('textarea', {
             class: 'textarea', rows: 8,
             disabled: picking || actions.busy,
-            oninput: (e) => { names = parseList(e.target.value); },
+            oninput: (e) => { names = parseList(e.target.value); activePreset = null; },
             value: names.join('\n'),
           }),
         ]),
@@ -48,6 +57,18 @@ export async function mount(rootEl, ctx, opts) {
             oninput: (e) => { winnerCount = Math.max(1, Math.min(50, parseInt(e.target.value, 10) || 1)); } }),
         ]),
       ]),
+      h('div', { class: 'center' }, [h('button', {
+        class: 'btn btn-ghost', type: 'button', disabled: picking || actions.busy || names.length < 1,
+        onclick: async () => {
+          try {
+            const saved = await ctx.packs.exportStarter({
+              kind: 'lottery-presets', name: 'Name list',
+              content: { presets: [{ id: 'name-list', name: 'Name list', tool: 'name-picker', items: names.slice() }] },
+            });
+            if (saved) toast('Starter pack exported.', 'success');
+          } catch (error) { toast(`Starter export failed: ${error.message || error}`, 'danger'); }
+        },
+      }, ['Export starter pack'])]),
       h('div', { class: 'center' }, [
         h('button', {
           class: 'btn btn-primary btn-big',
@@ -62,8 +83,8 @@ export async function mount(rootEl, ctx, opts) {
   async function doPick(repeatRequest = null) {
     if (picking || actions.busy) return;
     const request = repeatRequest
-      ? { names: repeatRequest.names.slice(), winnerCount: repeatRequest.winnerCount }
-      : { names: names.slice(), winnerCount };
+      ? { names: repeatRequest.names.slice(), winnerCount: repeatRequest.winnerCount, preset: repeatRequest.preset || null }
+      : { names: names.slice(), winnerCount, preset: activePreset ? structuredClone(activePreset) : null };
     if (request.names.length < 1) { last = { error: 'Need at least 1 name' }; render(); return; }
     const k = Math.min(request.winnerCount, request.names.length);
     picking = true;
@@ -81,6 +102,7 @@ export async function mount(rootEl, ctx, opts) {
         request,
         provenance: result.provenance,
         drawn_at: new Date().toISOString(),
+        ...(request.preset ? { pack_reference: presetReference(ctx, request.preset) } : {}),
       };
       onPushRecent({
         type: 'name-picker',

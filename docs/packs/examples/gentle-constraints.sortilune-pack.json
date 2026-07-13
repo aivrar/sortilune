@@ -1,0 +1,18 @@
+{
+  "schema": "sortilune.pack",
+  "schema_version": 1,
+  "pack_id": "example.gentle-constraints",
+  "version": "1.0.0",
+  "kind": "constraints",
+  "name": "Gentle Constraints",
+  "author": { "name": "Sortilune examples" },
+  "attribution": "Original example content included with Sortilune.",
+  "license": { "type": "spdx", "expression": "CC0-1.0" },
+  "content": {
+    "items": [
+      { "id": "use-three-shapes", "text": "Use only three shapes.", "category": "creative" },
+      { "id": "begin-quietly", "text": "Begin with the quietest element.", "category": "perceptual" },
+      { "id": "remove-one-step", "text": "Remove one unnecessary step.", "category": "behavioral" }
+    ]
+  }
+}

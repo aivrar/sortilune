@@ -122,7 +122,7 @@ export async function shortId(payload) {
 }
 
 /** Save a lottery item to the archive. Returns the relative path. */
-export async function saveLotteryItem(ctx, type, payload) {
+export async function saveLotteryItem(ctx, type, payload, packReference) {
   if (!ctx?.archive) {
     toast('Archive not available in this context.', 'danger');
     return null;
@@ -137,6 +137,7 @@ export async function saveLotteryItem(ctx, type, payload) {
       summary,
       payload: result,
       provenance,
+      pack: packReference,
     });
     toast(`Saved → ${saved.path}`, 'success');
     document.dispatchEvent(new CustomEvent('lottery-item-saved', {
@@ -172,7 +173,7 @@ export function createLotteryActions({ ctx, type, ceremony, render, current, isR
       busyAction = 'save';
       render();
       try {
-        const path = await saveLotteryItem(ctx, type, payload);
+        const path = await saveLotteryItem(ctx, type, payload, result.pack_reference);
         if (active && current() === result && path) result.saved_path = path;
       } finally {
         finish();
@@ -192,6 +193,39 @@ export function createLotteryActions({ ctx, type, ceremony, render, current, isR
       }
     },
   };
+}
+
+/** Optional local content-pack preset selector shared by Lottery tools. */
+export function buildPresetControl(presets, activeId, onSelect, disabled = false) {
+  if (!Array.isArray(presets) || presets.length === 0) return null;
+  return h('label', { class: 'lottery-preset stack-1', style: { maxWidth: '360px', margin: '0 auto' } }, [
+    h('span', { class: 'label' }, ['Preset']),
+    h('select', {
+      class: 'select',
+      disabled,
+      value: activeId || '',
+      onchange: (event) => {
+        const preset = presets.find((candidate) => `${candidate.source.id}:${candidate.id}` === event.target.value) || null;
+        onSelect(preset);
+      },
+    }, [
+      h('option', { value: '', selected: !activeId ? true : null }, ['Custom values']),
+      ...presets.map((preset) => h('option', {
+        value: `${preset.source.id}:${preset.id}`,
+        selected: `${preset.source.id}:${preset.id}` === activeId ? true : null,
+      }, [`${preset.name} · ${preset.source.label}`])),
+    ]),
+  ]);
+}
+
+export function presetKey(preset) {
+  return preset ? `${preset.source.id}:${preset.id}` : '';
+}
+
+export function presetReference(ctx, preset) {
+  if (!preset) return undefined;
+  const { source, ...snapshot } = preset;
+  return ctx.content.reference(source, preset.id, snapshot);
 }
 
 /** Build the "Recent" side panel showing prior rolls in this session. */

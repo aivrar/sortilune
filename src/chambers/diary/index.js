@@ -37,14 +37,29 @@ let _drawing = false;
 let _saveTimer = null;
 let _prompts = [];
 let _words = [];
+let _promptItems = [];
+let _wordItems = [];
+let _diaryLibraries = [];
+let _libraryId = 'builtin.diary';
+let _librarySource = null;
+let _root = null;
+let _unsubscribeContent = null;
 let _entriesIndex = {};       // date → { hasPrompt, hasText }
 
 export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
+  _root = rootEl;
   const previousToday = _today;
   _today = localDateKey();
   if (_selectedDate === previousToday) _selectedDate = _today;
+  const daily = readDailyRouteContext(route);
+  if (daily?.params.daily_stream === 'diary') _libraryId = 'builtin.diary';
   await loadLibraries();
+  _unsubscribeContent?.();
+  _unsubscribeContent = ctx.content.subscribe(async () => {
+    await loadLibraries();
+    if (_ctx === ctx && _root) render(_root);
+  });
   hydrateFromLocal();
   hydrateDailyPrompt(route);
   render(rootEl);
@@ -57,18 +72,33 @@ export async function unmount() {
     persistEntry(_selectedDate, _entryText);
     if (_todayPrompt) await saveToArchive({ silent: true });
   }
+  _unsubscribeContent?.();
+  _unsubscribeContent = null;
+  _root = null;
   _ctx = null;
 }
 
 async function loadLibraries() {
   try {
-    const pmod = await import('./prompts.json');
-    _prompts = pmod.default || pmod;
-  } catch { _prompts = []; }
-  try {
-    const wmod = await import('./words.json');
-    _words = wmod.default || wmod;
-  } catch { _words = []; }
+    _diaryLibraries = _ctx?.content?.diaryLibraries?.() || [];
+    let definition = _diaryLibraries.find((library) => library.id === _libraryId);
+    if (!definition) {
+      definition = _diaryLibraries[0];
+      _libraryId = definition?.id || 'builtin.diary';
+    }
+    const content = definition ? await definition.load() : { prompts: [], words: [] };
+    _promptItems = content.prompts;
+    _wordItems = content.words;
+    _prompts = content.prompts.map((item) => item.text);
+    _words = content.words.map((item) => item.text);
+    _librarySource = definition?.source || null;
+  } catch {
+    _promptItems = [];
+    _wordItems = [];
+    _prompts = [];
+    _words = [];
+    _librarySource = null;
+  }
 }
 
 function hydrateFromLocal() {
@@ -220,6 +250,22 @@ function buildDrawPrompt(rootEl) {
         ? 'No prompt drawn yet for today. The prompt is sticky for the calendar day — once drawn, it stays.'
         : 'No prompt was drawn for this date. You can draw one now; it will be stamped as added today.',
     ]),
+    _diaryLibraries.length > 1 ? h('label', { class: 'stack-1', style: { maxWidth: '360px', margin: '18px auto' } }, [
+      h('span', { class: 'label' }, ['Prompt collection']),
+      h('select', {
+        class: 'select',
+        value: _libraryId,
+        disabled: _drawing,
+        onchange: async (event) => {
+          _libraryId = event.target.value;
+          await loadLibraries();
+          if (_root) render(_root);
+        },
+      }, _diaryLibraries.map((library) => h('option', {
+        value: library.id,
+        selected: library.id === _libraryId ? true : null,
+      }, [library.label]))),
+    ]) : null,
     h('div', { class: 'center' }, [
       h('button', { class: 'btn btn-primary btn-big', onclick: () => doDraw(rootEl), disabled: _drawing },
         [_drawing ? 'drawing…' : 'Draw today’s prompt']),
@@ -357,8 +403,16 @@ async function doDraw(rootEl) {
     const g = rawBytes[33] ?? 128;
     const b = rawBytes[34] ?? 128;
     const color = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-    const question = _prompts.length ? _prompts[qIdx] : 'What did today insist on, that you almost overlooked?';
-    const word = _words.length ? _words[wIdx] : 'lacuna';
+    const promptItem = _promptItems[qIdx] || null;
+    const wordItem = _wordItems[wIdx] || null;
+    const question = promptItem?.text || 'What did today insist on, that you almost overlooked?';
+    const word = wordItem?.text || 'lacuna';
+    const packReference = _librarySource?.type === 'pack'
+      ? _ctx.content.reference(_librarySource, promptItem?.id || wordItem?.id || 'prompt', {
+          prompt: promptItem,
+          word: wordItem,
+        })
+      : undefined;
 
     _todayPrompt = {
       date: _selectedDate,
@@ -367,6 +421,7 @@ async function doDraw(rootEl) {
       provenance: result.provenance,
       drawn_at: new Date().toISOString(),
       added_late: _selectedDate !== _today,
+      ...(packReference ? { pack_reference: packReference } : {}),
     };
     persistPrompt(_selectedDate, _todayPrompt);
     _entriesIndex[_selectedDate] = { ...(_entriesIndex[_selectedDate] || {}), hasPrompt: true };
@@ -382,7 +437,12 @@ async function saveToArchive({ silent = false } = {}) {
   if (!_ctx?.archive || !_todayPrompt) return;
   try {
     persistPrompt(_selectedDate, _todayPrompt);
-    const { provenance, archive_relations: archiveRelations = [], ...prompt } = _todayPrompt;
+    const {
+      provenance,
+      archive_relations: archiveRelations = [],
+      pack_reference: packReference,
+      ...prompt
+    } = _todayPrompt;
     const saved = await _ctx.archive.save({
       chamber: 'diary',
       type: 'diary-entry',
@@ -396,6 +456,7 @@ async function saveToArchive({ silent = false } = {}) {
       },
       provenance,
       relations: archiveRelations,
+      pack: packReference,
       logicalKey: _selectedDate,
     });
     if (!silent) toast(`Saved → ${saved.path}`, 'success');

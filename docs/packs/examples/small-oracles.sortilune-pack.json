@@ -1,0 +1,19 @@
+{
+  "schema": "sortilune.pack",
+  "schema_version": 1,
+  "pack_id": "example.small-oracles",
+  "version": "1.0.0",
+  "kind": "oracle-deck",
+  "name": "Small Oracles",
+  "description": "A compact example deck for learning the Sortilune pack format.",
+  "author": { "name": "Sortilune examples" },
+  "attribution": "Original example content included with Sortilune.",
+  "license": { "type": "spdx", "expression": "CC0-1.0" },
+  "content": {
+    "cards": [
+      { "id": "threshold", "name": "Threshold", "meaning": "Notice what changes when you cross the boundary.", "symbol": "◯", "category": "boundary", "keywords": ["change", "edge"] },
+      { "id": "tide", "name": "Tide", "meaning": "Work with the rhythm that is already moving.", "symbol": "≈", "category": "motion", "keywords": ["rhythm", "return"] },
+      { "id": "lantern", "name": "Lantern", "meaning": "A small light is enough for the next step.", "symbol": "✦", "category": "light", "keywords": ["clarity", "step"] }
+    ]
+  }
+}

@@ -4,7 +4,9 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { humanDate } from '../../lib/format.js';
-import { buildLotteryResult, createLotteryActions, settleAfter } from './_shared.js';
+import {
+  buildLotteryResult, buildPresetControl, createLotteryActions, presetKey, presetReference, settleAfter, toast,
+} from './_shared.js';
 
 export const id = 'wheel';
 export const label = 'Wheel';
@@ -14,11 +16,13 @@ let stopActive = null;
 export async function mount(rootEl, ctx, opts) {
   const ceremony = opts.ceremony;
   const onPushRecent = opts.onPushRecent;
+  const presets = opts.presets || [];
 
   let items = ['North', 'South', 'East', 'West', 'Above', 'Below'];
   let last = null;
   let spinning = false;
   let rotation = 0;
+  let activePreset = null;
   const actions = createLotteryActions({
     ctx, type: 'wheel', ceremony, render, current: () => last, isRunning: () => spinning,
   });
@@ -34,13 +38,31 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'picker-intro center-x' }, [
         h('p', { class: 'muted' }, ['Enter options. The wheel lands on one.']),
       ]),
+      buildPresetControl(presets, presetKey(activePreset), (preset) => {
+        activePreset = preset;
+        if (preset) items = preset.items.slice();
+        rotation = 0;
+        render();
+      }, spinning || actions.busy),
       h('label', { class: 'stack-1' }, [
         h('span', { class: 'label' }, ['Options (one per line)']),
         h('textarea', { class: 'textarea', rows: 5,
           disabled: spinning || actions.busy,
-          oninput: (e) => { items = parseList(e.target.value); rotation = 0; render(); },
+          oninput: (e) => { items = parseList(e.target.value); activePreset = null; rotation = 0; render(); },
           value: items.join('\n') }),
       ]),
+      h('div', { class: 'center' }, [h('button', {
+        class: 'btn btn-ghost', type: 'button', disabled: spinning || actions.busy || items.length < 2,
+        onclick: async () => {
+          try {
+            const saved = await ctx.packs.exportStarter({
+              kind: 'lottery-presets', name: 'Wheel options',
+              content: { presets: [{ id: 'wheel-options', name: 'Wheel options', tool: 'wheel', items: items.slice() }] },
+            });
+            if (saved) toast('Starter pack exported.', 'success');
+          } catch (error) { toast(`Starter export failed: ${error.message || error}`, 'danger'); }
+        },
+      }, ['Export starter pack'])]),
       h('div', { class: 'wheel-stage center' }, [wheelEl]),
       h('div', { class: 'center' }, [
         h('button', { class: 'btn btn-primary btn-big', onclick: () => doSpin(), disabled: spinning || actions.busy },
@@ -52,7 +74,9 @@ export async function mount(rootEl, ctx, opts) {
 
   async function doSpin(repeatRequest = null) {
     if (spinning || actions.busy) return;
-    const request = repeatRequest ? { items: repeatRequest.items.slice() } : { items: items.slice() };
+    const request = repeatRequest
+      ? { items: repeatRequest.items.slice(), preset: repeatRequest.preset || null }
+      : { items: items.slice(), preset: activePreset ? structuredClone(activePreset) : null };
     if (request.items.length < 2) { last = { error: 'Need at least 2 options' }; render(); return; }
     spinning = true;
     render();
@@ -83,6 +107,7 @@ export async function mount(rootEl, ctx, opts) {
         request,
         provenance: result.provenance,
         drawn_at: new Date().toISOString(),
+        ...(request.preset ? { pack_reference: presetReference(ctx, request.preset) } : {}),
       };
       onPushRecent({
         type: 'wheel',

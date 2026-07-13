@@ -8,6 +8,8 @@ import { revealArchive } from '../lib/fs.js';
 import { toast } from '../lib/notify.js';
 import { Dialog } from '../ui/primitives.js';
 import { archiveWorkspace } from '../archive/workspace.js';
+import { archiveRepository } from '../archive/repository.js';
+import { packRepository } from '../packs/repository.js';
 
 const SOURCE_IDS = ['nist-beacon', 'usgs-seismic', 'open-meteo', 'random-org', 'anu-quantum', 'system'];
 const SECTION_IDS = ['appearance', 'sources', 'archive', 'packs', 'desktop', 'accessibility', 'about'];
@@ -16,6 +18,10 @@ let _dialog = null;
 let _content = null;
 let _testing = false;
 let _statusByID = {};
+let _packBusy = null;
+let _packNotice = null;
+let _historicalPacks = [];
+let _unsubscribePacks = null;
 
 export function open() {
   if (_dialog?.element.isConnected) return;
@@ -26,10 +32,14 @@ export function open() {
     content: [_content],
     closeLabel: 'Close settings',
     onClose: () => {
+      _unsubscribePacks?.();
+      _unsubscribePacks = null;
       _dialog = null;
       _content = null;
     },
   });
+  _unsubscribePacks = packRepository.subscribe(() => render());
+  void refreshHistoricalPacks();
   render();
   _dialog.open();
 }
@@ -100,10 +110,7 @@ function render() {
       ]),
       archiveHealth(state),
     ]),
-    section('packs', 'Packs', [
-      h('p', { class: 'muted' }, ['Content packs will be managed locally in Phase 5. No pack is downloaded, installed, or enabled from this preview.']),
-      h('button', { class: 'btn', type: 'button', disabled: true }, ['Manage packs — coming later']),
-    ]),
+    section('packs', 'Packs', packSettings()),
     section('desktop', 'Desktop', [
       h('p', { class: 'muted' }, ['This portable build runs only while its window is open. Tray, autostart, global shortcuts, and notifications remain off unless later enabled explicitly.']),
       h('dl', { class: 'settings-status-list' }, [
@@ -244,6 +251,160 @@ function sourceRow(id, state) {
       h('span', null, ['Enable']),
     ]),
   ]);
+}
+
+function packSettings() {
+  const snapshot = packRepository.snapshot;
+  const archiveCounts = new Map(_historicalPacks.map((item) => [`${item.id}\0${item.version}`, item.count]));
+  const installedKeys = new Set(snapshot.versions.map((item) => `${item.pack.pack_id}\0${item.pack.version}`));
+  const historicalOnly = _historicalPacks.filter((item) => !installedKeys.has(`${item.id}\0${item.version}`));
+  const busy = Boolean(_packBusy) || snapshot.loading;
+  return [
+    h('p', { class: 'muted' }, [
+      'Add local JSON content for Oracle, Constraint, Diary, Lottery, or Canvas. Packs stay on this computer and never contact a marketplace.',
+    ]),
+    h('div', { class: 'pack-manager-actions row', style: { flexWrap: 'wrap' } }, [
+      h('button', {
+        class: 'btn btn-primary', type: 'button', disabled: busy || !snapshot.available || Boolean(snapshot.registry_error),
+        onclick: () => runPackAction('import', async () => {
+          const imported = await packRepository.importFromDialog();
+          return imported ? `Installed ${imported.pack.name} ${imported.pack.version}.` : 'Import cancelled; nothing changed.';
+        }),
+      }, [_packBusy === 'import' ? 'Importingâ€¦' : 'Import pack']),
+      h('button', {
+        class: 'btn', type: 'button', disabled: busy || !snapshot.available,
+        onclick: () => runPackAction('refresh', async () => {
+          await packRepository.recheck();
+          return 'Pack files rechecked.';
+        }),
+      }, [_packBusy === 'refresh' ? 'Checkingâ€¦' : 'Recheck']),
+    ]),
+    _packNotice ? h('p', {
+      class: _packNotice.error ? 'bad small' : 'ok small',
+      role: _packNotice.error ? 'alert' : 'status',
+    }, [_packNotice.message]) : null,
+    !snapshot.available ? h('div', { class: 'panel pack-empty' }, [
+      h('strong', null, ['Desktop build required']),
+      h('p', { class: 'muted small' }, ['Native pack import and storage are unavailable in this browser preview.']),
+    ]) : null,
+    snapshot.registry_error ? h('div', { class: 'panel pack-error', role: 'alert' }, [
+      h('strong', null, ['Pack registry could not be read']),
+      h('p', { class: 'bad small' }, [snapshot.registry_error]),
+      h('p', { class: 'muted small' }, ['The file was preserved and no installed pack was changed.']),
+    ]) : null,
+    snapshot.available && !snapshot.loading && !snapshot.registry_error && snapshot.versions.length === 0 && historicalOnly.length === 0
+      ? h('div', { class: 'panel pack-empty' }, [
+          h('strong', null, ['No packs installed']),
+          h('p', { class: 'muted small' }, ['Import one of the example packs or a local starter pack to add content.']),
+        ])
+      : null,
+    snapshot.versions.length > 0 ? h('ul', { class: 'pack-list', 'aria-label': 'Installed pack versions' },
+      snapshot.versions.map((item) => packRow(item, archiveCounts.get(`${item.pack.pack_id}\0${item.pack.version}`) || 0, busy))) : null,
+    historicalOnly.length > 0 ? h('div', { class: 'pack-history' }, [
+      h('h4', null, ['Used by archived results']),
+      h('p', { class: 'muted small' }, ['These versions are no longer installed. Archived results retain their selected content snapshot.']),
+      h('ul', { class: 'pack-list' }, historicalOnly.map((item) => h('li', { class: 'pack-row panel' }, [
+        h('div', { class: 'pack-row-main' }, [
+          h('strong', null, [item.id]),
+          h('span', { class: 'mono small muted' }, [`${item.version} · ${item.count} archived ${item.count === 1 ? 'result' : 'results'}`]),
+        ]),
+        h('span', { class: 'badge' }, ['historical']),
+      ]))),
+    ]) : null,
+  ];
+}
+
+function packRow(item, archiveCount, busy) {
+  const statusCopy = {
+    installed: 'installed',
+    'update-available': 'newer local version installed',
+    disabled: 'disabled',
+    'missing-dependency': 'missing dependency',
+    invalid: 'invalid',
+  }[item.status] || item.status;
+  return h('li', { class: `pack-row panel pack-status-${item.status}` }, [
+    h('div', { class: 'pack-row-main' }, [
+      h('div', { class: 'spread' }, [
+        h('strong', null, [item.pack.name]),
+        h('span', { class: `badge${item.status === 'invalid' || item.status === 'missing-dependency' ? ' bad' : ''}` }, [statusCopy]),
+      ]),
+      h('div', { class: 'mono small muted' }, [`${item.pack.pack_id} · ${item.pack.version} · ${item.pack.kind}`]),
+      h('div', { class: 'small muted' }, [
+        `${item.pack.author.name} · ${item.pack.license.type === 'spdx' ? item.pack.license.expression : item.pack.license.name}`,
+      ]),
+      archiveCount > 0 ? h('div', { class: 'small' }, [`Used by ${archiveCount} archived ${archiveCount === 1 ? 'result' : 'results'}.`]) : null,
+      item.missing_dependencies.length > 0
+        ? h('div', { class: 'bad small' }, [`Needs ${item.missing_dependencies.join(', ')}.`]) : null,
+      item.errors.map((error) => h('div', { class: 'bad small', role: 'alert' }, [error])),
+    ]),
+    h('div', { class: 'pack-row-actions' }, [
+      item.status !== 'invalid' ? h('button', {
+        class: 'btn btn-ghost', type: 'button', disabled: busy,
+        onclick: () => runPackAction('toggle', async () => {
+          await packRepository.setEnabled(item.pack.pack_id, item.pack.version, !item.enabled);
+          return `${item.pack.name} ${item.enabled ? 'disabled' : 'enabled'}.`;
+        }),
+      }, [item.enabled ? 'Disable' : 'Enable']) : null,
+      h('button', {
+        class: 'btn btn-ghost', type: 'button', disabled: busy,
+        onclick: () => {
+          if (!window.confirm(`Uninstall ${item.pack.name} ${item.pack.version}? Archived results will keep their snapshots.`)) return;
+          void runPackAction('uninstall', async () => {
+            let uninstallError = null;
+            try {
+              await packRepository.uninstall(item.pack.pack_id, item.pack.version);
+            } catch (error) {
+              uninstallError = error;
+            }
+            await refreshHistoricalPacks();
+            if (uninstallError) throw uninstallError;
+            return `${item.pack.name} ${item.pack.version} uninstalled.`;
+          });
+        },
+      }, ['Uninstall']),
+    ]),
+  ]);
+}
+
+async function runPackAction(action, task) {
+  if (_packBusy) return;
+  _packBusy = action;
+  _packNotice = null;
+  render();
+  try {
+    _packNotice = { error: false, message: await task() };
+  } catch (error) {
+    _packNotice = { error: true, message: packErrorMessage(error) };
+  } finally {
+    _packBusy = null;
+    render();
+  }
+}
+
+async function refreshHistoricalPacks() {
+  try {
+    const items = await archiveRepository.list();
+    const counts = new Map();
+    for (const item of items) {
+      const pack = item.status === 'ok' ? item.record.pack : null;
+      if (!pack || typeof pack.version !== 'string') continue;
+      const key = `${pack.id}\0${pack.version}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    _historicalPacks = [...counts].map(([key, count]) => {
+      const [id, version] = key.split('\0');
+      return { id, version, count };
+    }).sort((left, right) => left.id.localeCompare(right.id) || right.version.localeCompare(left.version));
+    if (_content) render();
+  } catch {
+    _historicalPacks = [];
+  }
+}
+
+function packErrorMessage(error) {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === 'object' && error.message) return String(error.message);
+  return String(error);
 }
 
 function friendlySourceError(message) {
