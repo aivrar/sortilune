@@ -331,7 +331,7 @@ Objective: make chamber combinations a coherent, resumable creative tool.
 
 ### Tasks: project domain
 
-- [ ] P6-01 Define Project, ProjectStep, ProjectTemplate, and ProjectRecordReference schemas.
+- [ ] P6-01 Define one Project v1 schema with explicit ProjectStep, ProjectTemplate, and ProjectRecordReference definitions and matching domain types.
 - [ ] P6-02 Implement atomic ProjectRepository under app data projects/.
 - [ ] P6-03 Add create, rename, duplicate, archive/close, delete, and resume behavior.
 - [ ] P6-04 Deleting a project must retain archive records and offer a clear summary of what remains.
@@ -340,12 +340,12 @@ Objective: make chamber combinations a coherent, resumable creative tool.
 ### Tasks: chamber integration
 
 - [ ] P6-06 Add explicit ProjectContext to application route/context services.
-- [ ] P6-07 Let compatible chamber controllers accept pre-derived input and return normalized result references.
-- [ ] P6-08 Complete a project step only after its archive record and project reference commit successfully.
+- [ ] P6-07 Let compatible chamber controllers accept explicit project/derived route context and return normalized result references without hidden globals.
+- [ ] P6-08 Complete a project step only after its archive record exists and its project reference commits; preserve and reconcile the Archive result if the second write fails.
 - [ ] P6-09 Add previous/next step, skip, revisit, notes, and completion summary.
 - [ ] P6-10 Display project context without obscuring the chamber’s core result.
 - [ ] P6-11 Add project timeline/relationship rendering to Archive.
-- [ ] P6-12 Add template version pinning so template changes do not rewrite active projects.
+- [ ] P6-12 Pin a complete template snapshot at creation so template changes do not rewrite active projects; no migration engine is required for v1.
 
 ### Verification
 
