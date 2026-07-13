@@ -17,6 +17,11 @@ import { buildProvenance, toast } from '../lottery/_shared.js';
 import { makeIllustration } from './illustration.js';
 import { selectSpreadIndices, spreadSelectionByteCount } from './selection.js';
 import { ActionBar, Dialog, ResultStage } from '../../ui/primitives.js';
+import {
+  dailyDerivedProvenance,
+  readDailyRouteContext,
+  relationsFromDailyRoute,
+} from '../../features/today/route-context.js';
 
 const meta = CHAMBER_BY_ID['oracle'];
 export const id = 'oracle';
@@ -69,6 +74,7 @@ const SPREADS = {
 };
 
 let _ctx = null;
+let _dailyDraw = false;
 let _deck = 'cosmic';
 let _spread = 'single';
 let _customPositions = ['', '', ''];
@@ -88,12 +94,20 @@ const DECK_LOADERS = Object.freeze({
   cosmic: () => import('./decks/generated/cosmic.generated.js'),
 });
 
-export async function mount(rootEl, ctx) {
+export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
   const s = ctx.state?.get?.();
   if (s?.lastUsedDeck) _deck = s.lastUsedDeck;
-  // Preload the chosen deck so the first draw feels instant.
-  loadDeck(_deck).catch(() => {});
+  const hydrated = await hydrateDailyDraw(route);
+  if (!hydrated) {
+    if (_dailyDraw) {
+      _dailyDraw = false;
+      _lastDraw = null;
+      _reflection = '';
+    }
+    // Preload the chosen deck so the first draw feels instant.
+    loadDeck(_deck).catch(() => {});
+  }
   render(rootEl);
 }
 
@@ -105,6 +119,43 @@ export function unmount() {
   _illustrationDialog?.close();
   _illustrationDialog = null;
   _ctx = null;
+}
+
+async function hydrateDailyDraw(route) {
+  const daily = readDailyRouteContext(route);
+  if (!daily || daily.params.daily_stream !== 'oracle') return false;
+  const index = Number(daily.params.daily_card_index);
+  const raw = daily.params.daily_seed || '';
+  if (!Number.isSafeInteger(index) || !/^[0-9a-f]{128}$/.test(raw)) {
+    throw new TypeError('Today Oracle handoff is invalid');
+  }
+  const deck = await loadDeck('cosmic');
+  if (index < 0 || index >= deck.length) throw new RangeError('Today Oracle card is outside the built-in deck');
+  const provenance = dailyDerivedProvenance(route, raw, 'Oracle card and illustration');
+  if (!provenance) throw new TypeError('Today Oracle provenance is incomplete');
+  const card = deck[index];
+  const bytes = hexToBytes(raw);
+  _deck = 'cosmic';
+  _spread = 'single';
+  _useCustom = false;
+  _reflection = '';
+  _dailyDraw = true;
+  _lastDraw = {
+    deckId: 'cosmic',
+    spread: 'single',
+    positions: ['Daily signal'],
+    cards: [{
+      position: 'Daily signal',
+      card,
+      provenance,
+      illustration: makeIllustration({ rawBytes: bytes, deck: 'cosmic', card, size: 380 }),
+      raw_hex: raw,
+    }],
+    drawn_at: provenance.fetched_at,
+    id: (await sha256Hex(`${raw}:cosmic:${index}`)).slice(0, 12),
+    archive_relations: relationsFromDailyRoute(route),
+  };
+  return true;
 }
 
 async function loadDeck(deckId) {
@@ -483,6 +534,7 @@ async function save() {
   try {
     const summary = `Oracle (${_lastDraw.deckId}) draw: ${_lastDraw.cards.map((c) => `${c.position}=${cardName(c.card, _lastDraw.deckId)}`).join('; ')}`;
     const provenance = _lastDraw.cards.map((card) => card.provenance);
+    const { archive_relations: archiveRelations = [], ...drawPayload } = _lastDraw;
     const cards = _lastDraw.cards.map(({ illustration: _illustration, provenance: _provenance, ...card }, index) => ({
       ...card,
       illustration_asset_role: `card-illustration-${index + 1}`,
@@ -492,8 +544,9 @@ async function save() {
       type: 'oracle-draw',
       createdAt: _lastDraw.drawn_at,
       summary,
-      payload: { ..._lastDraw, cards, reflection: _reflection },
+      payload: { ...drawPayload, cards, reflection: _reflection },
       provenance,
+      relations: archiveRelations,
       assets: _lastDraw.cards.map((card, index) => ({
         role: `card-illustration-${index + 1}`,
         mediaType: 'image/svg+xml',

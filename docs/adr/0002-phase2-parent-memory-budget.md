@@ -81,6 +81,16 @@ This ADR makes no claim about total WebView2 process-tree memory. Phase 12 must 
 - Parent private-memory average: 5,787,648 bytes, below the 6 MiB watch line.
 - The final five-sample record is `docs/phase2/metrics/windows-startup-2026-07-13.json`.
 
+### Phase 3 checkpoint remeasurement
+
+- Optimized frontend: 536,907 / 548,864 bytes under ADR 0004.
+- Optimized executable: 6,486,528 / 7,340,032 bytes.
+- Warm process-to-window average: 110.51 ms, 10.27% above the 100.22 ms Phase 0 baseline and within the 15% gate.
+- Warm maximum: 138.79 ms versus 155.76 ms at Phase 0.
+- Parent working-set average: 22,396,109 bytes, effectively unchanged from the completed Phase 2 checkpoint.
+- Parent private-memory average: 5,920,358 bytes, 2.29% above the Phase 2 checkpoint and below the 6 MiB watch line.
+- The five-sample record is `docs/phase3/windows-startup-2026-07-13.json`.
+
 ## Reversal plan
 
 No data format depends on this decision. If later profiling identifies a safe reduction, remove it, rerun the same measurement, and supersede this ADR with the restored relative threshold. Native archive records remain unchanged.

@@ -70,6 +70,27 @@ describe('Sortilune renderer', () => {
     await expect($('.rail-toggle')).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('forces a compact rail in narrow windows without losing an expanded preference', async () => {
+    await browser.execute(async () => {
+      const { setState } = await import('/lib/state.ts');
+      setState({ railMode: 'expanded' });
+      window.dispatchEvent(new Event('resize'));
+    });
+    await setViewport(390, 844);
+    await browser.waitUntil(async () => await $('.app-rail').getSize('width') <= 73, {
+      timeoutMsg: 'Narrow navigation did not force the compact rail',
+    });
+    await expect($('.shell')).toHaveAttribute('data-rail-mode', 'compact');
+    await expect($('.rail-toggle')).toHaveAttribute('aria-label', 'Navigation remains compact in this narrow window');
+    expect(await browser.execute(async () => (await import('/lib/state.ts')).getState().railMode)).toBe('expanded');
+
+    await setViewport(1480, 920);
+    await browser.waitUntil(async () => await $('.app-rail').getSize('width') >= 247, {
+      timeoutMsg: 'Expanded navigation preference did not return with available width',
+    });
+    await expect($('.shell')).toHaveAttribute('data-rail-mode', 'expanded');
+  });
+
   it('supports rail arrow keys, modal focus restoration, and complete settings sections', async () => {
     await browser.execute(() => document.querySelector('.rail-item[data-destination="today"]')?.focus());
     await browser.keys(['ArrowDown']);
@@ -260,7 +281,18 @@ describe('Sortilune renderer', () => {
     });
 
     await $('button=Draw a constraint').click();
-    await $('.constraint-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    try {
+      await $('.constraint-result.result-stage').waitForExist({ timeout: 15_000 });
+      await $('.constraint-result.result-stage').scrollIntoView({ block: 'center' });
+      await $('.constraint-result.result-stage').waitForDisplayed({ timeout: 5_000 });
+    } catch (error) {
+      const snapshot = await browser.execute(() => ({
+        chamber: document.querySelector('#chamber-root')?.innerHTML.slice(0, 4_000),
+        toast: document.querySelector('.toast')?.textContent,
+        busy: document.querySelector('#chamber-root')?.getAttribute('aria-busy'),
+      }));
+      throw new Error(`Constraint result did not render: ${JSON.stringify(snapshot)}`, { cause: error });
+    }
     await expect($('.constraint-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
     expect(await actionLabels('.constraint-result')).toEqual(['Accept & save', 'Pass & repeat', 'Clear']);
     await browser.execute(() => {

@@ -80,6 +80,28 @@ test('state startup survives a denied localStorage getter', async () => {
     get() { throw new DOMException('denied', 'SecurityError'); },
   });
   const state = await import(`../src/lib/state.js?test=denied-${Date.now()}`);
-  assert.equal(state.getState().route.destination, 'oracle');
+  assert.equal(state.getState().route.destination, 'today');
   assert.equal(state.getState().theme, 'cosmic-dark');
+});
+
+test('a genuinely new installation starts on Today while a legacy install keeps its chamber', async () => {
+  const writes = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    writable: true,
+    value: {
+      getItem: () => null,
+      setItem: (key, value) => writes.set(key, value),
+    },
+  });
+  const fresh = await import(`../src/lib/state.js?test=fresh-${Date.now()}`);
+  assert.equal(fresh.getState().route.destination, 'today');
+  assert.equal(JSON.parse(writes.get('sortilune.settings.v2')).route.destination, 'today');
+
+  globalThis.localStorage = {
+    getItem: (key) => key === 'sortilune.state.v1' ? JSON.stringify({ currentChamber: 'canvas' }) : null,
+    setItem: () => {},
+  };
+  const upgraded = await import(`../src/lib/state.js?test=upgrade-${Date.now()}`);
+  assert.equal(upgraded.getState().route.destination, 'canvas');
 });

@@ -14,6 +14,11 @@ import { hexToBytes, shortHash } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { ActionBar, EmptyState, ErrorState, ResultStage, Skeleton } from '../../ui/primitives.js';
+import {
+  dailyDerivedProvenance,
+  readDailyRouteContext,
+  relationsFromDailyRoute,
+} from '../../features/today/route-context.js';
 
 import * as constellation from './generators/constellation.js';
 import * as spectral from './generators/spectral.js';
@@ -39,10 +44,17 @@ let _busyAction = null;
 let _last = null;          // { typeId, svg, provenance, drawn_at, id, title }
 let _error = null;
 let _lifecycle = 0;
+let _dailyResult = false;
 
-export function mount(rootEl, ctx) {
-  _lifecycle += 1;
+export async function mount(rootEl, ctx, route) {
+  const lifecycle = ++_lifecycle;
   _ctx = ctx;
+  const hydrated = await hydrateDailyCanvas(route);
+  if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+  if (!hydrated && _dailyResult) {
+    _dailyResult = false;
+    _last = null;
+  }
   render(rootEl);
 }
 
@@ -51,6 +63,32 @@ export function unmount() {
   _ctx = null;
   _generating = false;
   _busyAction = null;
+}
+
+async function hydrateDailyCanvas(route) {
+  const daily = readDailyRouteContext(route);
+  if (!daily || daily.params.daily_stream !== 'canvas') return false;
+  const typeId = daily.params.daily_generator || '';
+  const raw = daily.params.daily_seed || '';
+  const gen = GENERATORS[typeId];
+  if (!gen || !/^[0-9a-f]{128}$/.test(raw)) throw new TypeError('Today Canvas handoff is invalid');
+  const provenance = dailyDerivedProvenance(route, raw, 'Canvas artwork');
+  if (!provenance) throw new TypeError('Today Canvas provenance is incomplete');
+  _type = typeId;
+  _dailyResult = true;
+  _error = null;
+  _last = {
+    typeId,
+    type_label: gen.label,
+    svg: gen.generate(hexToBytes(raw), { width: 1600, height: 1000 }),
+    provenance,
+    drawn_at: provenance.fetched_at,
+    id: (await sha256Hex(`${raw}:${typeId}`)).slice(0, 10),
+    title: titleFor(typeId, provenance),
+    request: { type: typeId, source: 'daily-record' },
+    archive_relations: relationsFromDailyRoute(route),
+  };
+  return true;
 }
 
 function render(rootEl) {
@@ -191,6 +229,7 @@ function titleFor(typeId, provenance) {
     'usgs-seismic': 'seismic',
     'open-meteo': 'weather',
     'system': 'system',
+    'daily-record': 'Today',
   })[provenance.source_id] || provenance.source_id;
   return `${capitalize(GENERATORS[typeId]?.label || typeId)} — ${date}, seeded by ${sourceLabel} ${shortHash(provenance.raw, 6)}`;
 }
@@ -309,7 +348,13 @@ async function performResultAction(rootEl, action, task, onSuccess) {
 async function save(rootEl) {
   if (!_ctx?.archive || !_last || _last.saved_path) return;
   await performResultAction(rootEl, 'save', async (ctx, result) => {
-    const { svg, provenance, saved_path: _savedPath, ...payload } = result;
+    const {
+      svg,
+      provenance,
+      saved_path: _savedPath,
+      archive_relations: archiveRelations = [],
+      ...payload
+    } = result;
     return ctx.archive.save({
       chamber: 'canvas',
       type: 'canvas-work',
@@ -317,6 +362,7 @@ async function save(rootEl) {
       summary: result.title,
       payload,
       provenance,
+      relations: archiveRelations,
       assets: [{
         role: 'artwork',
         mediaType: 'image/svg+xml',

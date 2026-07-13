@@ -11,6 +11,12 @@ import { localDateKey, hexToBytes } from '../../lib/format.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { ActionBar, ResultStage } from '../../ui/primitives.js';
 import { convert } from '../../lib/entropy/convert.js';
+import {
+  dailyDerivedProvenance,
+  readDailyRouteContext,
+  relationsFromDailyRoute,
+} from '../../features/today/route-context.js';
+import { parseLocalDate } from '../../features/today/time.js';
 
 const meta = CHAMBER_BY_ID['diary'];
 export const id = 'diary';
@@ -33,13 +39,14 @@ let _prompts = [];
 let _words = [];
 let _entriesIndex = {};       // date → { hasPrompt, hasText }
 
-export async function mount(rootEl, ctx) {
+export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
   const previousToday = _today;
   _today = localDateKey();
   if (_selectedDate === previousToday) _selectedDate = _today;
   await loadLibraries();
   hydrateFromLocal();
+  hydrateDailyPrompt(route);
   render(rootEl);
 }
 
@@ -78,6 +85,61 @@ function hydrateFromLocal() {
     _todayPrompt = null;
     _entryText = '';
   }
+}
+
+function hydrateDailyPrompt(route) {
+  const daily = readDailyRouteContext(route);
+  if (!daily || daily.params.daily_stream !== 'diary') return false;
+  const date = daily.params.daily_date || '';
+  const promptIndex = Number(daily.params.daily_prompt_index);
+  const wordIndex = Number(daily.params.daily_word_index);
+  const number = Number(daily.params.daily_number);
+  const color = daily.params.daily_color || '';
+  const direction = daily.params.daily_direction || '';
+  try {
+    parseLocalDate(date);
+  } catch {
+    throw new TypeError('Today Diary handoff has an invalid calendar date');
+  }
+  if (
+    !Number.isSafeInteger(promptIndex)
+    || promptIndex < 0
+    || promptIndex >= _prompts.length
+    || !Number.isSafeInteger(wordIndex)
+    || wordIndex < 0
+    || wordIndex >= _words.length
+    || !Number.isSafeInteger(number)
+    || number < 1
+    || number > 100
+    || !/^#[0-9a-f]{6}$/.test(color)
+    || !DIRECTIONS.includes(direction)
+  ) {
+    throw new TypeError('Today Diary handoff is invalid');
+  }
+  const raw = `${daily.dailyRecordId}:${promptIndex}:${wordIndex}:${number}:${color}:${direction}`;
+  const provenance = dailyDerivedProvenance(route, raw, 'Diary coordinates');
+  if (!provenance) throw new TypeError('Today Diary provenance is incomplete');
+  _selectedDate = date;
+  _todayPrompt = {
+    date,
+    question: _prompts[promptIndex],
+    word: _words[wordIndex],
+    number,
+    color,
+    direction,
+    provenance,
+    drawn_at: provenance.fetched_at,
+    added_late: date !== _today,
+    archive_relations: relationsFromDailyRoute(route),
+  };
+  try {
+    const entries = JSON.parse(localStorage.getItem(ENTRY_KEY) || '{}');
+    _entryText = entries[date] || '';
+  } catch {
+    _entryText = '';
+  }
+  _entriesIndex[date] = { ...(_entriesIndex[date] || {}), hasPrompt: true, hasText: Boolean(_entryText) };
+  return true;
 }
 
 function persistPrompt(date, prompt) {
@@ -268,6 +330,7 @@ async function switchDate(rootEl, date) {
 
 function onInputEntry(val) {
   _entryText = val;
+  if (_todayPrompt) persistPrompt(_selectedDate, _todayPrompt);
   _entriesIndex[_selectedDate] = { ..._entriesIndex[_selectedDate], hasText: !!val };
   if (_saveTimer) clearTimeout(_saveTimer);
   _saveTimer = setTimeout(async () => {
@@ -318,7 +381,8 @@ async function doDraw(rootEl) {
 async function saveToArchive({ silent = false } = {}) {
   if (!_ctx?.archive || !_todayPrompt) return;
   try {
-    const { provenance, ...prompt } = _todayPrompt;
+    persistPrompt(_selectedDate, _todayPrompt);
+    const { provenance, archive_relations: archiveRelations = [], ...prompt } = _todayPrompt;
     const saved = await _ctx.archive.save({
       chamber: 'diary',
       type: 'diary-entry',
@@ -331,6 +395,7 @@ async function saveToArchive({ silent = false } = {}) {
         body: _entryText || '',
       },
       provenance,
+      relations: archiveRelations,
       logicalKey: _selectedDate,
     });
     if (!silent) toast(`Saved → ${saved.path}`, 'success');

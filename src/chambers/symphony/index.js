@@ -13,6 +13,7 @@ import { toast } from '../lottery/_shared.js';
 import { Engine } from './audio-engine.js';
 import { PlanetDisplay, PLANET_CITIES } from './planet-display.js';
 import { ActionBar, ResultStage } from '../../ui/primitives.js';
+import { readDailyRouteContext, relationsFromDailyRoute } from '../../features/today/route-context.js';
 
 const meta = CHAMBER_BY_ID['symphony'];
 export const id = 'symphony';
@@ -41,11 +42,21 @@ const symphonyState = {
   seenQuakes: new Set(),
   log: [],
   pollTimers: [],
+  dailyMotif: null,
+  sessionDailyMotifs: [],
+  sessionRelations: [],
   domEls: { sessionLabel: null, eventLog: null, statusDot: null },
 };
 
-export function mount(rootEl, ctx) {
+export function mount(rootEl, ctx, route) {
   symphonyState.ctx = ctx;
+  const motif = readDailyMotif(route);
+  if (motif) symphonyState.dailyMotif = motif;
+  else if (!symphonyState.running) {
+    symphonyState.dailyMotif = null;
+    symphonyState.sessionDailyMotifs = [];
+    symphonyState.sessionRelations = [];
+  }
   render(rootEl);
 }
 
@@ -72,6 +83,7 @@ function render(rootEl) {
         ]),
       ]),
     ]),
+    symphonyState.dailyMotif ? buildDailyMotif(rootEl, symphonyState.dailyMotif) : null,
     h('section', { class: 'symphony-body' }, [
       ResultStage({
         className: 'symphony-stage',
@@ -134,6 +146,60 @@ function render(rootEl) {
   refreshDisplay();
 }
 
+function readDailyMotif(route) {
+  const daily = readDailyRouteContext(route);
+  if (!daily || daily.params.daily_stream !== 'symphony') return null;
+  let value;
+  try {
+    value = JSON.parse(daily.params.daily_motif || '');
+  } catch {
+    throw new TypeError('Today Symphony motif is not valid JSON');
+  }
+  const tempo = value?.tempo;
+  const notes = value?.notes;
+  const durations = value?.durations;
+  if (
+    !Number.isSafeInteger(tempo)
+    || tempo < 54
+    || tempo > 84
+    || !Array.isArray(notes)
+    || notes.length !== 8
+    || notes.some((note) => !Number.isSafeInteger(note) || note < 0 || note > 127)
+    || !Array.isArray(durations)
+    || durations.length !== 8
+    || durations.some((duration) => !Number.isSafeInteger(duration) || duration < 1 || duration > 4)
+  ) {
+    throw new TypeError('Today Symphony motif is invalid');
+  }
+  return {
+    dailyRecordId: daily.dailyRecordId,
+    tempo,
+    notes: [...notes],
+    durations: [...durations],
+    relations: relationsFromDailyRoute(route),
+  };
+}
+
+function buildDailyMotif(rootEl, motif) {
+  return h('section', { class: 'symphony-daily-motif panel', 'aria-labelledby': 'symphony-daily-title' }, [
+    h('div', { class: 'stack-1' }, [
+      h('div', { class: 'label' }, ['From Today']),
+      h('h2', { id: 'symphony-daily-title' }, [`${motif.tempo} BPM · D Dorian`]),
+      h('p', { class: 'small muted' }, ['An eight-note motif derived from the archived daily stream. Playing it adds that DailyRecord relation to this session.']),
+    ]),
+    h('div', { class: 'symphony-motif-notes', 'aria-hidden': 'true' }, motif.notes.map((note, index) => h('span', {
+      style: {
+        height: `${18 + (note - Math.min(...motif.notes)) * 5}px`,
+        width: `${6 + motif.durations[index] * 5}px`,
+      },
+    }))),
+    h('button', {
+      class: 'btn btn-primary',
+      onclick: () => playDailyMotif(rootEl),
+    }, ['Play daily motif']),
+  ]);
+}
+
 function toggle(rootEl) {
   if (symphonyState.running) stop();
   else start();
@@ -156,6 +222,8 @@ function start() {
   symphonyState.lastPulseIndex = null;
   symphonyState.seenQuakes = new Set();
   symphonyState.log = [];
+  symphonyState.sessionDailyMotifs = [];
+  symphonyState.sessionRelations = [];
 
   // Polls
   symphonyState.pollTimers.push(setInterval(pollQuakes, QUAKE_POLL_MS));
@@ -168,6 +236,29 @@ function start() {
   pollBeacon();
   pollWeather();
   appendLog({ time: Date.now(), text: 'session opened.' });
+}
+
+function playDailyMotif(rootEl) {
+  const motif = symphonyState.dailyMotif;
+  if (!motif) return;
+  if (!symphonyState.running) start();
+  if (!symphonyState.running || !symphonyState.engine) return;
+  symphonyState.engine.playMotif(motif);
+  if (!symphonyState.sessionDailyMotifs.some((entry) => entry.dailyRecordId === motif.dailyRecordId)) {
+    symphonyState.sessionDailyMotifs.push({
+      dailyRecordId: motif.dailyRecordId,
+      tempo: motif.tempo,
+      notes: [...motif.notes],
+      durations: [...motif.durations],
+    });
+  }
+  for (const relation of motif.relations) {
+    if (!symphonyState.sessionRelations.some((entry) => entry.kind === relation.kind && entry.target_id === relation.target_id)) {
+      symphonyState.sessionRelations.push(relation);
+    }
+  }
+  appendLog({ time: Date.now(), text: `Today motif · ${motif.tempo} BPM.` });
+  render(rootEl);
 }
 
 function stop() {
@@ -343,7 +434,9 @@ async function saveSession() {
         stopped_at: symphonyState.stoppedAt,
         snapshot_at: new Date().toISOString(),
         events: symphonyState.log,
+        daily_motifs: symphonyState.sessionDailyMotifs,
       },
+      relations: symphonyState.sessionRelations,
     });
     toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {

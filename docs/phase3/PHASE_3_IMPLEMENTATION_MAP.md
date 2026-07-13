@@ -2,7 +2,7 @@
 
 Date: 2026-07-13
 
-Status: execution map; no Phase 3 gate is complete until the post-smoke independent audit is closed
+Status: completed; post-smoke independent audit closed in `PHASE_3_POST_SMOKE_SELF_AUDIT.md`
 
 ## 1. Protocol facts fixed before implementation
 

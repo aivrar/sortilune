@@ -176,6 +176,23 @@ export async function createDailyRecord(options: {
 
 export async function replayDailyRecord(record: DailyRecord): Promise<DailyOutputs> {
   if (!validateDailyRecord(record)) throw new TypeError('DailyRecord does not match its declared schema');
+  const bounds = localDayBounds(record.local_date, record.time_zone);
+  if (record.source.day_start !== bounds.startIso || record.source.day_end !== bounds.endIso
+    || record.utc_offset_minutes !== bounds.utcOffsetMinutes) {
+    throw new Error('DailyRecord local-day bounds do not replay');
+  }
+  if (record.source.kind === 'nist') {
+    const pulseEpoch = Date.parse(record.source.nist.pulse.timeStamp);
+    if (record.source.root_value !== record.source.nist.pulse.outputValue) {
+      throw new Error('DailyRecord NIST root does not match its pulse output');
+    }
+    if (pulseEpoch < bounds.startEpochMs || pulseEpoch >= bounds.endEpochMs) {
+      throw new Error('DailyRecord NIST pulse is outside its local day');
+    }
+    if (record.source.nist.requested_epoch_ms !== bounds.startEpochMs) {
+      throw new Error('DailyRecord NIST request epoch does not match its local day');
+    }
+  }
   const replay = await todayAlgorithms.replay<DailyReplayInput, Awaited<ReturnType<typeof deriveDailyV1>>>(
     record.algorithm.id,
     record.algorithm.version,
@@ -190,9 +207,16 @@ export async function replayDailyRecord(record: DailyRecord): Promise<DailyOutpu
   if (replay.context !== record.algorithm.context || replay.salt !== record.derivation.salt) {
     throw new Error('DailyRecord derivation context does not replay');
   }
-  const storedStreams = new Map(record.derivation.streams.map((stream) => [stream.id, stream.bytes]));
+  const storedStreams = new Map(record.derivation.streams.map((stream) => [stream.id, stream]));
+  if (storedStreams.size !== TODAY_STREAMS.length) throw new Error('DailyRecord stream identities do not replay');
   for (const stream of replay.streams) {
-    if (storedStreams.get(stream.id) !== stream.bytes) throw new Error(`DailyRecord stream does not replay: ${stream.id}`);
+    const stored = storedStreams.get(stream.id);
+    if (!stored || stored.info !== stream.info || stored.bytes !== stream.bytes) {
+      throw new Error(`DailyRecord stream does not replay: ${stream.id}`);
+    }
+  }
+  if (JSON.stringify(record.outputs) !== JSON.stringify(replay.outputs)) {
+    throw new Error('DailyRecord outputs do not replay');
   }
   return replay.outputs;
 }
@@ -318,6 +342,22 @@ async function composeOutputs(streams: ReadonlyMap<StreamId, Uint8Array>): Promi
 function normalizeSource(input: DailyRecordSourceInput, bounds: LocalDayBounds): DailySource {
   if (input.kind === 'nist') {
     const value = input.value;
+    const pulseEpoch = Date.parse(value.pulse.timeStamp);
+    if (pulseEpoch < bounds.startEpochMs || pulseEpoch >= bounds.endEpochMs) {
+      throw new RangeError('NIST pulse is outside the requested local day');
+    }
+    if (value.requestedEpochMs !== bounds.startEpochMs) {
+      throw new RangeError('NIST request epoch does not match the requested local day');
+    }
+    const expectedRequestUrl = `https://beacon.nist.gov/beacon/2.0/pulse/time/next/${bounds.startEpochMs}`;
+    if (value.requestUrl !== expectedRequestUrl) throw new TypeError('NIST request URL does not match the requested local day');
+    const failedFact = [
+      value.verification.schema,
+      value.verification.output_hash,
+      value.verification.certificate_digest,
+      value.verification.signature,
+    ].find((fact) => fact.status !== 'verified');
+    if (failedFact) throw new TypeError(`NIST source was not strictly verified: ${failedFact.code}`);
     return {
       kind: 'nist',
       root_value: value.pulse.outputValue,

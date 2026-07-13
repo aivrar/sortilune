@@ -24,7 +24,7 @@ export const ARCHIVE_CHAMBERS = [
   'lottery',
 ] as const;
 
-type ArchiveChamber = typeof ARCHIVE_CHAMBERS[number];
+export type ArchiveChamber = typeof ARCHIVE_CHAMBERS[number];
 
 interface ArchiveTransport {
   writeBatch(files: Array<{ rel: string; bytes: Uint8Array }>): Promise<string[]>;
@@ -192,9 +192,18 @@ export class ArchiveRepository {
   }
 
   async list(): Promise<ArchiveItem[]> {
+    return this.#listChambers(ARCHIVE_CHAMBERS);
+  }
+
+  async listChamber(chamber: ArchiveChamber): Promise<ArchiveItem[]> {
+    if (!ARCHIVE_CHAMBERS.includes(chamber)) throw new TypeError(`unsupported archive chamber: ${chamber}`);
+    return this.#listChambers([chamber]);
+  }
+
+  async #listChambers(chambers: readonly ArchiveChamber[]): Promise<ArchiveItem[]> {
     if (!(await this.#transport.isAvailable())) return [];
     const descriptors: Array<{ chamber: ArchiveChamber; name: string; path: string }> = [];
-    for (const chamber of ARCHIVE_CHAMBERS) {
+    for (const chamber of chambers) {
       const entries = await this.#transport.listDir(`archive/${chamber}`);
       if (!Array.isArray(entries)) continue;
       for (const entry of entries) {

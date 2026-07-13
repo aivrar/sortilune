@@ -10,6 +10,11 @@ import { humanDate } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { ActionBar, ResultStage } from '../../ui/primitives.js';
+import {
+  dailyDerivedProvenance,
+  readDailyRouteContext,
+  relationsFromDailyRoute,
+} from '../../features/today/route-context.js';
 
 const meta = CHAMBER_BY_ID['constraint'];
 export const id = 'constraint';
@@ -33,10 +38,17 @@ let _drawing = false;
 let _settling = false;
 let _libraryCache = {};
 let _lifecycle = 0;
+let _dailyResult = false;
 
-export async function mount(rootEl, ctx) {
-  _lifecycle += 1;
+export async function mount(rootEl, ctx, route) {
+  const lifecycle = ++_lifecycle;
   _ctx = ctx;
+  const hydrated = await hydrateDailyConstraint(route);
+  if (_ctx !== ctx || _lifecycle !== lifecycle) return;
+  if (!hydrated && _dailyResult) {
+    _dailyResult = false;
+    _last = null;
+  }
   render(rootEl);
 }
 
@@ -58,6 +70,35 @@ async function loadLibrary(catId) {
     console.error(`failed to load ${catId} library`, e);
     return [];
   }
+}
+
+async function hydrateDailyConstraint(route) {
+  const daily = readDailyRouteContext(route);
+  if (!daily || daily.params.daily_stream !== 'constraint') return false;
+  const category = daily.params.daily_category;
+  const itemIndex = Number(daily.params.daily_item_index);
+  if (!CATEGORIES.some((candidate) => candidate.id === category) || !Number.isSafeInteger(itemIndex)) {
+    throw new TypeError('Today Constraint handoff is invalid');
+  }
+  const library = await loadLibrary(category);
+  if (itemIndex < 0 || itemIndex >= library.length) {
+    throw new RangeError('Today Constraint item is outside the built-in library');
+  }
+  const raw = `${daily.dailyRecordId}:${category}:${itemIndex}`;
+  const provenance = dailyDerivedProvenance(route, raw, 'Constraint');
+  if (!provenance) throw new TypeError('Today Constraint provenance is incomplete');
+  _pickedCategory = category;
+  _dailyResult = true;
+  _last = {
+    category,
+    text: library[itemIndex],
+    provenance,
+    drawn_at: provenance.fetched_at,
+    request: { pickedCategory: category, enabled: [category] },
+    id: (await sha256Hex(raw)).slice(0, 10),
+    archive_relations: relationsFromDailyRoute(route),
+  };
+  return true;
 }
 
 function render(rootEl) {
@@ -312,7 +353,12 @@ async function pass(r, rootEl) {
 
 async function writeConstraint(ctx, r, disposition) {
   const verb = disposition.passed ? 'passed' : 'accepted';
-  const { provenance, archived_disposition: _archivedDisposition, ...result } = r;
+  const {
+    provenance,
+    archived_disposition: _archivedDisposition,
+    archive_relations: archiveRelations = [],
+    ...result
+  } = r;
   const saved = await ctx.archive.save({
     chamber: 'constraint',
     type: 'constraint',
@@ -320,6 +366,7 @@ async function writeConstraint(ctx, r, disposition) {
     summary: `Constraint ${verb} (${r.category}): "${r.text}"`,
     payload: { ...result, ...disposition, disposition_at: new Date().toISOString() },
     provenance,
+    relations: archiveRelations,
   });
   return saved.path;
 }

@@ -1,13 +1,16 @@
 import type { ArchiveRepository, NormalizedArchiveItem, SavedArchiveRecord } from '../../archive/repository.js';
 import type { JsonValue, Provenance } from '../../domain/archive-record.js';
+import { stableIdFromText } from '../../domain/identifiers.js';
 import { validateDailyRecord } from '../../schemas/validate.js';
 import {
   dailyArchiveLogicalKey,
   NIST_VERIFIER_PROFILE,
+  replayDailyRecord,
   TODAY_ALGORITHM_ID,
   TODAY_ALGORITHM_VERSION,
   type DailyRecord,
 } from './daily-record.js';
+import { verifyNistPulse } from './nist.js';
 
 export type DailyLookup =
   | { status: 'missing' }
@@ -23,12 +26,17 @@ export class DailyRecordRepository {
   }
 
   async find(localDate: string, timeZone: string, edition: number, sourceKind: 'nist' | 'local'): Promise<DailyLookup> {
-    const items = await this.#archive.list();
+    const items = await this.#archive.listChamber('today');
+    const logicalKey = dailyArchiveLogicalKey({ localDate, timeZone, edition, sourceKind });
+    const expectedId = await stableIdFromText(`today\0daily-record\0${logicalKey}`);
     const corrupt: Array<{ path: string; detail: string }> = [];
+    let found: { daily: DailyRecord; archive: NormalizedArchiveItem } | null = null;
     for (const item of items) {
       if (item.chamber !== 'today') continue;
       if (item.status === 'error') {
-        if (item.filename.includes(localDate)) corrupt.push({ path: item.path, detail: item.error });
+        if (item.filename.includes(expectedId) || item.filename.includes(localDate)) {
+          corrupt.push({ path: item.path, detail: item.error });
+        }
         continue;
       }
       if (item.type !== 'daily-record') continue;
@@ -40,8 +48,8 @@ export class DailyRecordRepository {
         const source = candidate.source && typeof candidate.source === 'object' && !Array.isArray(candidate.source)
           ? candidate.source as Record<string, unknown>
           : {};
-        if (candidate.local_date === localDate && candidate.time_zone === timeZone
-          && candidate.edition === edition && source.kind === sourceKind) {
+        if (item.id === expectedId || (candidate.local_date === localDate && candidate.time_zone === timeZone
+          && candidate.edition === edition && source.kind === sourceKind)) {
           corrupt.push({ path: item.path, detail: 'DailyRecord payload failed schema validation' });
         }
         continue;
@@ -49,11 +57,32 @@ export class DailyRecordRepository {
       const daily = payload as DailyRecord;
       if (daily.local_date === localDate && daily.time_zone === timeZone
         && daily.edition === edition && daily.source.kind === sourceKind) {
-        if (daily.id !== item.id) corrupt.push({ path: item.path, detail: 'DailyRecord ID does not match archive envelope' });
-        else return { status: 'found', daily, archive: item };
+        if (daily.id !== item.id || daily.id !== expectedId) {
+          corrupt.push({ path: item.path, detail: 'DailyRecord ID does not match its deterministic archive identity' });
+        }
+        else {
+          try {
+            await replayDailyRecord(daily);
+            if (daily.source.kind === 'nist') {
+              const facts = await verifyNistPulse(daily.source.nist.pulse, daily.source.nist.certificate_pem);
+              const failedFact = [facts.schema, facts.output_hash, facts.certificate_digest, facts.signature]
+                .find((fact) => fact.status !== 'verified');
+              if (failedFact) throw new Error(`${failedFact.code}: ${failedFact.detail}`);
+            }
+            if (found) {
+              corrupt.push({ path: item.path, detail: `duplicate DailyRecord logical identity also appears at ${found.archive.path}` });
+            } else found = { daily, archive: item };
+          } catch (error) {
+            corrupt.push({
+              path: item.path,
+              detail: `DailyRecord integrity check failed: ${error instanceof Error ? error.message : String(error)}`,
+            });
+          }
+        }
       }
     }
-    return corrupt.length ? { status: 'corrupt', errors: corrupt } : { status: 'missing' };
+    if (corrupt.length) return { status: 'corrupt', errors: corrupt };
+    return found ? { status: 'found', ...found } : { status: 'missing' };
   }
 
   async saveOnce(daily: DailyRecord): Promise<SavedArchiveRecord> {

@@ -16,10 +16,17 @@ import {
   TODAY_STREAMS,
   todayAlgorithms,
 } from '../src/features/today/daily-record.ts';
+import { AlgorithmRegistry } from '../src/domain/algorithm-registry.ts';
 import { validateDailyRecord } from '../src/schemas/validate.ts';
 import { ArchiveRepository } from '../src/archive/repository.ts';
 import { DailyRecordRepository } from '../src/features/today/repository.ts';
 import { PersistentNistCertificateCache } from '../src/features/today/certificate-cache.ts';
+import { sha256Hex } from '../src/lib/hash.js';
+import {
+  dailyDerivedProvenance,
+  readDailyRouteContext,
+  relationsFromDailyRoute,
+} from '../src/features/today/route-context.ts';
 
 const fixtureRoot = new URL('./fixtures/nist/', import.meta.url);
 
@@ -34,6 +41,17 @@ test('HKDF-SHA-256 matches RFC 5869 test case 1', async () => {
     length: 42,
   });
   assert.equal(bytesToHexLower(output), '3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865');
+});
+
+test('HKDF-SHA-256 matches RFC 5869 long and zero-length vectors', async () => {
+  const long = await hkdfSha256(hexToBytesStrict(Array.from({ length: 80 }, (_, index) => index.toString(16).padStart(2, '0')).join('')), {
+    salt: hexToBytesStrict(Array.from({ length: 80 }, (_, index) => (index + 0x60).toString(16).padStart(2, '0')).join('')),
+    info: hexToBytesStrict(Array.from({ length: 80 }, (_, index) => (index + 0xb0).toString(16).padStart(2, '0')).join('')),
+    length: 82,
+  });
+  assert.equal(bytesToHexLower(long), 'b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c59045a99cac7827271cb41c65e590e09da3275600c2f09b8367793a9aca3db71cc30c58179ec3e87c14c01d5c1f3434f1d87');
+  const empty = await hkdfSha256(hexToBytesStrict('0b'.repeat(22)), { length: 42 });
+  assert.equal(bytesToHexLower(empty), '8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8');
 });
 
 test('HKDF validates length and byte boundaries', async () => {
@@ -106,6 +124,30 @@ test('day adapter rejects a valid pulse outside the requested local day and does
   assert.equal(calls, 1);
 });
 
+test('day adapter maps a missing pulse distinctly and verification separates refetch and link mismatches', async () => {
+  const missing = new NistBeaconClient({
+    readText: async () => { throw Object.assign(new Error('not found'), { status: 404 }); },
+  });
+  await assert.rejects(missing.fetchDay(localDayBounds('2026-07-13', 'UTC')), (error) => error.code === 'no-pulse');
+
+  const source = JSON.parse(await fixture('chain-1-pulse-220394.json'));
+  const pulse = decodeNistPulseJson(JSON.stringify(source));
+  const pem = await fixture('certificate-5501e3d7.pem');
+  const changed = structuredClone(source);
+  changed.pulse.statusCode = 7;
+  const refetchClient = new NistBeaconClient({ readText: async () => JSON.stringify(changed) });
+  const refetch = await refetchClient.verifyStored(pulse, pem, { liveRefetch: true });
+  assert.equal(refetch.output_hash.status, 'verified');
+  assert.equal(refetch.signature.status, 'verified');
+  assert.equal(refetch.live_refetch.code, 'refetch-mismatch');
+
+  const linkClient = new NistBeaconClient({ readText: async () => JSON.stringify(source) });
+  const links = await linkClient.verifyStored(pulse, pem, { adjacentLinks: true });
+  assert.equal(links.output_hash.status, 'verified');
+  assert.equal(links.signature.status, 'verified');
+  assert.equal(links.adjacent_links.code, 'link-mismatch');
+});
+
 test('DailyRecord v1 derives nine unique independent streams and replays exactly', async () => {
   const record = await createDailyRecord({
     localDate: '2024-03-10',
@@ -125,6 +167,18 @@ test('DailyRecord v1 derives nine unique independent streams and replays exactly
   assert.deepEqual(await replayDailyRecord(record), record.outputs);
   assert.equal(todayAlgorithms.has('sortilune.today', 1), true);
   await assert.rejects(todayAlgorithms.replay('sortilune.today', 2, {}), /unsupported algorithm/);
+});
+
+test('algorithm registry keeps a future Today version beside replayable v1', async () => {
+  const registry = new AlgorithmRegistry()
+    .register({ id: 'sortilune.today', version: 1, replay: ({ value }) => `v1:${value}` })
+    .register({ id: 'sortilune.today', version: 2, replay: ({ value }) => `v2:${value}` });
+  assert.deepEqual(registry.list(), [
+    { id: 'sortilune.today', version: 1 },
+    { id: 'sortilune.today', version: 2 },
+  ]);
+  assert.equal(await registry.replay('sortilune.today', 1, { value: 'kept' }), 'v1:kept');
+  assert.equal(await registry.replay('sortilune.today', 2, { value: 'new' }), 'v2:new');
 });
 
 test('deterministic identity and outputs ignore presentation locale but include zone and edition', async () => {
@@ -151,6 +205,31 @@ test('deterministic identity and outputs ignore presentation locale but include 
   assert.notEqual(otherZone.id, first.id);
 });
 
+test('DailyRecord v1 golden vectors survive DST, zones, dates, and Unicode presentation locales', async () => {
+  const vectors = JSON.parse(await readFile(new URL('./fixtures/today/golden-v1.json', import.meta.url), 'utf8'));
+  const locales = ['en-US', 'ar-EG-u-nu-arab', 'ja-JP-u-ca-japanese', 'tr-TR'];
+  for (const vector of vectors) {
+    let baseline;
+    for (const locale of locales) {
+      new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: vector.time_zone }).format(new Date(vector.generated_at));
+      const record = await createDailyRecord({
+        localDate: vector.local_date,
+        timeZone: vector.time_zone,
+        source: {
+          kind: 'local',
+          rootValue: hexToBytesStrict(vector.seed_hex, 64),
+          generatedAt: vector.generated_at,
+        },
+      });
+      assert.equal(record.id, vector.expected_id, `${vector.name} ID under ${locale}`);
+      assert.equal(await sha256Hex(JSON.stringify(record.derivation.streams)), vector.expected_streams_sha256, `${vector.name} streams under ${locale}`);
+      assert.equal(await sha256Hex(JSON.stringify(record.outputs)), vector.expected_outputs_sha256, `${vector.name} outputs under ${locale}`);
+      baseline ??= record.outputs;
+      assert.deepEqual(record.outputs, baseline, `${vector.name} locale independence`);
+    }
+  }
+});
+
 test('strict day fetch verifies and caches the official pulse while offline refetch remains unknown', async () => {
   const pulseText = await fixture('chain-1-pulse-220394.json');
   const pem = await fixture('certificate-5501e3d7.pem');
@@ -167,6 +246,13 @@ test('strict day fetch verifies and caches the official pulse while offline refe
   assert.equal(day.verification.signature.status, 'verified');
   assert.equal(calls.length, 2);
   assert.equal(await cache.get(day.pulse.certificateId), pem);
+  const daily = await createDailyRecord({ localDate: '2018-12-26', timeZone: 'UTC', source: { kind: 'nist', value: day } });
+  assert.equal(daily.source.root_value, day.pulse.outputValue);
+  await assert.rejects(createDailyRecord({
+    localDate: '2018-12-26',
+    timeZone: 'UTC',
+    source: { kind: 'nist', value: { ...day, requestedEpochMs: day.requestedEpochMs + 1 } },
+  }), /request epoch/);
 
   const offline = new NistBeaconClient({ cache, readText: async () => { throw new Error('offline'); } });
   const verification = await offline.verifyStored(day.pulse, pem, { liveRefetch: true });
@@ -211,6 +297,86 @@ test('DailyRecord repository archives one immutable envelope and reopens without
   const again = await repository.saveOnce(daily);
   assert.equal(again.path, first.path);
   assert.equal(transport.batchWrites, 1);
+
+  const competing = await createDailyRecord({
+    localDate: '2026-07-13',
+    timeZone: 'America/Chihuahua',
+    source: {
+      kind: 'local',
+      rootValue: new Uint8Array(64).fill(8),
+      generatedAt: '2026-07-13T06:01:00.000Z',
+    },
+  });
+  const winner = await repository.saveOnce(competing);
+  assert.deepEqual(winner.record.payload, daily);
+  assert.equal(transport.batchWrites, 1);
+});
+
+test('DailyRecord repository fails closed when the payload identity is corrupted', async () => {
+  const transport = new TodayMemoryTransport();
+  const repository = new DailyRecordRepository(new ArchiveRepository(transport));
+  const daily = await createDailyRecord({
+    localDate: '2026-07-13',
+    timeZone: 'America/Chihuahua',
+    source: {
+      kind: 'local',
+      rootValue: new Uint8Array(64).fill(9),
+      generatedAt: '2026-07-13T06:00:00.000Z',
+    },
+  });
+  const saved = await repository.saveOnce(daily);
+  const envelope = JSON.parse(await transport.readText(saved.path));
+  envelope.payload.id = '11111111-1111-4111-8111-111111111111';
+  transport.files.set(saved.path, new TextEncoder().encode(JSON.stringify(envelope)));
+  const result = await repository.find(daily.local_date, daily.time_zone, daily.edition, 'local');
+  assert.equal(result.status, 'corrupt');
+  assert.match(result.errors[0].detail, /deterministic archive identity/);
+});
+
+test('DailyRecord repository rejects schema-valid output tampering and duplicate logical identities', async () => {
+  const transport = new TodayMemoryTransport();
+  const repository = new DailyRecordRepository(new ArchiveRepository(transport));
+  const daily = await createDailyRecord({
+    localDate: '2026-07-13',
+    timeZone: 'America/Chihuahua',
+    source: {
+      kind: 'local',
+      rootValue: new Uint8Array(64).fill(10),
+      generatedAt: '2026-07-13T06:00:00.000Z',
+    },
+  });
+  const saved = await repository.saveOnce(daily);
+  const envelope = JSON.parse(await transport.readText(saved.path));
+  envelope.payload.outputs.diary.number = envelope.payload.outputs.diary.number === 100 ? 99 : 100;
+  assert.equal(validateDailyRecord(envelope.payload), true);
+  transport.files.set(saved.path, new TextEncoder().encode(JSON.stringify(envelope)));
+  const tampered = await repository.find(daily.local_date, daily.time_zone, daily.edition, 'local');
+  assert.equal(tampered.status, 'corrupt');
+  assert.match(tampered.errors[0].detail, /outputs do not replay/);
+
+  transport.files.set(saved.path, new TextEncoder().encode(JSON.stringify({ ...envelope, payload: daily })));
+  const duplicatePath = saved.path.replace('.json', '-duplicate.json');
+  transport.files.set(duplicatePath, new TextEncoder().encode(JSON.stringify({ ...envelope, payload: daily })));
+  const duplicate = await repository.find(daily.local_date, daily.time_zone, daily.edition, 'local');
+  assert.equal(duplicate.status, 'corrupt');
+  assert.match(duplicate.errors[0].detail, /duplicate DailyRecord/);
+});
+
+test('Today route context produces bounded derived provenance and daily/project relations', () => {
+  const route = {
+    destination: 'oracle',
+    params: {
+      daily_record_id: '11111111-1111-4111-8111-111111111111',
+      project_id: '22222222-2222-4222-8222-222222222222',
+      daily_stream: 'oracle',
+    },
+  };
+  assert.equal(readDailyRouteContext(route).dailyRecordId, route.params.daily_record_id);
+  assert.deepEqual(relationsFromDailyRoute(route).map((relation) => relation.kind), ['daily-record', 'project']);
+  const provenance = dailyDerivedProvenance(route, '00'.repeat(64), 'Oracle');
+  assert.equal(provenance.source_id, 'daily-record');
+  assert.equal(provenance.extra.daily_record_id, route.params.daily_record_id);
+  assert.equal(readDailyRouteContext({ destination: 'oracle', params: { daily_record_id: '../bad' } }), null);
 });
 
 class TodayMemoryTransport {

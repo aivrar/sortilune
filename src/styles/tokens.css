@@ -142,6 +142,7 @@
 [data-chamber='canvas'] { --chamber-accent: #9e9bdb; --chamber-accent-soft: rgba(158, 155, 219, 0.15); --chamber-line-style: double; }
 [data-chamber='symphony'] { --chamber-accent: #78b9a5; --chamber-accent-soft: rgba(120, 185, 165, 0.15); --chamber-line-style: dashed; }
 [data-chamber='beacon'] { --chamber-accent: #80b8dc; --chamber-accent-soft: rgba(128, 184, 220, 0.15); --chamber-line-style: dotted; }
+[data-chamber='today'] { --chamber-accent: #d4a574; --chamber-accent-soft: rgba(212, 165, 116, 0.16); --chamber-line-style: solid; }
 
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='allow']) {

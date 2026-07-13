@@ -197,6 +197,44 @@ export class Engine {
     }
   }
 
+  /** Play a bounded deterministic motif supplied by Today. */
+  playMotif({ tempo = 68, notes = [], durations = [] } = {}) {
+    if (!this.running || !this.ctx || !this.bus) return false;
+    if (
+      !Number.isSafeInteger(tempo)
+      || tempo < 54
+      || tempo > 84
+      || !Array.isArray(notes)
+      || notes.length !== 8
+      || notes.some((note) => !Number.isSafeInteger(note) || note < 0 || note > 127)
+      || !Array.isArray(durations)
+      || durations.length !== 8
+      || durations.some((duration) => !Number.isSafeInteger(duration) || duration < 1 || duration > 4)
+    ) return false;
+
+    const ctx = this.ctx;
+    const beatSeconds = 60 / tempo;
+    let cursor = ctx.currentTime + 0.04;
+    for (let index = 0; index < notes.length; index++) {
+      const frequency = 440 * Math.pow(2, (notes[index] - 69) / 12);
+      const duration = durations[index] * beatSeconds;
+      const oscillator = ctx.createOscillator();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      oscillator.connect(gain);
+      gain.connect(this.bus);
+      gain.gain.setValueAtTime(0, cursor);
+      gain.gain.linearRampToValueAtTime(0.055, cursor + Math.min(0.08, duration / 4));
+      gain.gain.exponentialRampToValueAtTime(0.0001, cursor + Math.max(0.12, duration - 0.02));
+      oscillator.start(cursor);
+      oscillator.stop(cursor + duration);
+      cursor += duration;
+    }
+    return true;
+  }
+
   /** Wind modulates pad filter frequency. Wind in m/s. Subtle. */
   setWindLevel(metersPerSec) {
     if (!this.running || !this.padFilter) return;

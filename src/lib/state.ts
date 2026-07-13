@@ -43,6 +43,11 @@ const DEFAULT_STATE: AppState = freezeState({
   reduceMotion: 'system',
 });
 
+const FRESH_STATE: AppState = freezeState({
+  ...DEFAULT_STATE,
+  route: { destination: 'today', params: {} },
+});
+
 type StateListener = (state: AppState, previous: AppState) => void;
 
 let state = loadState();
@@ -107,18 +112,18 @@ export function subscribe(listener: StateListener): () => void {
 function loadState(): AppState {
   try {
     const storage = globalThis.localStorage;
-    if (!storage) return DEFAULT_STATE;
+    if (!storage) return FRESH_STATE;
     const rawV2 = storage.getItem(SETTINGS_KEY);
     if (rawV2) {
       const parsed: unknown = JSON.parse(rawV2);
       if (validateSettingsV2(parsed)) return settingsToState(parsed as SettingsV2);
     }
     const legacyRaw = storage.getItem(LEGACY_KEY);
-    const migrated = migrateSettings(legacyRaw ? JSON.parse(legacyRaw) : null);
+    const migrated = legacyRaw ? migrateSettings(JSON.parse(legacyRaw)) : stateToSettings(FRESH_STATE);
     storage.setItem(SETTINGS_KEY, JSON.stringify(migrated));
     return settingsToState(migrated);
   } catch {
-    return DEFAULT_STATE;
+    return FRESH_STATE;
   }
 }
 

@@ -9,7 +9,7 @@ import entropy from './lib/entropy/index.js';
 import { archiveRepository } from './archive/repository.js';
 import * as settings from './settings/index.js';
 import type { AppContext } from './domain/contracts.js';
-import type { RailMode, ThemeId } from './domain/settings.js';
+import type { RailMode, RouteReference, ThemeId } from './domain/settings.js';
 import { createCommandPalette, type CommandPaletteController } from './ui/command-palette.js';
 
 if (import.meta.env.MODE === 'wdio') await import('@wdio/tauri-plugin');
@@ -26,6 +26,7 @@ let railToggle: HTMLButtonElement | null = null;
 let commandPalette: CommandPaletteController | null = null;
 let starfieldRunning = false;
 const compactRailQuery = window.matchMedia('(max-width: 1007px), (max-height: 800px) and (max-width: 1199px)');
+const forcedCompactRailQuery = window.matchMedia('(max-width: 640px)');
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function dotIcon(path: string, extra?: string): string {
@@ -128,7 +129,7 @@ function handleRailKey(event: KeyboardEvent): void {
 }
 
 function toggleRail(): void {
-  if (isLargeText()) return;
+  if (isLargeText() || forcedCompactRailQuery.matches) return;
   const next: RailMode = isRailCompact() ? 'expanded' : 'compact';
   setState({ railMode: next });
   refreshRailMode();
@@ -138,13 +139,15 @@ function refreshRailMode(): void {
   if (!shellElement) return;
   refreshTextScaleMode();
   const mode = getState().railMode;
-  shellElement.dataset.railMode = mode;
+  const forcedCompact = forcedCompactRailQuery.matches;
+  shellElement.dataset.railMode = forcedCompact ? 'compact' : mode;
   if (railToggle) {
     const compact = isRailCompact();
     const largeText = isLargeText();
-    railToggle.disabled = largeText;
+    railToggle.disabled = largeText || forcedCompact;
     railToggle.setAttribute('aria-label', largeText
       ? 'Navigation remains compact at large text sizes'
+      : forcedCompact ? 'Navigation remains compact in this narrow window'
       : compact ? 'Expand navigation rail' : 'Compact navigation rail');
     railToggle.setAttribute('aria-expanded', String(!compact));
     railToggle.querySelector('span')!.textContent = compact ? '›' : '‹';
@@ -158,7 +161,8 @@ function refreshTextScaleMode(): void {
 
 function isRailCompact(): boolean {
   const mode = getState().railMode;
-  return isLargeText() || mode === 'compact' || (mode === 'auto' && compactRailQuery.matches);
+  return isLargeText() || forcedCompactRailQuery.matches || mode === 'compact'
+    || (mode === 'auto' && compactRailQuery.matches);
 }
 
 function isLargeText(): boolean {
@@ -223,9 +227,9 @@ function previewNavigation(event: Event): void {
   if (typeof destination === 'string' && NAVIGATION_BY_ID.has(destination)) applyNavigationContext(destination);
 }
 
-async function go(destination: string): Promise<void> {
+async function go(destination: string | RouteReference, params: Record<string, string> = {}): Promise<void> {
   try {
-    await nav.go(destination);
+    await nav.go(destination, params);
   } catch (error) {
     console.error('Failed to navigate to destination', destination, error);
   }
@@ -302,6 +306,7 @@ async function init(): Promise<void> {
     if (state.starfield !== previous.starfield || state.reduceMotion !== previous.reduceMotion) applyAccessibility();
   });
   compactRailQuery.addEventListener('change', refreshRailMode);
+  forcedCompactRailQuery.addEventListener('change', refreshRailMode);
   reducedMotionQuery.addEventListener('change', applyAccessibility);
   window.addEventListener('resize', refreshRailMode);
 }

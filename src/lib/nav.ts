@@ -4,7 +4,7 @@ import { getState, setState } from './state.js';
 import { RouteRegistry, type RouteModule } from './routes.js';
 
 export const routes = new RouteRegistry()
-  .register({ id: 'today', kind: 'workspace', load: () => import('../features/placeholders/index.js') })
+  .register({ id: 'today', kind: 'workspace', load: () => import('../features/today/index.js') })
   .register({ id: 'oracle', kind: 'chamber', load: () => import('../chambers/oracle/index.js') })
   .register({ id: 'decider', kind: 'chamber', load: () => import('../chambers/decider/index.js') })
   .register({ id: 'diary', kind: 'chamber', load: () => import('../chambers/diary/index.js') })

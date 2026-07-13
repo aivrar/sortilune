@@ -17,6 +17,34 @@
   grid-template-columns: 1.4fr 1fr;
   gap: var(--space-5);
 }
+
+.symphony-daily-motif {
+  max-width: 1150px;
+  margin: 0 auto var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(220px, 1.3fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+  border-style: dashed;
+}
+.symphony-daily-motif h2 { margin: 0; }
+.symphony-motif-notes {
+  min-height: 74px;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+.symphony-motif-notes span {
+  display: block;
+  min-width: 10px;
+  max-width: 28px;
+  border-radius: 999px 999px 3px 3px;
+  background: var(--chamber-accent);
+  opacity: 0.72;
+}
+@media (max-width: 760px) {
+  .symphony-daily-motif { grid-template-columns: 1fr; }
+}
 .symphony-controls { align-self: start; }
 @media (max-width: 1000px) { .symphony-body { grid-template-columns: 1fr; } }
 

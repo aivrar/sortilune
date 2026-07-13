@@ -1,6 +1,6 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phases 0–2 are complete and Phase 3 is next
+Status: execution in progress; Phases 0–3 are complete and Phase 4 is next
 
 Prepared: 2026-07-10
 
@@ -198,37 +198,37 @@ Objective: make Today the stable recurring entry point that composes existing ca
 
 ### Tasks: deterministic daily domain
 
-- [ ] P3-01 Add a NIST pulse-by-time/next adapter with timeout, bounded decoding, supported-version/cipher-suite checks, strict source semantics, and recorded request timestamp.
-- [ ] P3-02 Implement HKDF-SHA-256 derivation with versioned info labels and RFC 5869 test vectors.
-- [ ] P3-03 Define DailyRecord schema and algorithm registry.
-- [ ] P3-04 Derive independent streams for Oracle card, Constraint, Diary prompt/word/number/color/direction, Canvas miniature, and Symphony motif.
-- [ ] P3-05 Add golden vectors covering multiple dates, time zones, DST transitions, and Unicode locale settings.
-- [ ] P3-06 Ensure locale formatting never changes deterministic IDs or selections.
-- [ ] P3-07 Reject a time/next response outside `[requested local midnight, next local midnight)`; expose no-pulse-for-day instead of borrowing a later day's pulse.
-- [ ] P3-08 Implement versioned NISTIR 8213 output-value, certificate-digest, and pulse-signature verification with official pulse/certificate fixtures; cache public certificates by digest for offline verification.
-- [ ] P3-09 Model schema validation, output hash, signature, live refetch, and optional adjacent-chain-link checks as independent verification states.
+- [x] P3-01 Add a NIST pulse-by-time/next adapter with timeout, bounded decoding, supported-version/cipher-suite checks, strict source semantics, and recorded request timestamp.
+- [x] P3-02 Implement HKDF-SHA-256 derivation with versioned info labels and RFC 5869 test vectors.
+- [x] P3-03 Define DailyRecord schema and algorithm registry.
+- [x] P3-04 Derive independent streams for Oracle card, Constraint, Diary prompt/word/number/color/direction, Canvas miniature, and Symphony motif.
+- [x] P3-05 Add golden vectors covering multiple dates, time zones, DST transitions, and Unicode locale settings.
+- [x] P3-06 Ensure locale formatting never changes deterministic IDs or selections.
+- [x] P3-07 Reject a time/next response outside `[requested local midnight, next local midnight)`; expose no-pulse-for-day instead of borrowing a later day's pulse.
+- [x] P3-08 Implement versioned NISTIR 8213 output-value, certificate-digest, and pulse-signature verification with official pulse/certificate fixtures; cache public certificates by digest for offline verification.
+- [x] P3-09 Model schema validation, output hash, signature, live refetch, and optional adjacent-chain-link checks as independent verification states.
 
 ### Tasks: Today experience
 
-- [ ] P3-10 Add Today as the default destination for new installations; preserve the current chamber for upgraded installations until the user chooses Today.
-- [ ] P3-11 Build loading, NIST unavailable, existing day, new day, local fallback, alternate edition, and corrupted-record states.
-- [ ] P3-12 Present the daily constellation as one composition rather than six unrelated cards.
-- [ ] P3-13 Add Open in chamber actions that pass explicit derived input and DailyRecord relation through route context.
-- [ ] P3-14 Archive the DailyRecord once; do not create separate chamber records until the user acts in those chambers.
-- [ ] P3-15 Link resulting chamber records back to the DailyRecord and project if present.
-- [ ] P3-16 Add evening reflection entry point without streak pressure or shame language.
-- [ ] P3-17 Add shareable/exportable Today receipt data, but defer final document export rendering to Phase 11.
+- [x] P3-10 Add Today as the default destination for new installations; preserve the current chamber for upgraded installations until the user chooses Today.
+- [x] P3-11 Build loading, NIST unavailable, existing day, new day, local fallback, alternate edition, and corrupted-record states.
+- [x] P3-12 Present the daily constellation as one composition rather than six unrelated cards.
+- [x] P3-13 Add Open in chamber actions that pass explicit derived input and DailyRecord relation through route context.
+- [x] P3-14 Archive the DailyRecord once; do not create separate chamber records until the user acts in those chambers.
+- [x] P3-15 Link resulting chamber records back to the DailyRecord and project if present.
+- [x] P3-16 Add evening reflection entry point without streak pressure or shame language.
+- [x] P3-17 Add shareable/exportable Today receipt data, but defer final document export rendering to Phase 11.
 
 ### Verification
 
-- [ ] The same DailyRecord input reproduces the same outputs across app restarts and supported OSes.
-- [ ] Reopening a day never consumes new entropy or mutates the first edition.
-- [ ] Strict NIST failure never silently creates a system-random day.
-- [ ] Unsupported formats, out-of-day pulses, certificate mismatches, invalid signatures, and changed refetch responses each fail closed with distinct diagnostics.
-- [ ] A cryptographically verified cached record remains verifiable offline while live-refetch state becomes unknown, never falsely failed or verified.
-- [ ] Local fallback is visually and structurally distinct.
-- [ ] A future algorithm version can coexist with and replay v1.
-- [ ] All Today flows pass keyboard, screen-reader, offline, timeout, and corruption tests.
+- [x] The same DailyRecord input reproduces the same outputs across app restarts and supported OSes.
+- [x] Reopening a day never consumes new entropy or mutates the first edition.
+- [x] Strict NIST failure never silently creates a system-random day.
+- [x] Unsupported formats, out-of-day pulses, certificate mismatches, invalid signatures, and changed refetch responses each fail closed with distinct diagnostics.
+- [x] A cryptographically verified cached record remains verifiable offline while live-refetch state becomes unknown, never falsely failed or verified.
+- [x] Local fallback is visually and structurally distinct.
+- [x] A future algorithm version can coexist with and replay v1.
+- [x] All Today flows pass keyboard, screen-reader, offline, timeout, and corruption tests.
 
 ### Exit gate
 
