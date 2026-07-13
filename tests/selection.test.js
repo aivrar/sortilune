@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { weightedIndex } from '../src/chambers/decider/index.js';
+import { decisionVerificationHash, weightedIndex } from '../src/chambers/decider/index.js';
 import { selectSpreadIndices, spreadSelectionByteCount } from '../src/chambers/oracle/selection.js';
 
 test('Oracle spread selection produces unique in-range cards from one entropy block', () => {
@@ -26,4 +26,36 @@ test('weighted decision tickets map to cumulative option ranges without expansio
   assert.equal(weightedIndex(options, 4), 2);
   assert.equal(weightedIndex(options, 6), 2);
   assert.throws(() => weightedIndex(options, 7), /outside/);
+});
+
+test('Decider receipt hash commits every decision and provenance input', async () => {
+  const decision = {
+    verification_algorithm: 'sha256:sortilune-decider-receipt-v2',
+    question: 'Which path?',
+    options: [{ text: 'A', weight: 1 }, { text: 'B', weight: 1 }],
+    chosen: 'A',
+    chosen_index: 0,
+    stakes: 'casual',
+    weighted: true,
+    requested_source: 'preferred',
+    source: 'system',
+    drawn_at: '2026-07-13T00:00:00.000Z',
+    provenance: {
+      source_id: 'system',
+      fetched_at: '2026-07-13T00:00:00.000Z',
+      raw: '00'.repeat(64),
+      signature: null,
+    },
+  };
+  const baseline = await decisionVerificationHash(decision);
+  for (const mutation of [
+    { weighted: false },
+    { requested_source: 'system' },
+    { stakes: 'high' },
+    { chosen_index: 1 },
+    { provenance: { ...decision.provenance, raw: '01'.repeat(64) } },
+    { rerolled_from: { id: 'prior', chosen: 'B', drawn_at: '2026-07-12T00:00:00.000Z' } },
+  ]) {
+    assert.notEqual(await decisionVerificationHash({ ...decision, ...mutation }), baseline);
+  }
 });

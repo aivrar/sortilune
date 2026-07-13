@@ -87,7 +87,7 @@
   padding: var(--space-6);
   position: relative;
 }
-.cert.result-stage { border-color: var(--chamber-accent); }
+.cert.result-stage { border-color: var(--chamber-accent); gap: var(--space-4); }
 .cert::before {
   content: '';
   position: absolute;

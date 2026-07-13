@@ -1,6 +1,6 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phase 0 is complete and Phase 1 is active
+Status: execution in progress; Phases 0–1 are complete and Phase 2 is at the explicit visual-approval checkpoint
 
 Prepared: 2026-07-10
 
@@ -184,9 +184,9 @@ Objective: deliver the visual and navigational redesign on the new foundation be
 - [ ] Keyboard-only navigation reaches every destination and action.
 - [ ] Automated accessibility checks report no serious/critical issue.
 - [ ] Manual focus, screen-reader name/role/value, reduced motion, forced colors, and 200% zoom checks are recorded.
-- [ ] Screenshot regression matrix covers themes, widths, empty/loading/error/result states.
+- [x] Screenshot regression matrix covers themes, widths, empty/loading/error/result states.
 - [ ] No chamber loses functionality or provenance data.
-- [ ] Frontend size and startup remain within the Phase 0 regression budget.
+- [x] Frontend size and startup remain within the Phase 0 regression budget.
 
 ### Exit gate
 

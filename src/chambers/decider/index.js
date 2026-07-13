@@ -13,6 +13,8 @@ import { buildProvenance, toast } from '../lottery/_shared.js';
 import { exportDecisionReceipt } from './certificate.js';
 import { ActionBar, ResultStage } from '../../ui/primitives.js';
 
+const DECISION_HASH_ALGORITHM = 'sha256:sortilune-decider-receipt-v2';
+
 const meta = CHAMBER_BY_ID['decider'];
 export const id = 'decider';
 export const displayName = meta.displayName;
@@ -120,7 +122,7 @@ function render(rootEl) {
         class: 'btn btn-primary btn-big',
         onclick: () => decide(rootEl),
         disabled: _deciding,
-      }, [_deciding ? 'deciding…' : (_last ? 'Decide again' : 'Decide')]),
+      }, [_deciding ? 'deciding…' : (_last ? 'Apply changes & decide' : 'Decide')]),
     ]),
   ]);
 
@@ -179,13 +181,14 @@ function buildEmptyResult() {
   ]);
 }
 
-async function decide(rootEl) {
+async function decide(rootEl, suppliedInput = null) {
   if (_deciding) return;
   const context = _ctx;
   if (!context?.entropy || !context?.archive) { toast('Decision services are unavailable', 'danger'); return; }
-  const opts = _options.filter((o) => o.text.trim());
+  const input = suppliedInput || currentDecisionInput();
+  const opts = input.options.filter((option) => option.text.trim());
   if (opts.length < 2) { toast('Need at least 2 options', 'danger'); return; }
-  if (!_question.trim()) { toast('Add a question first', 'danger'); return; }
+  if (!input.question.trim()) { toast('Add a question first', 'danger'); return; }
 
   _deciding = true;
   render(rootEl);
@@ -208,10 +211,10 @@ async function decide(rootEl) {
   }
 
   try {
-    const source = _stakes === 'high' ? 'nist-beacon' : _source;
+    const source = input.stakes === 'high' ? 'nist-beacon' : input.source;
     let chosenIdx;
     let result;
-    if (_useWeights) {
+    if (input.useWeights) {
       const totalWeight = opts.reduce((sum, option) => sum + option.weight, 0);
       result = await context.entropy.request({ kind: 'integer', range: [1, totalWeight], source });
       chosenIdx = weightedIndex(opts, result.value);
@@ -221,17 +224,20 @@ async function decide(rootEl) {
     }
     const chosenText = opts[chosenIdx].text;
     const decisionInputs = {
-      question: _question,
-      options: opts.map((o) => ({ text: o.text, weight: _useWeights ? o.weight : 1 })),
+      question: input.question,
+      options: opts.map((o) => ({ text: o.text, weight: input.useWeights ? o.weight : 1 })),
       chosen: chosenText,
       chosen_index: chosenIdx,
-      stakes: _stakes,
+      stakes: input.stakes,
+      weighted: input.useWeights,
+      requested_source: source,
       source: result.provenance.source_id,
       drawn_at: new Date().toISOString(),
       provenance: result.provenance,
       rerolled_from: prior ? decisionRef(prior) : null,
+      verification_algorithm: DECISION_HASH_ALGORITHM,
     };
-    decisionInputs.verification_hash = await deterministicHash(decisionInputs);
+    decisionInputs.verification_hash = await decisionVerificationHash(decisionInputs);
     decisionInputs.id = decisionInputs.verification_hash.slice(0, 12);
     _prior = prior;
     _last = decisionInputs;
@@ -265,6 +271,26 @@ async function decide(rootEl) {
   render(rootEl);
 }
 
+function currentDecisionInput() {
+  return {
+    question: _question,
+    options: _options.map((option) => ({ ...option })),
+    stakes: _stakes,
+    source: _source,
+    useWeights: _useWeights,
+  };
+}
+
+function repeatedDecisionInput(decision) {
+  return {
+    question: decision.question,
+    options: decision.options.map((option) => ({ ...option })),
+    stakes: decision.stakes,
+    source: decision.requested_source || decision.source,
+    useWeights: decision.weighted ?? decision.options.some((option) => option.weight !== 1),
+  };
+}
+
 export function weightedIndex(options, ticket) {
   if (!Array.isArray(options) || options.length < 1) throw new TypeError('weighted options must be a non-empty array');
   const total = options.reduce((sum, option) => {
@@ -281,8 +307,26 @@ export function weightedIndex(options, ticket) {
   });
 }
 
-async function deterministicHash(d) {
-  const seed = [d.question, JSON.stringify(d.options), d.chosen, d.drawn_at, d.provenance?.raw].join('|');
+export async function decisionVerificationHash(decision) {
+  const seed = JSON.stringify([
+    decision.verification_algorithm || DECISION_HASH_ALGORITHM,
+    decision.question,
+    decision.options.map((option) => [option.text, option.weight]),
+    decision.chosen,
+    decision.chosen_index,
+    decision.stakes,
+    Boolean(decision.weighted),
+    decision.requested_source,
+    decision.source,
+    decision.drawn_at,
+    decision.provenance?.source_id,
+    decision.provenance?.fetched_at,
+    decision.provenance?.raw,
+    decision.provenance?.signature ?? null,
+    decision.rerolled_from
+      ? [decision.rerolled_from.id, decision.rerolled_from.chosen, decision.rerolled_from.drawn_at]
+      : null,
+  ]);
   return sha256Hex(seed);
 }
 
@@ -307,6 +351,7 @@ function buildResultPanel(decision, prior, rootEl) {
     h('details', { class: 'decider-receipt-details' }, [
       h('summary', null, ['Decision details']),
       h('div', { class: 'decider-receipt-details-body' }, [
+        decision.weighted ? h('p', { class: 'small muted decider-allocation' }, ['Weighted allocation']) : null,
         h('div', { class: 'label' }, ['Options']),
         h('ul', { class: 'cert-options' },
           decision.options.map((o, index) => h('li', {
@@ -334,7 +379,12 @@ function buildResultPanel(decision, prior, rootEl) {
         onclick: () => saveDecision(decision, prior),
       }, ['Save'])],
       secondary: [
-        h('button', { class: 'btn', disabled: _deciding, onclick: () => decide(rootEl) }, [_deciding ? 'Repeating…' : 'Repeat']),
+        h('button', {
+          class: 'btn',
+          disabled: _deciding,
+          title: 'Repeat this receipt with the same question, options, stakes, and requested source',
+          onclick: () => decide(rootEl, repeatedDecisionInput(decision)),
+        }, [_deciding ? 'Repeating…' : 'Repeat']),
         h('button', { class: 'btn', disabled: _deciding, onclick: () => exportReceipt(decision) }, ['Export']),
         h('button', {
           class: 'btn btn-ghost',

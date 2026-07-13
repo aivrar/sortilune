@@ -124,6 +124,7 @@ export function renderDecisionReceipt(decision) {
   const provLines = [
     `decision_id     ${decision.id || ''}`,
     `receipt_hash    ${shortHash(decision.verification_hash || '', 24)}`,
+    `hash_algorithm  ${decision.verification_algorithm || 'legacy'}`,
     `source          ${decision.provenance?.source_id || ''}`,
     `fetched_at      ${decision.provenance?.fetched_at || ''}`,
     `raw             ${shortHash(decision.provenance?.raw || '', 24)}`,

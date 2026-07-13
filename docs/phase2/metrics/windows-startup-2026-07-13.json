@@ -1,0 +1,51 @@
+{
+  "schema": "sortilune.startup-measurement",
+  "schema_version": 2,
+  "measured_at_utc": "2026-07-13T12:23:14.7080390Z",
+  "executable": "E:\\Sortilune\\src-tauri\\target\\release\\sortilune.exe",
+  "executable_bytes": 6457856,
+  "timeout_seconds": 15,
+  "idle_seconds": 3,
+  "samples": [
+    {
+      "sample": 1,
+      "classification": "first-in-series",
+      "process_to_window_ms": 242.6,
+      "working_set_bytes": 22368256,
+      "private_memory_bytes": 5820416
+    },
+    {
+      "sample": 2,
+      "classification": "warm",
+      "process_to_window_ms": 109.36,
+      "working_set_bytes": 22339584,
+      "private_memory_bytes": 5722112
+    },
+    {
+      "sample": 3,
+      "classification": "warm",
+      "process_to_window_ms": 104.31,
+      "working_set_bytes": 22450176,
+      "private_memory_bytes": 5804032
+    },
+    {
+      "sample": 4,
+      "classification": "warm",
+      "process_to_window_ms": 87.93,
+      "working_set_bytes": 22302720,
+      "private_memory_bytes": 5632000
+    },
+    {
+      "sample": 5,
+      "classification": "warm",
+      "process_to_window_ms": 126.26,
+      "working_set_bytes": 22454272,
+      "private_memory_bytes": 5836800
+    }
+  ],
+  "warm_process_to_window_average_ms": 106.96,
+  "warm_process_to_window_max_ms": 126.26,
+  "idle_working_set_average_bytes": 22383002,
+  "idle_private_memory_average_bytes": 5763072,
+  "measurement_semantics": "Process start until MainWindowHandle became non-zero; memory sampled after 3 idle seconds. This is not a visual-ready metric."
+}

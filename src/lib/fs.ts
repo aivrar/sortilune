@@ -7,7 +7,15 @@
  * Read probes degrade safely outside Tauri; writes report an explicit error.
  */
 
-type FileSystemModule = typeof import('@tauri-apps/plugin-fs');
+import {
+  BaseDirectory,
+  exists as fsExists,
+  readDir,
+  readTextFile,
+  type DirEntry,
+} from '@tauri-apps/plugin-fs';
+import { invoke } from '@tauri-apps/api/core';
+
 type ArchiveBatchFile = { rel: string; bytes: Uint8Array };
 
 declare global {
@@ -16,23 +24,8 @@ declare global {
   }
 }
 
-let _fs: FileSystemModule | false | null = null;
-let _baseDir: FileSystemModule['BaseDirectory'][keyof FileSystemModule['BaseDirectory']] | null = null;
-
-async function getFS(): Promise<FileSystemModule | false> {
-  if (_fs !== null) return _fs;
-  try {
-    if (window.__TAURI_INTERNALS__) {
-      const mod = await import('@tauri-apps/plugin-fs');
-      _fs = mod;
-      _baseDir = mod.BaseDirectory.AppData;
-    } else {
-      _fs = false; // mark "no fs"
-    }
-  } catch {
-    _fs = false;
-  }
-  return _fs;
+function fsAvailable(): boolean {
+  return Boolean(window.__TAURI_INTERNALS__);
 }
 
 export async function writeText(rel: string, text: string): Promise<string> {
@@ -47,7 +40,6 @@ export async function writeBytes(rel: string, bytes: Uint8Array): Promise<string
   if (!window.__TAURI_INTERNALS__) {
     throw new Error('Archive storage is available only in the desktop build');
   }
-  const { invoke } = await import('@tauri-apps/api/core');
   return invoke<string>('write_archive', { rel, bytes: Array.from(bytes) });
 }
 
@@ -56,16 +48,14 @@ export async function writeBatch(files: ArchiveBatchFile[]): Promise<string[]> {
     throw new Error('Archive storage is available only in the desktop build');
   }
   if (!Array.isArray(files) || files.length === 0) throw new TypeError('archive batch must contain files');
-  const { invoke } = await import('@tauri-apps/api/core');
   return invoke<string[]>('write_archive_batch', {
     files: files.map(({ rel, bytes }) => ({ rel, bytes: Array.from(bytes) })),
   });
 }
 
 export async function readText(rel: string): Promise<string | null> {
-  const fs = await getFS();
-  if (!fs) return null;
-  return await fs.readTextFile(rel, { baseDir: _baseDir! });
+  if (!fsAvailable()) return null;
+  return readTextFile(rel, { baseDir: BaseDirectory.AppData });
 }
 
 export async function readJSON(rel: string): Promise<unknown | null> {
@@ -74,21 +64,19 @@ export async function readJSON(rel: string): Promise<unknown | null> {
   return JSON.parse(txt);
 }
 
-export async function listDir(rel: string): Promise<Awaited<ReturnType<FileSystemModule['readDir']>>> {
-  const fs = await getFS();
-  if (!fs) return [];
+export async function listDir(rel: string): Promise<DirEntry[]> {
+  if (!fsAvailable()) return [];
   try {
-    return await fs.readDir(rel, { baseDir: _baseDir! });
+    return await readDir(rel, { baseDir: BaseDirectory.AppData });
   } catch {
     return [];
   }
 }
 
 export async function exists(rel: string): Promise<boolean> {
-  const fs = await getFS();
-  if (!fs) return false;
+  if (!fsAvailable()) return false;
   try {
-    return await fs.exists(rel, { baseDir: _baseDir! });
+    return await fsExists(rel, { baseDir: BaseDirectory.AppData });
   } catch {
     return false;
   }
@@ -99,13 +87,12 @@ export async function archiveRoot(): Promise<'archive'> {
 }
 
 export async function isAvailable(): Promise<boolean> {
-  return !!(await getFS());
+  return fsAvailable();
 }
 
 export async function revealArchive(): Promise<string> {
   if (!window.__TAURI_INTERNALS__) {
     throw new Error('The archive folder can be opened only in the desktop build');
   }
-  const { invoke } = await import('@tauri-apps/api/core');
   return invoke<string>('reveal_archive');
 }

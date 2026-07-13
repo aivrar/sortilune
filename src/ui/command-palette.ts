@@ -64,6 +64,10 @@ export function createCommandPalette(options: {
 
   const open = () => {
     if (dialog?.element.isConnected) return;
+    // A second aria-modal dialog would make both focus traps and the declared
+    // accessibility tree incorrect. Commands that launch a dialog close this
+    // palette before running, while Ctrl+K inside another dialog is ignored.
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
     const root = document.createElement('div');
     root.className = 'command-palette';
     const helpId = 'command-palette-help';

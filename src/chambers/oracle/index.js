@@ -16,7 +16,7 @@ import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { makeIllustration } from './illustration.js';
 import { selectSpreadIndices, spreadSelectionByteCount } from './selection.js';
-import { ActionBar, ResultStage } from '../../ui/primitives.js';
+import { ActionBar, Dialog, ResultStage } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['oracle'];
 export const id = 'oracle';
@@ -78,7 +78,15 @@ let _drawingStatus = '';
 let _lastDraw = null;
 let _reflection = '';
 let _revealTimer = null;
+let _illustrationDialog = null;
 let _deckCache = {};
+
+const DECK_LOADERS = Object.freeze({
+  tarot: () => import('./decks/generated/tarot.generated.js'),
+  'i-ching': () => import('./decks/generated/i-ching.generated.js'),
+  runes: () => import('./decks/generated/runes.generated.js'),
+  cosmic: () => import('./decks/generated/cosmic.generated.js'),
+});
 
 export async function mount(rootEl, ctx) {
   _ctx = ctx;
@@ -94,13 +102,17 @@ export function unmount() {
     clearTimeout(_revealTimer);
     _revealTimer = null;
   }
+  _illustrationDialog?.close();
+  _illustrationDialog = null;
   _ctx = null;
 }
 
 async function loadDeck(deckId) {
   if (_deckCache[deckId]) return _deckCache[deckId];
   try {
-    const mod = await import(`./decks/${deckId}.json`);
+    const loader = DECK_LOADERS[deckId];
+    if (!loader) throw new RangeError(`unknown built-in deck: ${deckId}`);
+    const mod = await loader();
     const arr = mod.default || mod;
     _deckCache[deckId] = arr;
     return arr;
@@ -333,7 +345,15 @@ function buildCardPanel(c) {
   return h('article', { class: 'oracle-card panel reveal' }, [
     h('div', { class: 'oracle-card-position small muted' }, [c.position]),
     h('div', { class: 'oracle-card-body' }, [
-      h('div', { class: 'oracle-card-art' }, [svg(c.illustration)]),
+      h('button', {
+        class: 'oracle-card-art',
+        type: 'button',
+        'aria-label': `Enlarge illustration for ${cardName(c.card, _lastDraw.deckId)}`,
+        onclick: () => openIllustration(c),
+      }, [
+        svg(c.illustration),
+        h('span', { class: 'oracle-art-expand', 'aria-hidden': 'true' }, ['Enlarge']),
+      ]),
       h('div', { class: 'oracle-card-info' }, [
         h('h2', { class: 'oracle-card-name' }, [cardName(c.card, _lastDraw.deckId)]),
         c.card.keywords ? h('div', { class: 'oracle-card-keywords' }, c.card.keywords.map((k) => h('span', { class: 'badge' }, [k]))) : null,
@@ -342,6 +362,25 @@ function buildCardPanel(c) {
       h('div', { class: 'oracle-card-provenance' }, [buildProvenance(c.provenance)]),
     ]),
   ]);
+}
+
+function openIllustration(drawCard) {
+  const name = cardName(drawCard.card, _lastDraw?.deckId);
+  _illustrationDialog?.close();
+  const dialog = Dialog({
+    title: `${name} illustration`,
+    className: 'oracle-art-dialog',
+    closeLabel: 'Close enlarged illustration',
+    content: [h('figure', { class: 'oracle-art-focus' }, [
+      svg(drawCard.illustration),
+      h('figcaption', null, [name]),
+    ])],
+    onClose: () => {
+      if (_illustrationDialog === dialog) _illustrationDialog = null;
+    },
+  });
+  _illustrationDialog = dialog;
+  dialog.open();
 }
 
 function cardName(card, deckId) {

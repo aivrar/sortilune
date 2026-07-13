@@ -8,8 +8,14 @@ const THEMES = [
   ['cosmic-light', 'light'],
   ['high-contrast', 'contrast'],
 ];
-const EXPECTED_CAPTURE_COUNT = 50;
-const report = { recorded_at: new Date().toISOString(), captures: [] };
+const EXPECTED_CAPTURE_COUNT = 62;
+const report = {
+  schema: 'sortilune.phase2-visual-review',
+  schema_version: 1,
+  expected_capture_count: EXPECTED_CAPTURE_COUNT,
+  recorded_at: new Date().toISOString(),
+  captures: [],
+};
 
 describe('Phase 2 visual approval states', () => {
   before(async () => {
@@ -74,6 +80,10 @@ describe('Phase 2 visual approval states', () => {
     await $('.oracle-draw-btn').click();
     await $('.oracle-result').waitForDisplayed({ timeout: 15_000 });
     await captureThemes('oracle', 'result');
+    await $('.oracle-card-art').click();
+    await $('.oracle-art-dialog [role="dialog"]').waitForDisplayed();
+    await captureThemes('oracle', 'art-focus', { modalCount: 1 });
+    await browser.keys(['Escape']);
     await captureThemes('oracle', 'result-actions', { scrollPosition: 'bottom' });
 
     await navigate('decider');
@@ -99,16 +109,31 @@ describe('Phase 2 visual approval states', () => {
     await $('.empty-state').waitForDisplayed();
     await captureThemes('archive', 'empty');
 
+    const errorReadDirectory = await browser.tauri.mock('plugin:fs|read_dir');
+    await errorReadDirectory.mockImplementation(({ path: archivePath }) => (
+      archivePath === 'archive/oracle'
+        ? [{ name: 'broken-review-fixture.json', isFile: true, isDirectory: false }]
+        : []
+    ));
+    const errorReadText = await browser.tauri.mock('plugin:fs|read_text_file');
+    await errorReadText.mockResolvedValue([123]);
+    await $('button=Reload').click();
+    await $('.archive-warning').waitForDisplayed();
+    await captureThemes('archive', 'error-list');
+    await $('.archive-row').click();
+    await $('.archive-detail [role="alert"]').waitForDisplayed();
+    await captureThemes('archive', 'error-detail');
+
     await browser.keys(['Control', 'k']);
     await $('.command-palette-input').waitForDisplayed();
-    await captureThemes('shell', 'command-palette');
-    await captureThemes('shell', 'command-palette-bottom', { scrollPosition: 'bottom' });
+    await captureThemes('shell', 'command-palette', { modalCount: 1 });
+    await captureThemes('shell', 'command-palette-bottom', { scrollPosition: 'bottom', modalCount: 1 });
     await browser.keys(['Escape']);
 
     await $('.rail-settings').click();
     await $('.settings-dialog').waitForDisplayed();
-    await captureThemes('settings', 'sections');
-    await captureThemes('settings', 'sections-bottom', { scrollPosition: 'bottom' });
+    await captureThemes('settings', 'sections', { modalCount: 1 });
+    await captureThemes('settings', 'sections-bottom', { scrollPosition: 'bottom', modalCount: 1 });
     await browser.keys(['Escape']);
 
     await navigate('symphony');
@@ -122,6 +147,16 @@ describe('Phase 2 visual approval states', () => {
     });
     await captureThemes('symphony', 'live');
     await $('.symphony-controls .btn-primary').click();
+
+    const loadingReadDirectory = await browser.tauri.mock('plugin:fs|read_dir');
+    await loadingReadDirectory.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 750));
+      return [];
+    });
+    await $('.rail-item[data-destination="archive"]').click();
+    await $('.archive-body-single .skeleton').waitForDisplayed();
+    await captureThemes('archive', 'loading');
+    await $('.empty-state').waitForDisplayed({ timeout: 15_000 });
 
     await setRailMode('Automatic');
 
@@ -143,7 +178,7 @@ describe('Phase 2 visual approval states', () => {
     await capture('shell', 'text-scaling-200', 'dark');
     await $('.rail-settings').click();
     await $('.settings-dialog').waitForDisplayed();
-    await capture('settings', 'text-scaling-200', 'dark');
+    await capture('settings', 'text-scaling-200', 'dark', { modalCount: 1 });
     await browser.keys(['Escape']);
     await browser.execute(() => {
       document.documentElement.style.fontSize = '';
@@ -212,7 +247,7 @@ async function captureThemes(route, state, options = {}) {
   }
 }
 
-async function capture(route, state, theme, { scrollPosition = 'top' } = {}) {
+async function capture(route, state, theme, { scrollPosition = 'top', modalCount = 0 } = {}) {
   await browser.execute((position) => {
     document.getAnimations().forEach((animation) => {
       try { animation.finish(); } catch { /* Infinite effects are disabled by the review style. */ }
@@ -253,7 +288,12 @@ async function capture(route, state, theme, { scrollPosition = 'top' } = {}) {
   }, scrollPosition);
   const viewport = await browser.execute(() => ({ width: innerWidth, height: innerHeight }));
   const filename = `p2-${theme}-${route}-${state}-${viewport.width}x${viewport.height}.png`;
-  await browser.saveScreenshot(path.join(OUTPUT, filename));
+  const screenshot = await browser.sendCommandAndGetResult('Page.captureScreenshot', {
+    format: 'png',
+    fromSurface: true,
+    captureBeyondViewport: false,
+  });
+  await writeFile(path.join(OUTPUT, filename), screenshot.data, 'base64');
   const layout = await browser.execute(() => ({
     viewport: { width: innerWidth, height: innerHeight },
     document_width: document.documentElement.scrollWidth,
@@ -271,6 +311,9 @@ async function capture(route, state, theme, { scrollPosition = 'top' } = {}) {
       .map((element) => element.textContent || '')
       .filter((text) => /unmocked tauri|cannot destructure|intermediate value/iu.test(text)),
     active: document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim().slice(0, 80) || '',
+    selected_rail_items: [...document.querySelectorAll('.rail-item[data-destination]')]
+      .filter((element) => element.getAttribute('aria-current') === 'page').length,
+    modal_count: document.querySelectorAll('[role="dialog"][aria-modal="true"]').length,
     horizontal_clips: [...document.querySelectorAll('button, input, select, textarea, summary')]
       .filter((element) => {
         const rect = element.getBoundingClientRect();
@@ -282,8 +325,11 @@ async function capture(route, state, theme, { scrollPosition = 'top' } = {}) {
   expect(layout.document_width).toBeLessThanOrEqual(layout.viewport.width);
   expect(layout.chamber_width).toBeLessThanOrEqual(layout.chamber_client_width + 1);
   expect(layout.horizontal_clips).toEqual([]);
+  expect(layout.selected_rail_items).toBe(1);
+  expect(layout.modal_count).toBe(modalCount);
   expect(layout.reveal_opacities.every((opacity) => opacity >= 0.99)).toBe(true);
   expect(layout.fixture_pollution).toEqual([]);
+  if (scrollPosition === 'top') expect(layout.chamber_scroll_top).toBeLessThanOrEqual(1);
 }
 
 async function setViewport(width, height) {

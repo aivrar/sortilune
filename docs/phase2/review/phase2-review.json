@@ -1,5 +1,8 @@
 {
-  "recorded_at": "2026-07-13T08:09:47.172Z",
+  "schema": "sortilune.phase2-visual-review",
+  "schema_version": 1,
+  "expected_capture_count": 62,
+  "recorded_at": "2026-07-13T11:56:34.304Z",
   "captures": [
     {
       "filename": "p2-dark-shell-today-expanded-1480x920.png",
@@ -25,6 +28,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -51,6 +56,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -77,6 +84,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -103,6 +112,8 @@
       ],
       "fixture_pollution": [],
       "active": "Expand navigation rail",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -129,6 +140,8 @@
       ],
       "fixture_pollution": [],
       "active": "Expand navigation rail",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -155,6 +168,8 @@
       ],
       "fixture_pollution": [],
       "active": "Expand navigation rail",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -169,7 +184,7 @@
       "document_width": 1480,
       "chamber_width": 1222,
       "chamber_client_width": 1222,
-      "chamber_scroll_top": 204,
+      "chamber_scroll_top": 0,
       "chamber_scroll_height": 1124,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
@@ -182,6 +197,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -209,6 +226,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -236,6 +255,95 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-oracle-art-focus-1480x920.png",
+      "route": "oracle",
+      "state": "art-focus",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Close enlarged illustration",
+      "selected_rail_items": 1,
+      "modal_count": 1,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-oracle-art-focus-1480x920.png",
+      "route": "oracle",
+      "state": "art-focus",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Close enlarged illustration",
+      "selected_rail_items": 1,
+      "modal_count": 1,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-oracle-art-focus-1480x920.png",
+      "route": "oracle",
+      "state": "art-focus",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Close enlarged illustration",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -262,7 +370,9 @@
         1
       ],
       "fixture_pollution": [],
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "active": "Enlarge illustration for Eclipse",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -289,7 +399,9 @@
         1
       ],
       "fixture_pollution": [],
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "active": "Enlarge illustration for Eclipse",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -316,7 +428,9 @@
         1
       ],
       "fixture_pollution": [],
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "active": "Enlarge illustration for Eclipse",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -332,7 +446,7 @@
       "chamber_width": 1222,
       "chamber_client_width": 1222,
       "chamber_scroll_top": 0,
-      "chamber_scroll_height": 943,
+      "chamber_scroll_height": 871,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
       "rail_width": 248.00001525878906,
@@ -344,6 +458,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -359,7 +475,7 @@
       "chamber_width": 1222,
       "chamber_client_width": 1222,
       "chamber_scroll_top": 0,
-      "chamber_scroll_height": 943,
+      "chamber_scroll_height": 871,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
       "rail_width": 248.00001525878906,
@@ -371,6 +487,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -386,7 +504,7 @@
       "chamber_width": 1222,
       "chamber_client_width": 1222,
       "chamber_scroll_top": 0,
-      "chamber_scroll_height": 943,
+      "chamber_scroll_height": 871,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
       "rail_width": 248.00001525878906,
@@ -398,6 +516,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -412,8 +532,8 @@
       "document_width": 1480,
       "chamber_width": 1222,
       "chamber_client_width": 1222,
-      "chamber_scroll_top": 264.5714416503906,
-      "chamber_scroll_height": 1121,
+      "chamber_scroll_top": 192.57142639160156,
+      "chamber_scroll_height": 1049,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
       "rail_width": 248.00001525878906,
@@ -425,6 +545,8 @@
       ],
       "fixture_pollution": [],
       "active": "Decision details",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -439,8 +561,8 @@
       "document_width": 1480,
       "chamber_width": 1222,
       "chamber_client_width": 1222,
-      "chamber_scroll_top": 264.5714416503906,
-      "chamber_scroll_height": 1121,
+      "chamber_scroll_top": 192.57142639160156,
+      "chamber_scroll_height": 1049,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
       "rail_width": 248.00001525878906,
@@ -452,6 +574,8 @@
       ],
       "fixture_pollution": [],
       "active": "Decision details",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -466,8 +590,8 @@
       "document_width": 1480,
       "chamber_width": 1222,
       "chamber_client_width": 1222,
-      "chamber_scroll_top": 264.5714416503906,
-      "chamber_scroll_height": 1121,
+      "chamber_scroll_top": 192.57142639160156,
+      "chamber_scroll_height": 1049,
       "chamber_client_height": 856,
       "rail_mode": "expanded",
       "rail_width": 248.00001525878906,
@@ -479,6 +603,8 @@
       ],
       "fixture_pollution": [],
       "active": "Decision details",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -505,6 +631,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -531,6 +659,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -557,6 +687,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -583,6 +715,8 @@
       ],
       "fixture_pollution": [],
       "active": "Prompt details and provenance",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -609,6 +743,8 @@
       ],
       "fixture_pollution": [],
       "active": "Prompt details and provenance",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -635,6 +771,8 @@
       ],
       "fixture_pollution": [],
       "active": "Prompt details and provenance",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -661,6 +799,8 @@
       ],
       "fixture_pollution": [],
       "active": "Archive",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -687,6 +827,8 @@
       ],
       "fixture_pollution": [],
       "active": "Archive",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -713,6 +855,176 @@
       ],
       "fixture_pollution": [],
       "active": "Archive",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-archive-error-list-1480x920.png",
+      "route": "archive",
+      "state": "error-list",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-archive-error-list-1480x920.png",
+      "route": "archive",
+      "state": "error-list",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-archive-error-list-1480x920.png",
+      "route": "archive",
+      "state": "error-list",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-archive-error-detail-1480x920.png",
+      "route": "archive",
+      "state": "error-detail",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-archive-error-detail-1480x920.png",
+      "route": "archive",
+      "state": "error-detail",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-archive-error-detail-1480x920.png",
+      "route": "archive",
+      "state": "error-detail",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -739,6 +1051,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -765,6 +1079,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -791,6 +1107,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -817,6 +1135,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -843,6 +1163,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -869,6 +1191,8 @@
       ],
       "fixture_pollution": [],
       "active": "",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -895,6 +1219,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -921,6 +1247,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -947,6 +1275,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -973,6 +1303,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -999,6 +1331,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -1025,6 +1359,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -1051,6 +1387,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1077,6 +1415,8 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1103,6 +1443,92 @@
       ],
       "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-archive-loading-1480x920.png",
+      "route": "archive",
+      "state": "loading",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Archive. Browse saved records.",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-archive-loading-1480x920.png",
+      "route": "archive",
+      "state": "loading",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Archive. Browse saved records.",
+      "selected_rail_items": 1,
+      "modal_count": 0,
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-archive-loading-1480x920.png",
+      "route": "archive",
+      "state": "loading",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Archive. Browse saved records.",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1129,6 +1555,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1155,6 +1583,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1181,6 +1611,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1207,6 +1639,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1233,6 +1667,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1259,6 +1695,8 @@
       ],
       "fixture_pollution": [],
       "active": "Close settings",
+      "selected_rail_items": 1,
+      "modal_count": 1,
       "horizontal_clips": []
     },
     {
@@ -1285,6 +1723,8 @@
       ],
       "fixture_pollution": [],
       "active": "Open Settings",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     },
     {
@@ -1311,6 +1751,8 @@
       ],
       "fixture_pollution": [],
       "active": "Today. Your daily constellation.",
+      "selected_rail_items": 1,
+      "modal_count": 0,
       "horizontal_clips": []
     }
   ]

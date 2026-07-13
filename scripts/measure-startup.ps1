@@ -1,12 +1,17 @@
 param(
   [int]$Samples = 5,
   [int]$TimeoutSeconds = 15,
-  [int]$IdleSeconds = 3
+  [int]$IdleSeconds = 3,
+  [string]$ExecutablePath = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $workspace = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$executable = Join-Path $workspace 'src-tauri\target\release\sortilune.exe'
+$executable = if ($ExecutablePath) {
+  (Resolve-Path -LiteralPath $ExecutablePath).Path
+} else {
+  Join-Path $workspace 'src-tauri\target\release\sortilune.exe'
+}
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
   throw "Release executable not found: $executable"
 }
@@ -40,7 +45,7 @@ for ($sample = 1; $sample -le $Samples; $sample += 1) {
     $process.Refresh()
     $results += [pscustomobject]@{
       sample = $sample
-      classification = if ($sample -eq 1) { 'first-after-build' } else { 'warm' }
+      classification = if ($sample -eq 1) { 'first-in-series' } else { 'warm' }
       process_to_window_ms = [Math]::Round($watch.Elapsed.TotalMilliseconds, 2)
       working_set_bytes = $process.WorkingSet64
       private_memory_bytes = $process.PrivateMemorySize64
@@ -55,16 +60,19 @@ for ($sample = 1; $sample -le $Samples; $sample += 1) {
 
 $warm = @($results | Where-Object classification -eq 'warm')
 $summary = [pscustomobject]@{
-  schema = 'sortilune.phase0-startup-measurement'
-  schema_version = 1
+  schema = 'sortilune.startup-measurement'
+  schema_version = 2
   measured_at_utc = [DateTime]::UtcNow.ToString('o')
   executable = $executable
   executable_bytes = (Get-Item -LiteralPath $executable).Length
+  timeout_seconds = $TimeoutSeconds
+  idle_seconds = $IdleSeconds
   samples = $results
   warm_process_to_window_average_ms = if ($warm.Count) { [Math]::Round(($warm.process_to_window_ms | Measure-Object -Average).Average, 2) } else { $null }
   warm_process_to_window_max_ms = if ($warm.Count) { [Math]::Round(($warm.process_to_window_ms | Measure-Object -Maximum).Maximum, 2) } else { $null }
   idle_working_set_average_bytes = [Math]::Round(($results.working_set_bytes | Measure-Object -Average).Average)
   idle_private_memory_average_bytes = [Math]::Round(($results.private_memory_bytes | Measure-Object -Average).Average)
+  measurement_semantics = "Process start until MainWindowHandle became non-zero; memory sampled after $IdleSeconds idle seconds. This is not a visual-ready metric."
 }
 
 $summary | ConvertTo-Json -Depth 5

@@ -201,8 +201,7 @@ function refreshThemeSwitch(): void {
   });
 }
 
-function refreshNavigation(): void {
-  const current = getState().route.destination;
+function applyNavigationContext(current: string, recordRecent = false): void {
   document.querySelectorAll<HTMLButtonElement>('.rail-item[data-destination]').forEach((button) => {
     const selected = button.dataset.destination === current;
     if (selected) button.setAttribute('aria-current', 'page');
@@ -212,7 +211,16 @@ function refreshNavigation(): void {
   const group = groupForDestination(current);
   if (pageContext) pageContext.textContent = item ? `${group?.label ?? 'Sortilune'} / ${item.label}` : 'Sortilune';
   if (shellElement) shellElement.dataset.chamber = current;
-  commandPalette?.recordRecent(current);
+  if (recordRecent) commandPalette?.recordRecent(current);
+}
+
+function refreshNavigation(): void {
+  applyNavigationContext(getState().route.destination, true);
+}
+
+function previewNavigation(event: Event): void {
+  const destination = (event as CustomEvent<{ id?: string }>).detail?.id;
+  if (typeof destination === 'string' && NAVIGATION_BY_ID.has(destination)) applyNavigationContext(destination);
 }
 
 async function go(destination: string): Promise<void> {
@@ -276,6 +284,8 @@ async function init(): Promise<void> {
   nav.attach(chamberRoot, context);
   commandPalette = createCommandPalette({ navigate: go, openSettings: settings.open, setTheme });
   document.addEventListener('chamber-changed', refreshNavigation);
+  document.addEventListener('route-navigation-started', previewNavigation);
+  document.addEventListener('route-navigation-failed', previewNavigation);
 
   refreshThemeSwitch();
   entropy.setEnabled?.(initial.enabledSources || {});

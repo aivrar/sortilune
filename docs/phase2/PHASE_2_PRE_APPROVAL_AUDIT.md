@@ -13,6 +13,10 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 6. Every existing result provenance call flows through `lottery/_shared.js` to the typed `ProvenanceDisclosure`; the legacy unused placeholder renderer was removed.
 7. Oracle and Decider pilot results, Diary editing, Symphony live state, Archive empty/loading state, Today, Settings, and the palette use the shared visual system.
 8. Toast producers append into one persistent live region.
+9. Navigation requests emit a non-persisted visual preview immediately, set the current-page boundary busy during async mount, and persist/record recency only after successful mount; stale requests cannot overwrite the latest shell context.
+10. Readable Oracle JSON remains authoritative; the build generates deterministic compact modules, and unit tests deep-compare every inflated deck with its source data.
+11. Oracle owns its illustration-dialog controller through unmount, while the command palette refuses to create a second `aria-modal` surface over any existing dialog.
+12. Decider snapshots the visible draft for a new decision and snapshots the receipt for Repeat; the versioned receipt hash commits question, options, weighting mode, chosen index, stakes, requested/resolved sources, timestamp, provenance, and the prior receipt relation.
 
 ## Direct-code audit findings and resolutions
 
@@ -45,19 +49,38 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 | Symphony's controls border stretched into unused vertical space | Low hierarchy | Controls now align to their content height | Three-theme live capture |
 | Settings exposed raw source exceptions in ordinary UI | Medium cleanliness | Maps expected failures to bounded user-facing source states | Clean Settings top/bottom captures |
 | Decider result actions remained active while a re-roll archive link was in flight | High robustness | Save, Repeat, Export, and Clear are disabled for the complete re-roll transaction | Direct handler/state audit plus full smoke rerun |
+| Archive loading content appeared under the previous Symphony header/accent | High integration | Added request-time navigation context events and `aria-busy`; successful-route persistence remains post-mount | Loading capture plus delayed and rapid-navigation renderer workflows |
+| A second destination request could wait behind stale visual context | High integration | Latest request previews immediately while the serialized mount queue retains stale-module cleanup | Rapid Archive-to-Today renderer workflow |
+| WebDriver's screenshot command could scroll a focused result during capture | High review quality | Switched to viewport-native Chrome capture and asserts every top capture remains at scroll position zero | 62-capture rerun and direct Oracle inspection |
+| Browser-mode mock handles survived refresh after their page entries were cleared | Test quality | Renderer setup now restores worker mocks and writes an explicit settled Today baseline before every scenario | Order-independent 9-scenario renderer rerun |
+| Complete built-in deck JSON pushed the production frontend over its blocking budget | High performance | Generated compact tuple/dictionary/phrase modules from the readable JSON sources and changed Oracle to explicit loadable modules | Exact four-deck equality tests plus production size gate |
+| Compact-content source tokens, future dictionary size, and nested object fields could disagree with the decoder | High data integrity | Reserved the decoder's complete private-use range, bounded it to 256 tokens, and recursively inflates arrays and objects | Direct boundary/nested tests plus four full-deck comparisons |
+| Oracle artwork was constrained in the result, and its dialog could outlive the chamber or stack with Ctrl+K | High usability/accessibility | Made artwork a named zoom control, added the bounded focus view, closed it on unmount, and suppresses nested palette modals | Three-theme art captures plus renderer navigation/focus workflow |
+| Equal-weight Repeat could silently change from weighted to unweighted and use an edited draft | High decision integrity | Persisted the requested source and explicit weighting mode; Repeat uses an immutable receipt snapshot | Renderer edits the draft and weighting mode before Repeat, then verifies the repeated receipt |
+| Receipt hashes omitted decision mode, sources, stakes, chosen index, and re-roll ancestry | High provenance integrity | Added `sha256:sortilune-decider-receipt-v2` and commits every decision/provenance input to a canonical tuple | Mutation-based unit coverage |
+| Archive could retain an invisible stale source/detail selection after filtering | Medium robustness | Preserves stale source visibility, adds Clear filters, uses the filtered collection for pane layout, and only shows visible selected detail | Direct data-flow audit plus renderer clear-filter workflow |
+| Settings navigation became inaccessible at 200% text size | High accessibility | Added a sticky responsive section picker and moved Settings styles into their own ownership file | 200% capture plus keyboard focus assertion |
+| A debug/source-map `dist` could be reported as a production size regression | High evidence integrity | Size reporting now rejects source maps and unsupported filesystem entries before applying the budget | Directory-inspection unit test plus production size report |
+| Parent private memory exceeded the research record's relative review line while all explicit Phase 2 gates passed | Medium performance | Recorded a bounded 6 MiB exception without redefining Phase 0; retained startup, working-set, frontend, and binary gates | ADR 0002 plus committed five-sample measurement |
 
 ## Evidence
 
-- `npm test`: 51/51 pass.
+- `npm test`: 60/60 pass.
+- `npm run content:check`: pass; all four generated decks exactly equal their readable source JSON.
 - `npm run typecheck`: pass.
 - `npm run lint`: pass.
 - `npm run schemas:check`: pass.
 - `npm run build`: pass.
 - `npm audit`: zero vulnerabilities.
-- `npm run test:renderer`: 6/6 pass, including full provenance and axe across 12 theme/page combinations.
-- `npm run review:phase2:capture`: 1/1 pass; 50 captures, zero measured overflow/control-clipping failures, zero unsettled reveal surfaces, zero raw fixture errors, and forced-colors axe clean.
+- `npm run test:renderer`: 9/9 pass, including responsive automatic rail behavior, Archive loading/empty layout, latest-request navigation context, Decider re-roll action locking, full provenance, and axe across 12 theme/page combinations.
+- `npm run review:phase2:capture`: 1/1 pass; 62 captures, zero measured overflow/control-clipping failures, zero selection failures, exact expected modal counts, zero unsettled reveal surfaces, zero raw fixture errors, explicit empty/loading/error/result coverage, and forced-colors axe clean.
 - `npm run test:desktop:build`: pass on Windows.
 - `npm run test:desktop`: 3/3 native embedded-WebView smoke scenarios pass, including dialogs and 200% large-text reflow.
+- `cargo fmt --all -- --check`, `cargo check --all-targets`, and `cargo clippy --all-targets -- -D warnings`: pass.
+- `cargo test --all-targets`: 18/18 pass.
+- `npm run tauri:build:portable`: pass.
+- Production size: 426,904 / 430,080 frontend bytes and 6,457,856 / 7,340,032 executable bytes.
+- Startup: 106.96 ms warm process-to-window average versus 100.22 ms at Phase 0, within the 15% regression budget; ADR 0002 records the separate bounded parent-private-memory exception.
 - `git diff --check`: pass.
 - Direct searches: no legacy topbar/tabs implementation, unused placeholder, duplicate provenance class, TODO, FIXME, or HACK remains in the Phase 2 surface.
 
@@ -65,4 +88,4 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 
 - P2-17 and P2-18 remain open until the approved treatment is rolled through every chamber.
 - P2-21 requires the user’s explicit visual approval.
-- Phase 2 verification, exit gate, boundary suite, and final independent self-audit remain open until that rollout is complete.
+- Remaining Phase 2 verification, exit gate, boundary suite, and final independent self-audit remain open until that rollout is complete.

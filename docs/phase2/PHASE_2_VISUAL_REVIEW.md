@@ -11,6 +11,7 @@ Status: implementation, visual-correction pass, and pre-approval verification co
 - Shared result, action, provenance, dialog, menu, toolbar, field, state, skeleton, and toast primitives.
 - Source badge plus collapsed full provenance disclosure.
 - Refreshed dark, light, and high-contrast themes with chamber-scoped accent and line vocabularies.
+- Keyboard-accessible Oracle illustration focus view and responsive large-text Settings section picker.
 - Coded states for Today, Oracle result, Decider receipt, Diary editing, Symphony live, Archive empty, Settings, and the command palette.
 
 The shell breakpoints and single-selection behavior follow the current Microsoft NavigationView guidance. Keyboard behavior follows the WAI-ARIA Authoring Practices combobox, listbox, and modal dialog patterns.
@@ -22,23 +23,25 @@ The shell breakpoints and single-selection behavior follow the current Microsoft
 | Expanded shell | [image](review/p2-dark-shell-today-expanded-1480x920.png) | [image](review/p2-light-shell-today-expanded-1480x920.png) | [image](review/p2-contrast-shell-today-expanded-1480x920.png) |
 | Compact shell | [image](review/p2-dark-shell-today-compact-1480x920.png) | [image](review/p2-light-shell-today-compact-1480x920.png) | [image](review/p2-contrast-shell-today-compact-1480x920.png) |
 | Oracle result | [image](review/p2-dark-oracle-result-1480x920.png) | [image](review/p2-light-oracle-result-1480x920.png) | [image](review/p2-contrast-oracle-result-1480x920.png) |
+| Oracle art focus | [image](review/p2-dark-oracle-art-focus-1480x920.png) | [image](review/p2-light-oracle-art-focus-1480x920.png) | [image](review/p2-contrast-oracle-art-focus-1480x920.png) |
 | Decider receipt | [image](review/p2-dark-decider-receipt-1480x920.png) | [image](review/p2-light-decider-receipt-1480x920.png) | [image](review/p2-contrast-decider-receipt-1480x920.png) |
 | Diary editor | [image](review/p2-dark-diary-editing-1480x920.png) | [image](review/p2-light-diary-editing-1480x920.png) | [image](review/p2-contrast-diary-editing-1480x920.png) |
 | Symphony live | [image](review/p2-dark-symphony-live-1480x920.png) | [image](review/p2-light-symphony-live-1480x920.png) | [image](review/p2-contrast-symphony-live-1480x920.png) |
 | Archive empty | [image](review/p2-dark-archive-empty-1480x920.png) | [image](review/p2-light-archive-empty-1480x920.png) | [image](review/p2-contrast-archive-empty-1480x920.png) |
 
-The full 50-capture matrix—including top and bottom states, exact 960 × 620 through 1920 × 1080 viewports, 200% text scaling, forced colors, and reduced-motion/transparency focus—and measured viewport/content/control/rail bounds is recorded in [phase2-review.json](review/phase2-review.json).
+The full 62-capture matrix—including empty/loading/error/result and illustration-focus states, top and bottom states, exact 960 × 620 through 1920 × 1080 viewports, 200% text scaling, forced colors, and reduced-motion/transparency focus—and measured viewport/content/control/rail/modal bounds is recorded in [phase2-review.json](review/phase2-review.json).
 
 ## Pre-approval verification
 
 - TypeScript: pass.
 - ESLint: pass.
-- Node domain/contract suite: pass (48 tests before the checkpoint-specific contract tests were added).
-- Renderer E2E: pass (6 scenarios), including persisted compact mode, rail/palette/dialog keyboard behavior, full provenance retention, Archive IPC, and axe scans.
+- Node domain/contract suite: pass (60 tests).
+- Renderer E2E: pass (9 scenarios), including persisted and automatic compact modes, rail/palette/dialog keyboard behavior, full provenance retention, rapid navigation during Archive loading, Archive IPC, Decider re-roll locking, and axe scans.
 - axe: no serious or critical findings across Today, Oracle, Decider, and Archive in all three themes; forced-colors review is also clean.
-- Visual matrix: 50 captures; zero document, chamber, or interactive-control horizontal clipping failures, zero hidden reveal surfaces, and zero raw fixture/source errors.
+- Visual matrix: 62 captures; zero document, chamber, or interactive-control horizontal clipping failures, exactly one selected destination, exact expected modal counts, zero hidden reveal surfaces, zero raw fixture/source errors, and explicit empty/loading/error/result coverage.
 - Native Windows debug build: pass.
 - Embedded WebView2 smoke: pass (3 scenarios), including dialogs and large-text reflow.
+- Portable release: pass; frontend and executable remain below their blocking budgets, and warm startup remains within the Phase 0 regression limit.
 
 ## Pixel-audit findings resolved
 
@@ -57,6 +60,13 @@ The full 50-capture matrix—including top and bottom states, exact 960 × 620 t
 13. Replaced the ambiguous high-contrast plus glyph and made the large-text command trigger recognizable with a search icon.
 14. Replaced raw source exceptions with bounded user-facing status language while retaining normal source-state behavior.
 15. Corrected review capture timing, deterministic scroll edges, exact CSS viewport emulation, and top/bottom evidence coverage.
+16. Added real Archive loading, recoverable-error list, and recoverable-error detail states in all themes.
+17. Kept pending and rapidly replaced navigation visually aligned across the page context, rail selection, chamber accent, and current-page busy state without prematurely persisting a route.
+18. Replaced the WebDriver screenshot path that could scroll a focused result with viewport-native capture and a zero-scroll assertion for every top state.
+19. Added a named Oracle artwork zoom affordance and a larger focus view that remains bounded at the review viewport.
+20. Replaced the large-text Settings side rail with a sticky section picker so later controls remain discoverable at 200%.
+21. Brought all Decider result actions into the first 1480 × 920 viewport and clarified draft re-submission as “Apply changes & decide.”
+22. Recorded single-selection and exact modal-count invariants directly in the visual manifest.
 
 The capture runner replaces system entropy only inside its isolated browser session, normalizes visible timestamps/scroll positions, suppresses the caret, and removes asynchronous browser-mode network rows. Production randomness, timestamps, and live data paths are unchanged.
 

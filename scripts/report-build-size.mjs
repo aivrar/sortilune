@@ -1,6 +1,7 @@
-import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { inspectBuildDirectory } from './lib/build-artifacts.mjs';
 
 const root = process.cwd();
 // Phase 0 shipped 344,748 bytes. Phase 1's versioned standalone validators
@@ -11,15 +12,6 @@ const windowsBinaryBudget = 7 * 1024 * 1024;
 const frontendOnly = process.argv.includes('--frontend-only');
 const binaryOnly = process.argv.includes('--binary-only');
 
-async function directoryBytes(directory) {
-  let total = 0;
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const fullPath = path.join(directory, entry.name);
-    total += entry.isDirectory() ? await directoryBytes(fullPath) : (await stat(fullPath)).size;
-  }
-  return total;
-}
-
 const metrics = {
   generated_at: new Date().toISOString(),
   budgets: {
@@ -29,7 +21,11 @@ const metrics = {
 };
 
 if (!binaryOnly) {
-  const frontendBytes = await directoryBytes(path.join(root, 'dist'));
+  const frontendBuild = await inspectBuildDirectory(path.join(root, 'dist'));
+  if (frontendBuild.sourceMapFiles.length) {
+    throw new Error('frontend size report requires a production dist without source maps; run npm run build');
+  }
+  const frontendBytes = frontendBuild.bytes;
   metrics.frontend = {
     path: 'dist',
     bytes: frontendBytes,

@@ -7,6 +7,7 @@
  * Actions: save to archive (svg + json), export PNG at 4K, set as wallpaper.
  */
 
+import { invoke } from '@tauri-apps/api/core';
 import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
 import { hexToBytes, shortHash } from '../../lib/format.js';
@@ -223,7 +224,6 @@ async function setWallpaper() {
       toast('Wallpaper-setting requires the desktop build.', 'danger');
       return;
     }
-    const { invoke } = await import('@tauri-apps/api/core');
     await invoke('set_wallpaper', { bytes });
     toast('Wallpaper set.', 'success');
   } catch (e) {

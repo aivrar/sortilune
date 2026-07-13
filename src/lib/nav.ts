@@ -36,6 +36,10 @@ export function go(destination: string | RouteReference, params: Record<string, 
     return Promise.reject(error);
   }
   const requestId = ++requestedNavigation;
+  if (rootElement) {
+    rootElement.setAttribute('aria-busy', 'true');
+    dispatchNavigationStatus('route-navigation-started', route);
+  }
   navigationQueue = navigationQueue.catch(() => {}).then(() => performGo(route, requestId));
   return navigationQueue;
 }
@@ -43,7 +47,10 @@ export function go(destination: string | RouteReference, params: Record<string, 
 async function performGo(route: RouteReference, requestId: number): Promise<void> {
   if (!rootElement || !appContext) throw new Error('navigation is not attached');
   if (requestId !== requestedNavigation) return;
-  if (currentRoute && routesEqual(currentRoute, route)) return;
+  if (currentRoute && routesEqual(currentRoute, route)) {
+    rootElement.setAttribute('aria-busy', 'false');
+    return;
+  }
 
   const previous = currentModule;
   currentModule = null;
@@ -64,7 +71,11 @@ async function performGo(route: RouteReference, requestId: number): Promise<void
     if (requestId !== requestedNavigation) return;
     await module.mount(rootElement, appContext, route);
   } catch (error) {
-    if (requestId === requestedNavigation) renderNavigationError(rootElement, route.destination, error);
+    if (requestId === requestedNavigation) {
+      renderNavigationError(rootElement, route.destination, error);
+      rootElement.setAttribute('aria-busy', 'false');
+      dispatchNavigationStatus('route-navigation-failed', route);
+    }
     throw error;
   }
   if (requestId !== requestedNavigation) {
@@ -81,12 +92,17 @@ async function performGo(route: RouteReference, requestId: number): Promise<void
   const statePatch: Parameters<typeof setState>[0] = { route };
   if (definition.kind === 'chamber') statePatch.currentChamber = route.destination;
   setState(statePatch);
+  rootElement.setAttribute('aria-busy', 'false');
   document.dispatchEvent(new CustomEvent('chamber-changed', { detail: { id: route.destination, route } }));
   const pageTitle = rootElement.querySelector<HTMLElement>('[data-page-title], h1');
   if (pageTitle) {
     if (!pageTitle.hasAttribute('tabindex')) pageTitle.tabIndex = -1;
     pageTitle.focus({ preventScroll: true });
   }
+}
+
+function dispatchNavigationStatus(type: 'route-navigation-started' | 'route-navigation-failed', route: RouteReference): void {
+  document.dispatchEvent(new CustomEvent(type, { detail: { id: route.destination, route } }));
 }
 
 function renderNavigationError(root: HTMLElement, destination: string, error: unknown): void {

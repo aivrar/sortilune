@@ -50,9 +50,10 @@ async function load() {
 
 function render() {
   if (!_rootEl) return;
+  const filtered = filteredItems();
   clear(_rootEl);
-  const archiveIsEmpty = !_loading && _items.length === 0;
-  const archiveUsesSinglePane = _loading || archiveIsEmpty;
+  const archiveUsesSinglePane = _loading || filtered.length === 0;
+  const selectedItemIsVisible = _selectedItem && filtered.some((item) => item.path === _selectedItem.path);
   const frame = h('div', { class: 'chamber-frame full-bleed reveal' }, [
     h('div', { class: 'archive-header' }, [
       h('div', null, [
@@ -106,15 +107,20 @@ function render() {
         class: 'input', type: 'date', value: _dateTo,
         onchange: (e) => { _dateTo = e.target.value; render(); },
       })]),
+      filtersAreActive() ? h('button', {
+        class: 'btn btn-ghost',
+        type: 'button',
+        onclick: clearFilters,
+      }, ['Clear filters']) : null,
     ]),
     _loadErrors ? h('p', { class: 'archive-warning small bad' }, [
       `${_loadErrors} archive file${_loadErrors === 1 ? '' : 's'} could not be read. The files were left untouched.`,
     ]) : null,
     h('div', { class: `archive-body${archiveUsesSinglePane ? ' archive-body-single' : ''}` }, [
-      buildTimeline(),
+      buildTimeline(filtered),
       archiveUsesSinglePane
         ? null
-        : _selectedItem ? buildDetail() : h('aside', { class: 'archive-detail-empty muted small center' }, ['Pick an item to see details.']),
+        : selectedItemIsVisible ? buildDetail() : h('aside', { class: 'archive-detail-empty muted small center' }, ['Pick an item to see details.']),
     ]),
   ]);
   _rootEl.appendChild(frame);
@@ -129,9 +135,9 @@ async function openArchiveFolder() {
   }
 }
 
-function buildTimeline() {
+function filteredItems() {
   const query = _search.trim().toLowerCase();
-  const filtered = _items.filter((it) => {
+  return _items.filter((it) => {
     if (_filterChamber !== 'all' && it.chamber !== _filterChamber) return false;
     if (_filterSource !== 'all' && sourceForItem(it) !== _filterSource) return false;
     const date = String(it.at || '').slice(0, 10);
@@ -140,7 +146,9 @@ function buildTimeline() {
     if (query && !`${it.summary} ${it.type} ${it.filename}`.toLowerCase().includes(query)) return false;
     return true;
   });
+}
 
+function buildTimeline(filtered) {
   if (_loading) {
     return h('div', { class: 'archive-list archive-state' }, [Skeleton(6)]);
   }
@@ -172,7 +180,22 @@ function buildTimeline() {
 
 function sourceOptions() {
   const sources = new Set(_items.map(sourceForItem).filter(Boolean));
+  if (_filterSource !== 'all') sources.add(_filterSource);
   return [['all', 'All sources'], ...Array.from(sources).sort().map((source) => [source, source])];
+}
+
+function filtersAreActive() {
+  return _filterChamber !== 'all' || _filterSource !== 'all' || Boolean(_dateFrom || _dateTo || _search);
+}
+
+function clearFilters() {
+  _filterChamber = 'all';
+  _filterSource = 'all';
+  _dateFrom = '';
+  _dateTo = '';
+  _search = '';
+  _selectedItem = null;
+  render();
 }
 
 function sourceForItem(item) {

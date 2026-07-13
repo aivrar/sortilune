@@ -133,10 +133,37 @@ function render() {
     return h('button', {
       class: 'settings-navigation-item',
       type: 'button',
-      onclick: () => target?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }),
+      onclick: () => navigateToSection(target),
     }, [target?.querySelector('h3')?.textContent ?? id]);
   }));
-  _content.append(h('div', { class: 'settings-layout' }, [navigation, h('div', { class: 'settings-sections' }, sections)]));
+  const sectionPicker = h('label', { class: 'settings-section-picker' }, [
+    h('span', { class: 'label' }, ['Go to section']),
+    h('select', {
+      class: 'select',
+      'aria-label': 'Go to settings section',
+      onchange: (event) => {
+        const target = sections.find((candidate) => candidate.id === `settings-${event.target.value}`);
+        navigateToSection(target);
+        event.target.value = '';
+      },
+    }, [
+      h('option', { value: '', selected: true }, ['Choose a section…']),
+      ...SECTION_IDS.map((id) => h('option', { value: id }, [
+        sections.find((candidate) => candidate.id === `settings-${id}`)?.querySelector('h3')?.textContent ?? id,
+      ])),
+    ]),
+  ]);
+  _content.append(h('div', { class: 'settings-layout' }, [
+    navigation,
+    sectionPicker,
+    h('div', { class: 'settings-sections' }, sections),
+  ]));
+}
+
+function navigateToSection(target) {
+  if (!target) return;
+  target.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  target.focus({ preventScroll: true });
 }
 
 function sourceSettings(state) {
