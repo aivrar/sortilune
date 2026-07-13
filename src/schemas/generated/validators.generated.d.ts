@@ -4,6 +4,7 @@ import type { SettingsV2 } from '../../domain/settings.js';
 import type { DailyRecord } from '../../features/today/daily-record.js';
 import type { Project } from '../../domain/projects.js';
 import type { PortableReceipt } from '../../domain/receipts.js';
+import type { PracticeStore } from '../../domain/practices.js';
 
 export interface ValidationError {
   instancePath: string;
@@ -25,5 +26,6 @@ export const validateArchiveRecord: StandaloneValidator<ArchiveRecord>;
 export const validateArchiveAnnotationStore: StandaloneValidator<ArchiveAnnotationStore>;
 export const validateDailyRecord: StandaloneValidator<DailyRecord>;
 export const validateProject: StandaloneValidator<Project>;
+export const validatePracticeStore: StandaloneValidator<PracticeStore>;
 export const validateReceipt: StandaloneValidator<PortableReceipt>;
 export const validateSettingsV2: StandaloneValidator<SettingsV2>;

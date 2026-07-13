@@ -14,7 +14,7 @@ test('adaptive navigation follows the approved information architecture exactly 
       ['Create', ['diary', 'canvas']],
       ['Observe', ['symphony']],
       ['Verify', ['beacon']],
-      ['Workspace', ['projects']],
+      ['Workspace', ['projects', 'practices']],
       ['Memory', ['archive']],
     ],
   );

@@ -5,7 +5,7 @@ const SETTINGS_KEY = 'sortilune.settings.v2';
 const LEGACY_KEY = 'sortilune.state.v1';
 
 const CHAMBER_IDS = new Set(['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery']);
-const ROUTE_IDS = new Set([...CHAMBER_IDS, 'today', 'projects', 'archive']);
+const ROUTE_IDS = new Set([...CHAMBER_IDS, 'today', 'projects', 'practices', 'archive']);
 const THEME_IDS = new Set<ThemeId>(['cosmic-dark', 'cosmic-light', 'high-contrast']);
 const DECK_IDS = new Set(['tarot', 'i-ching', 'runes', 'cosmic'] as const);
 const DEFAULT_ENABLED_SOURCES: Readonly<Record<string, boolean>> = Object.freeze({

@@ -4,6 +4,8 @@ fn main() {
         "delete_pack_content",
         "export_pack_file",
         "list_projects",
+        "read_practice_store",
+        "write_practice_store",
         "read_project",
         "write_project",
         "delete_project",

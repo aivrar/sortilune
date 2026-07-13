@@ -74,6 +74,25 @@ test('schema-valid settings cannot restore an unregistered route', async () => {
   assert.equal(state.getState().currentChamber, 'oracle');
 });
 
+test('settings preserve the registered Practices workspace route', async () => {
+  const settings = {
+    schema: 'sortilune.settings',
+    schema_version: 2,
+    route: { destination: 'practices', params: {} },
+    theme: 'cosmic-dark',
+    entropy: { preferred_source: 'system', enabled_sources: { system: true } },
+    visual: { starfield: true, reduce_motion: 'system' },
+    chambers: { last_used_deck: 'cosmic' },
+  };
+  globalThis.localStorage = {
+    getItem: (key) => key === 'sortilune.settings.v2' ? JSON.stringify(settings) : null,
+    setItem: () => {},
+  };
+  const state = await import(`../src/lib/state.js?test=practices-${Date.now()}`);
+  assert.deepEqual(state.getState().route, { destination: 'practices', params: {} });
+  assert.equal(state.getState().currentChamber, 'oracle');
+});
+
 test('state startup survives a denied localStorage getter', async () => {
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,

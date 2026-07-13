@@ -31,10 +31,10 @@ Authoritative checklist:
 
 Authoritative checklist:
 
-- [ ] P8-S1 Plan model and repository.
-- [ ] P8-S2 Practices UI and starters.
-- [ ] P8-S3 Today and Archive integration.
-- [ ] P8-S4 Proportional tests and independent direct audit.
+- [x] P8-S1 Plan model and repository.
+- [x] P8-S2 Practices UI and starters.
+- [x] P8-S3 Today and Archive integration.
+- [x] P8-S4 Proportional tests and independent direct audit.
 
 ## Phase 9 — deterministic Symphony replay and export
 

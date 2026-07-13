@@ -1,5 +1,6 @@
 import type { AppContext } from '../../domain/contracts.js';
 import type { SavedArchiveRecord } from '../../archive/repository.js';
+import { assignmentForDate } from '../../domain/practices.js';
 import type { RouteReference } from '../../domain/settings.js';
 import { isStableId } from '../../domain/identifiers.js';
 import { clear, h } from '../../lib/dom.js';
@@ -249,6 +250,7 @@ function renderConstellation(view: Extract<TodayState, { kind: 'daily' }>): HTML
           ]),
         ]),
       ]),
+      renderPracticeCallout(daily.local_date),
       renderVerification(view),
       ActionBar({
         label: 'Daily constellation actions',
@@ -262,6 +264,19 @@ function renderConstellation(view: Extract<TodayState, { kind: 'daily' }>): HTML
     ],
   });
   return stage;
+}
+
+function renderPracticeCallout(localDate: string): HTMLElement {
+  const plans = context?.practices.snapshot.store.plans ?? [];
+  const assignment = plans.map((plan) => assignmentForDate(plan, localDate)).find(Boolean);
+  return h('section', { class: 'today-practice-callout', 'aria-labelledby': 'today-practice-title' }, [
+    h('div', { class: 'today-practice-callout-copy' }, [
+      h('span', { class: 'today-region-label' }, ['Practice · optional']),
+      h('h2', { id: 'today-practice-title' }, [assignment?.activity ?? (plans.length ? 'No practice scheduled today' : 'Add a gentle practice')]),
+      h('p', { class: 'small muted' }, [assignment ? `${assignment.plan_name} · skipping is always neutral` : 'Creative prompts without streaks, pressure, or health claims.']),
+    ]),
+    button(assignment ? 'Open practice' : 'Set up practices', () => context?.navigate('practices'), 'btn'),
+  ]);
 }
 
 function renderVerification(view: Extract<TodayState, { kind: 'daily' }>): HTMLElement {

@@ -1,5 +1,6 @@
 mod archive;
 mod packs;
+mod practices;
 mod projects;
 mod wallpaper;
 
@@ -18,6 +19,7 @@ pub fn run() {
             archive::cleanup_abandoned_temps(app.handle()).map_err(std::io::Error::other)?;
             packs::cleanup_abandoned_temps(app.handle()).map_err(std::io::Error::other)?;
             projects::cleanup_abandoned_temps(app.handle()).map_err(std::io::Error::other)?;
+            practices::cleanup_abandoned_temps(app.handle()).map_err(std::io::Error::other)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -38,6 +40,8 @@ pub fn run() {
             projects::read_project,
             projects::write_project,
             projects::delete_project,
+            practices::read_practice_store,
+            practices::write_practice_store,
             wallpaper::set_wallpaper
         ])
         .run(tauri::generate_context!())

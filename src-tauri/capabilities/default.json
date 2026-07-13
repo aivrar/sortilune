@@ -29,6 +29,8 @@
     "allow-read-project",
     "allow-write-project",
     "allow-delete-project",
+    "allow-read-practice-store",
+    "allow-write-practice-store",
 
     {
       "identifier": "http:default",

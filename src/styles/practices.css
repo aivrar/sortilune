@@ -1,0 +1,34 @@
+.practices-frame { --accent: #8dc8a7; --accent-soft: rgb(141 200 167 / 16%); max-width: 1500px; }
+.practices-header, .practice-section-heading, .practice-plan-actions { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.practices-body { display: grid; gap: var(--space-6); }
+.practice-section-heading { align-items: end; margin-bottom: var(--space-3); }
+.practice-section-heading h2, .practice-plan-card h3 { margin: 0; }
+.practice-kicker { color: var(--accent); font: 600 var(--size-xs) var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.practice-starter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.practice-starter-card { min-width: 0; display: grid; align-content: start; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(145deg, var(--accent-soft), var(--surface)); }
+.practice-starter-card h3, .practice-starter-card p { margin: 0; }
+.practice-starter-card .btn { margin-top: auto; }
+.practice-starter-mark { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-size: var(--size-xl); }
+.practice-plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.practice-plan-card { min-width: 0; display: grid; gap: var(--space-3); }
+.practice-plan-card.is-stopped { opacity: .78; }
+.practice-status { color: var(--accent); font: var(--size-xs) var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+.practice-assignment { display: grid; gap: var(--space-2); padding: var(--space-4); border-left: 3px solid var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); }
+.practice-assignment p { margin: 0; }
+.practice-assignment.is-recorded { border-left-color: var(--success); }
+.practice-plan-actions { justify-content: flex-start; flex-wrap: wrap; padding-top: var(--space-2); border-top: 1px solid var(--border); }
+.practice-days { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.practice-day-check { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.today-practice-callout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--border); border-left: 3px solid #8dc8a7; border-radius: var(--radius-lg); background: rgb(141 200 167 / 9%); }
+.today-practice-callout h2, .today-practice-callout p { margin: 0; }
+.today-practice-callout-copy { display: grid; gap: var(--space-1); }
+@media (max-width: 950px) {
+  .practice-starter-grid, .practice-plan-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .practices-header, .practice-section-heading { display: grid; }
+  .today-practice-callout { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .practice-starter-card, .practice-assignment, .today-practice-callout { background: Canvas; border-color: CanvasText; }
+}

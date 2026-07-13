@@ -5,6 +5,7 @@ export {
   validateDailyRecord,
   validateProvenance,
   validateProject,
+  validatePracticeStore,
   validateReceipt,
   validateRelation,
   validateSettingsV2,

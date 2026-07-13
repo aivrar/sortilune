@@ -15,6 +15,7 @@ import { packRepository } from './packs/repository.js';
 import { contentRegistry } from './packs/content-registry.js';
 import { projectRepository } from './projects/repository.js';
 import { ProjectService } from './projects/service.js';
+import { practiceRepository } from './practices/repository.js';
 
 if (import.meta.env.MODE === 'wdio') await import('@wdio/tauri-plugin');
 
@@ -285,6 +286,7 @@ async function init(): Promise<void> {
   await packRepository.load();
   const projectService = new ProjectService(projectRepository, archiveRepository);
   await projectService.start();
+  await practiceRepository.load();
 
   const context: AppContext = {
     entropy,
@@ -292,6 +294,7 @@ async function init(): Promise<void> {
     content: contentRegistry,
     packs: packRepository,
     projects: projectService,
+    practices: practiceRepository,
     state: { get: getState, set: setState, subscribe },
     settings: { get: getState, set: setState },
     navigate: go,

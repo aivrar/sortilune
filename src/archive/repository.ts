@@ -23,6 +23,7 @@ export const ARCHIVE_CHAMBERS = [
   'symphony',
   'beacon',
   'lottery',
+  'practice',
 ] as const;
 
 export type ArchiveChamber = typeof ARCHIVE_CHAMBERS[number];

@@ -35,7 +35,8 @@ export type RelationKind =
   | 'rerolled-to'
   | 'source-record'
   | 'derived-from'
-  | 'annotation-for';
+  | 'annotation-for'
+  | 'practice';
 
 export interface Relation {
   kind: RelationKind;

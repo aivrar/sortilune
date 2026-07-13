@@ -14,6 +14,7 @@ export const routes = new RouteRegistry()
   .register({ id: 'beacon', kind: 'chamber', load: () => import('../chambers/beacon/index.js') })
   .register({ id: 'lottery', kind: 'chamber', load: () => import('../chambers/lottery/index.js') })
   .register({ id: 'projects', kind: 'workspace', load: () => import('../features/projects/index.js') })
+  .register({ id: 'practices', kind: 'workspace', load: () => import('../features/practices/index.js') })
   .register({ id: 'archive', kind: 'system', load: () => import('../archive/browser.js') });
 
 let rootElement: HTMLElement | null = null;

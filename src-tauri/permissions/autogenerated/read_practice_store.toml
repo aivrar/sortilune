@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-practice-store"
+description = "Enables the read_practice_store command without any pre-configured scope."
+commands.allow = ["read_practice_store"]
+
+[[permission]]
+identifier = "deny-read-practice-store"
+description = "Denies the read_practice_store command without any pre-configured scope."
+commands.deny = ["read_practice_store"]
