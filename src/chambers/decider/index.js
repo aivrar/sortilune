@@ -136,7 +136,7 @@ function render(rootEl) {
         h('p', { class: 'chamber-tagline' }, [meta.tagline]),
       ]),
     ]),
-    h('div', { class: 'decider-body' }, [left, right]),
+    h('div', { class: `decider-body${_last ? ' has-result' : ''}` }, _last ? [right, left] : [left, right]),
   ]);
   rootEl.appendChild(frame);
 }
@@ -304,30 +304,43 @@ function buildResultPanel(decision, prior, rootEl) {
     h('hr', { class: 'hr' }),
     h('div', { class: 'label' }, ['The question']),
     h('p', { class: 'cert-question' }, [decision.question]),
-    h('div', { class: 'label', style: { marginTop: '20px' } }, ['Options']),
-    h('ul', { class: 'cert-options' },
-      decision.options.map((o, index) => h('li', {
-        class: isChosenOption(decision, o, index) ? 'is-chosen' : '',
-      }, [
-        h('span', { class: 'cert-mark' }, [isChosenOption(decision, o, index) ? '◆' : '○']),
-        h('span', null, [o.text]),
-        o.weight && o.weight !== 1 ? h('span', { class: 'small muted' }, [` · weight ${o.weight}`]) : null,
-      ]))
-    ),
-    h('hr', { class: 'hr' }),
-    buildProvenance(decision.provenance),
-    prior ? h('div', { class: 'panel-raised', style: { marginTop: '16px' } }, [
-      h('div', { class: 'label' }, ['Previous draw (re-rolled)']),
-      h('p', { class: 'muted small' }, [
-        `${humanDate(prior.drawn_at)} — was ${prior.chosen}. Re-roll honesty: the previous draw remains in the archive.`,
+    h('details', { class: 'decider-receipt-details' }, [
+      h('summary', null, ['Decision details']),
+      h('div', { class: 'decider-receipt-details-body' }, [
+        h('div', { class: 'label' }, ['Options']),
+        h('ul', { class: 'cert-options' },
+          decision.options.map((o, index) => h('li', {
+            class: isChosenOption(decision, o, index) ? 'is-chosen' : '',
+          }, [
+            h('span', { class: 'cert-mark' }, [isChosenOption(decision, o, index) ? '◆' : '○']),
+            h('span', null, [o.text]),
+            o.weight && o.weight !== 1 ? h('span', { class: 'small muted' }, [` · weight ${o.weight}`]) : null,
+          ]))
+        ),
+        buildProvenance(decision.provenance),
+        prior ? h('div', { class: 'panel-raised', style: { marginTop: '16px' } }, [
+          h('div', { class: 'label' }, ['Previous draw (re-rolled)']),
+          h('p', { class: 'muted small' }, [
+            `${humanDate(prior.drawn_at)} — was ${prior.chosen}. Re-roll honesty: the previous draw remains in the archive.`,
+          ]),
+        ]) : null,
       ]),
-    ]) : null,
+    ]),
     ActionBar({
       label: 'Decision result actions',
-      primary: [h('button', { class: 'btn btn-primary', onclick: () => saveDecision(decision, prior) }, ['Save'])],
+      primary: [h('button', {
+        class: 'btn btn-primary',
+        disabled: _deciding,
+        onclick: () => saveDecision(decision, prior),
+      }, ['Save'])],
       secondary: [
-        h('button', { class: 'btn', onclick: () => exportReceipt(decision) }, ['Export']),
-        h('button', { class: 'btn btn-ghost', onclick: () => { _last = null; _prior = null; render(rootEl); } }, ['Clear']),
+        h('button', { class: 'btn', disabled: _deciding, onclick: () => decide(rootEl) }, [_deciding ? 'Repeating…' : 'Repeat']),
+        h('button', { class: 'btn', disabled: _deciding, onclick: () => exportReceipt(decision) }, ['Export']),
+        h('button', {
+          class: 'btn btn-ghost',
+          disabled: _deciding,
+          onclick: () => { _last = null; _prior = null; render(rootEl); },
+        }, ['Clear']),
       ],
     }),
   ];

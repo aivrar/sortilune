@@ -112,7 +112,7 @@ async function loadDeck(deckId) {
 
 function render(rootEl) {
   clear(rootEl);
-  const frame = h('div', { class: 'chamber-frame full-bleed reveal' }, [
+  const frame = h('div', { class: `chamber-frame full-bleed reveal${_lastDraw ? ' oracle-has-result' : ''}` }, [
     h('div', { class: 'oracle-header' }, [
       h('div', null, [
         h('div', { class: 'chamber-id' }, ['Chamber · 01/08']),
@@ -125,10 +125,10 @@ function render(rootEl) {
       ]),
     ]),
 
-    h('section', { class: 'oracle-config-bar' }, [
+    !_lastDraw ? h('section', { class: 'oracle-config-bar' }, [
       buildDeckRow(rootEl),
       buildSpreadRow(rootEl),
-    ]),
+    ]) : null,
 
     !_lastDraw ? buildStage(rootEl) : null,
     _lastDraw ? buildResult(rootEl) : null,
@@ -285,11 +285,21 @@ const DECK_MOTIFS = {
 };
 
 function buildResult(rootEl) {
+  const deck = DECKS.find((candidate) => candidate.id === _lastDraw.deckId);
   return ResultStage({
     className: 'oracle-result',
     label: 'Oracle draw result',
     status: 'result',
     children: [
+    h('div', { class: 'oracle-result-summary spread' }, [
+      h('div', null, [
+        h('div', { class: 'label' }, ['Draw complete']),
+        h('div', { class: 'small muted' }, [
+          `${deck?.label ?? _lastDraw.deckId} · ${_lastDraw.cards.length} ${_lastDraw.cards.length === 1 ? 'card' : 'cards'}`,
+        ]),
+      ]),
+      h('span', { class: 'badge' }, ['Result']),
+    ]),
     ..._lastDraw.cards.map((c) => buildCardPanel(c)),
     h('section', { class: 'oracle-reflection panel-flush' }, [
       h('div', { class: 'label' }, ['Reflect on this draw']),

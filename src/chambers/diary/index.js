@@ -98,7 +98,7 @@ function persistEntry(date, text) {
 
 function render(rootEl) {
   clear(rootEl);
-  const frame = h('div', { class: 'chamber-frame full-bleed reveal' }, [
+  const frame = h('div', { class: `chamber-frame full-bleed reveal${_todayPrompt ? ' diary-has-prompt' : ''}` }, [
     h('div', { class: 'diary-header' }, [
       h('div', null, [
         h('div', { class: 'chamber-id' }, ['Chamber · 03/08']),
@@ -141,8 +141,8 @@ function render(rootEl) {
 
     h('div', { class: 'diary-body' }, [
       h('section', { class: 'diary-main' }, [
-        _todayPrompt ? buildPromptCard() : buildDrawPrompt(rootEl),
-        _todayPrompt ? buildEntryArea() : null,
+        _todayPrompt ? buildEntryArea() : buildDrawPrompt(rootEl),
+        _todayPrompt ? buildPromptCard() : null,
       ]),
       h('aside', { class: 'diary-timeline' }, [buildTimeline(rootEl)]),
     ]),
@@ -167,24 +167,27 @@ function buildDrawPrompt(rootEl) {
 
 function buildPromptCard() {
   const p = _todayPrompt;
-  return h('section', { class: 'panel diary-prompt-card' }, [
-    h('div', { class: 'diary-prompt-grid' }, [
-      h('div', { class: 'prompt-question' }, [
-        h('div', { class: 'label' }, ['The question']),
-        h('p', { class: 'prompt-q' }, [p.question]),
-      ]),
-      h('div', { class: 'prompt-aux' }, [
-        promptAuxItem('word', p.word),
-        promptAuxItem('number', p.number),
-        promptAuxItem('direction', p.direction),
-        h('div', { class: 'aux-item' }, [
-          h('div', { class: 'label' }, ['color']),
-          h('div', { class: 'color-swatch', style: { background: p.color } }),
-          h('div', { class: 'mono small muted', style: { marginTop: '4px' } }, [p.color]),
+  return h('details', { class: 'diary-prompt-details' }, [
+    h('summary', null, ['Prompt details and provenance']),
+    h('section', { class: 'panel diary-prompt-card' }, [
+      h('div', { class: 'diary-prompt-grid' }, [
+        h('div', { class: 'prompt-question' }, [
+          h('div', { class: 'label' }, ['The question']),
+          h('p', { class: 'prompt-q' }, [p.question]),
+        ]),
+        h('div', { class: 'prompt-aux' }, [
+          promptAuxItem('word', p.word),
+          promptAuxItem('number', p.number),
+          promptAuxItem('direction', p.direction),
+          h('div', { class: 'aux-item' }, [
+            h('div', { class: 'label' }, ['color']),
+            h('div', { class: 'color-swatch', style: { background: p.color } }),
+            h('div', { class: 'mono small muted', style: { marginTop: '4px' } }, [p.color]),
+          ]),
         ]),
       ]),
+      buildProvenance(p.provenance),
     ]),
-    buildProvenance(p.provenance),
   ]);
 }
 
@@ -197,13 +200,28 @@ function promptAuxItem(label, value) {
 
 function buildEntryArea() {
   return ResultStage({ className: 'diary-entry-area', label: 'Diary entry editor', status: 'result', children: [
+    h('div', { class: 'diary-writing-context' }, [
+      h('div', { class: 'label' }, ['Writing against']),
+      h('p', { class: 'diary-writing-question' }, [_todayPrompt.question]),
+      h('div', { class: 'diary-writing-meta small muted' }, [
+        h('span', null, [_todayPrompt.word]),
+        h('span', null, [String(_todayPrompt.number)]),
+        h('span', null, [_todayPrompt.direction]),
+        h('span', {
+          class: 'diary-writing-color',
+          role: 'img',
+          style: { background: _todayPrompt.color },
+          'aria-label': `Color ${_todayPrompt.color}`,
+        }),
+      ]),
+    ]),
     h('div', { class: 'spread' }, [
       h('div', { class: 'label' }, ['Entry']),
       h('div', { class: 'small muted' }, ['autosaves locally and to archive']),
     ]),
     h('textarea', {
       class: 'textarea diary-textarea',
-      rows: 18,
+      rows: 12,
       placeholder: 'Write against the prompt. Markdown supported.',
       oninput: (e) => onInputEntry(e.target.value),
       value: _entryText,

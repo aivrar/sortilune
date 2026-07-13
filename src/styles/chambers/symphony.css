@@ -17,6 +17,7 @@
   grid-template-columns: 1.4fr 1fr;
   gap: var(--space-5);
 }
+.symphony-controls { align-self: start; }
 @media (max-width: 1000px) { .symphony-body { grid-template-columns: 1fr; } }
 
 .symphony-stage {

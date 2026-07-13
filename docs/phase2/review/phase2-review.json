@@ -1,513 +1,1315 @@
 {
-  "recorded_at": "2026-07-13T04:38:29.919Z",
+  "recorded_at": "2026-07-13T08:09:47.172Z",
   "captures": [
     {
-      "filename": "p2-dark-shell-today-expanded-1481x921.png",
+      "filename": "p2-dark-shell-today-expanded-1480x920.png",
       "route": "shell",
       "state": "today-expanded",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-shell-today-expanded-1481x921.png",
+      "filename": "p2-light-shell-today-expanded-1480x920.png",
       "route": "shell",
       "state": "today-expanded",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-shell-today-expanded-1481x921.png",
+      "filename": "p2-contrast-shell-today-expanded-1480x920.png",
       "route": "shell",
       "state": "today-expanded",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-today-compact-1481x921.png",
+      "filename": "p2-dark-shell-today-compact-1480x920.png",
       "route": "shell",
       "state": "today-compact",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1395,
-      "chamber_client_width": 1395,
+      "document_width": 1480,
+      "chamber_width": 1408,
+      "chamber_client_width": 1408,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "compact",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Expand navigation rail",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-shell-today-compact-1481x921.png",
+      "filename": "p2-light-shell-today-compact-1480x920.png",
       "route": "shell",
       "state": "today-compact",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1395,
-      "chamber_client_width": 1395,
+      "document_width": 1480,
+      "chamber_width": 1408,
+      "chamber_client_width": 1408,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "compact",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Expand navigation rail",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-shell-today-compact-1481x921.png",
+      "filename": "p2-contrast-shell-today-compact-1480x920.png",
       "route": "shell",
       "state": "today-compact",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1395,
-      "chamber_client_width": 1395,
+      "document_width": 1480,
+      "chamber_width": 1408,
+      "chamber_client_width": 1408,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "compact",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Expand navigation rail",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-oracle-result-1481x921.png",
+      "filename": "p2-dark-oracle-result-1480x920.png",
       "route": "oracle",
       "state": "result",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 204,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-oracle-result-1481x921.png",
+      "filename": "p2-light-oracle-result-1480x920.png",
       "route": "oracle",
       "state": "result",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-oracle-result-1481x921.png",
+      "filename": "p2-contrast-oracle-result-1480x920.png",
       "route": "oracle",
       "state": "result",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-decider-receipt-1481x921.png",
+      "filename": "p2-dark-oracle-result-actions-1480x920.png",
+      "route": "oracle",
+      "state": "result-actions",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 268,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-oracle-result-actions-1480x920.png",
+      "route": "oracle",
+      "state": "result-actions",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 268,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-oracle-result-actions-1480x920.png",
+      "route": "oracle",
+      "state": "result-actions",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 268,
+      "chamber_scroll_height": 1124,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-decider-receipt-1480x920.png",
       "route": "decider",
       "state": "receipt",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 943,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-decider-receipt-1481x921.png",
+      "filename": "p2-light-decider-receipt-1480x920.png",
       "route": "decider",
       "state": "receipt",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 943,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-decider-receipt-1481x921.png",
+      "filename": "p2-contrast-decider-receipt-1480x920.png",
       "route": "decider",
       "state": "receipt",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 943,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-diary-editing-1481x921.png",
+      "filename": "p2-dark-decider-receipt-details-1480x920.png",
+      "route": "decider",
+      "state": "receipt-details",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 264.5714416503906,
+      "chamber_scroll_height": 1121,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Decision details",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-decider-receipt-details-1480x920.png",
+      "route": "decider",
+      "state": "receipt-details",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 264.5714416503906,
+      "chamber_scroll_height": 1121,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Decision details",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-decider-receipt-details-1480x920.png",
+      "route": "decider",
+      "state": "receipt-details",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 264.5714416503906,
+      "chamber_scroll_height": 1121,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1,
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Decision details",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-diary-editing-1480x920.png",
       "route": "diary",
       "state": "editing",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1031,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-diary-editing-1481x921.png",
+      "filename": "p2-light-diary-editing-1480x920.png",
       "route": "diary",
       "state": "editing",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1031,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-diary-editing-1481x921.png",
+      "filename": "p2-contrast-diary-editing-1480x920.png",
       "route": "diary",
       "state": "editing",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1031,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-symphony-live-1481x921.png",
-      "route": "symphony",
-      "state": "live",
+      "filename": "p2-dark-diary-prompt-details-1480x920.png",
+      "route": "diary",
+      "state": "prompt-details",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 473.1428527832031,
+      "chamber_scroll_height": 1329,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Prompt details and provenance",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-symphony-live-1481x921.png",
-      "route": "symphony",
-      "state": "live",
+      "filename": "p2-light-diary-prompt-details-1480x920.png",
+      "route": "diary",
+      "state": "prompt-details",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 473.1428527832031,
+      "chamber_scroll_height": 1329,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Prompt details and provenance",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-symphony-live-1481x921.png",
-      "route": "symphony",
-      "state": "live",
+      "filename": "p2-contrast-diary-prompt-details-1480x920.png",
+      "route": "diary",
+      "state": "prompt-details",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1210,
-      "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "document_width": 1480,
+      "chamber_width": 1222,
+      "chamber_client_width": 1222,
+      "chamber_scroll_top": 473.1428527832031,
+      "chamber_scroll_height": 1329,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Prompt details and provenance",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-archive-empty-1481x921.png",
+      "filename": "p2-dark-archive-empty-1480x920.png",
       "route": "archive",
       "state": "empty",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Archive",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-archive-empty-1481x921.png",
+      "filename": "p2-light-archive-empty-1480x920.png",
       "route": "archive",
       "state": "empty",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Archive",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-archive-empty-1481x921.png",
+      "filename": "p2-contrast-archive-empty-1480x920.png",
       "route": "archive",
       "state": "empty",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Archive",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-command-palette-1481x921.png",
+      "filename": "p2-dark-shell-command-palette-1480x920.png",
       "route": "shell",
       "state": "command-palette",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-shell-command-palette-1481x921.png",
+      "filename": "p2-light-shell-command-palette-1480x920.png",
       "route": "shell",
       "state": "command-palette",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-shell-command-palette-1481x921.png",
+      "filename": "p2-contrast-shell-command-palette-1480x920.png",
       "route": "shell",
       "state": "command-palette",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-settings-sections-1481x921.png",
+      "filename": "p2-dark-shell-command-palette-bottom-1480x920.png",
+      "route": "shell",
+      "state": "command-palette-bottom",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-shell-command-palette-bottom-1480x920.png",
+      "route": "shell",
+      "state": "command-palette-bottom",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-shell-command-palette-bottom-1480x920.png",
+      "route": "shell",
+      "state": "command-palette-bottom",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-settings-sections-1480x920.png",
       "route": "settings",
       "state": "sections",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Close settings",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-light-settings-sections-1481x921.png",
+      "filename": "p2-light-settings-sections-1480x920.png",
       "route": "settings",
       "state": "sections",
       "theme": "light",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Close settings",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-contrast-settings-sections-1481x921.png",
+      "filename": "p2-contrast-settings-sections-1480x920.png",
       "route": "settings",
       "state": "sections",
       "theme": "contrast",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Close settings",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-responsive-compact-961x621.png",
+      "filename": "p2-dark-settings-sections-bottom-1480x920.png",
+      "route": "settings",
+      "state": "sections-bottom",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Close settings",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-settings-sections-bottom-1480x920.png",
+      "route": "settings",
+      "state": "sections-bottom",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Close settings",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-settings-sections-bottom-1480x920.png",
+      "route": "settings",
+      "state": "sections-bottom",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Close settings",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-symphony-live-1480x920.png",
+      "route": "symphony",
+      "state": "live",
+      "theme": "dark",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-light-symphony-live-1480x920.png",
+      "route": "symphony",
+      "state": "live",
+      "theme": "light",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-contrast-symphony-live-1480x920.png",
+      "route": "symphony",
+      "state": "live",
+      "theme": "contrast",
+      "viewport": {
+        "width": 1480,
+        "height": 920
+      },
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "expanded",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-shell-responsive-minimum-960x620.png",
+      "route": "shell",
+      "state": "responsive-minimum",
+      "theme": "dark",
+      "viewport": {
+        "width": 960,
+        "height": 620
+      },
+      "document_width": 960,
+      "chamber_width": 878,
+      "chamber_client_width": 878,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 684,
+      "chamber_client_height": 556,
+      "rail_mode": "auto",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 538,
+      "rail_navigation_client_height": 495,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
+      "active": "Today",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-shell-responsive-compact-1024x768.png",
       "route": "shell",
       "state": "responsive-compact",
       "theme": "dark",
       "viewport": {
-        "width": 947,
-        "height": 471
+        "width": 1024,
+        "height": 768
       },
-      "document_width": 947,
-      "chamber_width": 690,
-      "chamber_client_width": 690,
+      "document_width": 1024,
+      "chamber_width": 952,
+      "chamber_client_width": 952,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 704,
+      "chamber_client_height": 704,
+      "rail_mode": "auto",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 643,
+      "rail_navigation_client_height": 643,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-responsive-standard-1481x921.png",
+      "filename": "p2-dark-shell-responsive-standard-1480x920.png",
       "route": "shell",
       "state": "responsive-standard",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "auto",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-responsive-wide-1921x1081.png",
+      "filename": "p2-dark-shell-responsive-wide-1920x1080.png",
       "route": "shell",
       "state": "responsive-wide",
       "theme": "dark",
       "viewport": {
-        "width": 1907,
-        "height": 931
+        "width": 1920,
+        "height": 1080
       },
-      "document_width": 1907,
-      "chamber_width": 1659,
-      "chamber_client_width": 1659,
+      "document_width": 1920,
+      "chamber_width": 1672,
+      "chamber_client_width": 1672,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1016,
+      "chamber_client_height": 1016,
+      "rail_mode": "auto",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 981,
+      "rail_navigation_client_height": 955,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-text-scaling-200-961x621.png",
+      "filename": "p2-dark-shell-text-scaling-200-960x620.png",
       "route": "shell",
       "state": "text-scaling-200",
       "theme": "dark",
       "viewport": {
-        "width": 947,
-        "height": 471
+        "width": 960,
+        "height": 620
       },
-      "document_width": 947,
-      "chamber_width": 866,
-      "chamber_client_width": 866,
+      "document_width": 960,
+      "chamber_width": 878,
+      "chamber_client_width": 878,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1232,
+      "chamber_client_height": 556,
+      "rail_mode": "auto",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 709,
+      "rail_navigation_client_height": 468,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-settings-text-scaling-200-961x621.png",
+      "filename": "p2-dark-settings-text-scaling-200-960x620.png",
       "route": "settings",
       "state": "text-scaling-200",
       "theme": "dark",
       "viewport": {
-        "width": 947,
-        "height": 471
+        "width": 960,
+        "height": 620
       },
-      "document_width": 947,
-      "chamber_width": 866,
-      "chamber_client_width": 866,
+      "document_width": 960,
+      "chamber_width": 878,
+      "chamber_client_width": 878,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 1232,
+      "chamber_client_height": 556,
+      "rail_mode": "auto",
+      "rail_width": 72,
+      "rail_navigation_scroll_height": 709,
+      "rail_navigation_client_height": 468,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Close settings",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-forced-colors-shell-forced-colors-1481x921.png",
+      "filename": "p2-forced-colors-shell-forced-colors-1480x920.png",
       "route": "shell",
       "state": "forced-colors",
       "theme": "forced-colors",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "auto",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Open Settings",
       "horizontal_clips": []
     },
     {
-      "filename": "p2-dark-shell-reduced-motion-transparency-focus-1481x921.png",
+      "filename": "p2-dark-shell-reduced-motion-transparency-focus-1480x920.png",
       "route": "shell",
       "state": "reduced-motion-transparency-focus",
       "theme": "dark",
       "viewport": {
-        "width": 1467,
-        "height": 771
+        "width": 1480,
+        "height": 920
       },
-      "document_width": 1467,
-      "chamber_width": 1219,
-      "chamber_client_width": 1219,
+      "document_width": 1480,
+      "chamber_width": 1232,
+      "chamber_client_width": 1232,
+      "chamber_scroll_top": 0,
+      "chamber_scroll_height": 856,
+      "chamber_client_height": 856,
+      "rail_mode": "auto",
+      "rail_width": 248.00001525878906,
+      "rail_navigation_scroll_height": 795,
+      "rail_navigation_client_height": 795,
+      "reveal_opacities": [
+        1
+      ],
+      "fixture_pollution": [],
       "active": "Today. Your daily constellation.",
       "horizontal_clips": []
     }

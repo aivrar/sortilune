@@ -1,6 +1,6 @@
 # Phase 2 pre-approval implementation audit
 
-Date: 2026-07-12  
+Date: 2026-07-13
 Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is an independent checkpoint audit, not the final Phase 2 post-smoke self-audit.
 
 ## Connection map
@@ -36,6 +36,15 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 | Named toast live region lacked a role permitting `aria-label` | Serious accessibility | Added `role=status` | forced-colors axe run |
 | Menu items hidden by their parent entered the dialog tab calculation; Toolbar lacked roving focus | High accessibility | Filtered by rendered client rectangles and implemented menu/toolbar arrow, Home/End, Escape, and Tab behavior | Renderer keyboard workflow |
 | Review captures varied with entropy, time, smooth scrolling, caret blink, and async live rows | Test quality | Added isolated deterministic entropy plus visible timestamp/scroll/caret/live-row normalization and bounded navigation retry | Repeated capture audit |
+| Initial dark captures recorded the 900 ms reveal entry frame | High review quality | Disabled review-only motion, asserted computed reveal opacity, and failed capture if any surface remains translucent | 50-capture matrix, all opacities at least 0.99 |
+| Review filenames described the outer window instead of the CSS viewport | High review quality | Switched to exact Chrome device metrics and records `innerWidth`/`innerHeight` in every artifact | Exact 960 x 620, 1024 x 768, 1480 x 920, and 1920 x 1080 groups |
+| Lower rail destinations sat below the first view at standard/short heights | Medium usability | Compacted inactive description rows at laptop height and added a short-window automatic compact condition | Direct pixel review plus recorded 72/248 px rail widths |
+| Oracle configuration preceded the completed result | Medium hierarchy | Hides configuration after draw, adds result summary, and retains Repeat/Back at the result action edge | Top/bottom captures in all themes |
+| Decider receipt and Diary prompt detail displaced the primary outcome/editor | Medium hierarchy | Result-first Decider grid, collapsed receipt detail, editor-first Diary layout, and collapsed full prompt provenance | Top/bottom captures in all themes |
+| Archive empty/loading states reserved a meaningless detail pane | Medium hierarchy | Empty and loading renders now use one full-width state pane | Empty capture plus direct loading-branch audit |
+| Symphony's controls border stretched into unused vertical space | Low hierarchy | Controls now align to their content height | Three-theme live capture |
+| Settings exposed raw source exceptions in ordinary UI | Medium cleanliness | Maps expected failures to bounded user-facing source states | Clean Settings top/bottom captures |
+| Decider result actions remained active while a re-roll archive link was in flight | High robustness | Save, Repeat, Export, and Clear are disabled for the complete re-roll transaction | Direct handler/state audit plus full smoke rerun |
 
 ## Evidence
 
@@ -46,7 +55,7 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 - `npm run build`: pass.
 - `npm audit`: zero vulnerabilities.
 - `npm run test:renderer`: 6/6 pass, including full provenance and axe across 12 theme/page combinations.
-- `npm run review:phase2:capture`: 1/1 pass; 34 captures, zero measured overflow/control-clipping failures, forced-colors axe clean.
+- `npm run review:phase2:capture`: 1/1 pass; 50 captures, zero measured overflow/control-clipping failures, zero unsettled reveal surfaces, zero raw fixture errors, and forced-colors axe clean.
 - `npm run test:desktop:build`: pass on Windows.
 - `npm run test:desktop`: 3/3 native embedded-WebView smoke scenarios pass, including dialogs and 200% large-text reflow.
 - `git diff --check`: pass.

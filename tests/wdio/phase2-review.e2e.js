@@ -8,14 +8,15 @@ const THEMES = [
   ['cosmic-light', 'light'],
   ['high-contrast', 'contrast'],
 ];
+const EXPECTED_CAPTURE_COUNT = 50;
 const report = { recorded_at: new Date().toISOString(), captures: [] };
 
 describe('Phase 2 visual approval states', () => {
   before(async () => {
     await mkdir(OUTPUT, { recursive: true });
-    await browser.setWindowSize(1480, 920);
     await browser.url('/');
     await $('.shell').waitForDisplayed();
+    await setViewport(1480, 920);
     await browser.execute((settings) => localStorage.setItem('sortilune.settings.v2', JSON.stringify(settings)), {
       schema: 'sortilune.settings', schema_version: 2,
       route: { destination: 'today', params: {} },
@@ -46,13 +47,17 @@ describe('Phase 2 visual approval states', () => {
         },
       });
       const stabilityStyle = document.createElement('style');
-      stabilityStyle.textContent = '* { caret-color: transparent !important; }';
+      stabilityStyle.textContent = `
+        * { caret-color: transparent !important; transition: none !important; }
+        *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+      `;
+      stabilityStyle.dataset.visualReview = 'true';
       document.head.append(stabilityStyle);
     });
   });
 
   after(async () => {
-    if (report.captures.length !== 34) return;
+    if (report.captures.length !== EXPECTED_CAPTURE_COUNT) return;
     await writeFile(path.join(OUTPUT, 'phase2-review.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   });
 
@@ -69,19 +74,42 @@ describe('Phase 2 visual approval states', () => {
     await $('.oracle-draw-btn').click();
     await $('.oracle-result').waitForDisplayed({ timeout: 15_000 });
     await captureThemes('oracle', 'result');
+    await captureThemes('oracle', 'result-actions', { scrollPosition: 'bottom' });
 
     await navigate('decider');
     await $('.decider-input textarea').setValue('Which direction should the prototype take?');
     await $('.decider-input .btn-primary').click();
     await $('.cert.result-stage').waitForDisplayed({ timeout: 15_000 });
     await captureThemes('decider', 'receipt');
+    await $('.decider-receipt-details summary').click();
+    await captureThemes('decider', 'receipt-details', { scrollPosition: 'bottom' });
 
     await seedDiary();
-    const writeArchiveBatch = await browser.tauri.mock('write_archive_batch');
-    await writeArchiveBatch.mockResolvedValue(['diary/review-fixture.json']);
+    const writeArchive = await browser.tauri.mock('write_archive');
+    await writeArchive.mockResolvedValue('archive/diary/review-fixture.json');
     await navigate('diary');
     await $('.diary-textarea').setValue('Notice the threshold, then describe what changed on either side.');
     await captureThemes('diary', 'editing');
+    await $('.diary-prompt-details summary').click();
+    await captureThemes('diary', 'prompt-details', { scrollPosition: 'bottom' });
+
+    const readDirectory = await browser.tauri.mock('plugin:fs|read_dir');
+    await readDirectory.mockResolvedValue([]);
+    await navigate('archive');
+    await $('.empty-state').waitForDisplayed();
+    await captureThemes('archive', 'empty');
+
+    await browser.keys(['Control', 'k']);
+    await $('.command-palette-input').waitForDisplayed();
+    await captureThemes('shell', 'command-palette');
+    await captureThemes('shell', 'command-palette-bottom', { scrollPosition: 'bottom' });
+    await browser.keys(['Escape']);
+
+    await $('.rail-settings').click();
+    await $('.settings-dialog').waitForDisplayed();
+    await captureThemes('settings', 'sections');
+    await captureThemes('settings', 'sections-bottom', { scrollPosition: 'bottom' });
+    await browser.keys(['Escape']);
 
     await navigate('symphony');
     await $('.symphony-controls .btn-primary').click();
@@ -95,30 +123,18 @@ describe('Phase 2 visual approval states', () => {
     await captureThemes('symphony', 'live');
     await $('.symphony-controls .btn-primary').click();
 
-    const readDirectory = await browser.tauri.mock('plugin:fs|read_dir');
-    await readDirectory.mockResolvedValue([]);
-    await navigate('archive');
-    await $('.empty-state').waitForDisplayed();
-    await captureThemes('archive', 'empty');
+    await setRailMode('Automatic');
 
-    await browser.keys(['Control', 'k']);
-    await $('.command-palette-input').waitForDisplayed();
-    await captureThemes('shell', 'command-palette');
-    await browser.keys(['Escape']);
-
-    await $('.rail-settings').click();
-    await $('.settings-dialog').waitForDisplayed();
-    await captureThemes('settings', 'sections');
-    await browser.keys(['Escape']);
-
-    for (const [width, height, label] of [[960, 620, 'compact'], [1480, 920, 'standard'], [1920, 1080, 'wide']]) {
-      await browser.setWindowSize(width, height);
+    for (const [width, height, label] of [
+      [960, 620, 'minimum'], [1024, 768, 'compact'], [1480, 920, 'standard'], [1920, 1080, 'wide'],
+    ]) {
+      await setViewport(width, height);
       await navigate('today');
       await setTheme('cosmic-dark');
       await capture('shell', `responsive-${label}`, 'dark');
     }
 
-    await browser.setWindowSize(960, 620);
+    await setViewport(960, 620);
     await navigate('today');
     await browser.execute(() => {
       document.documentElement.style.fontSize = '32px';
@@ -134,7 +150,7 @@ describe('Phase 2 visual approval states', () => {
       window.dispatchEvent(new Event('resize'));
     });
 
-    await browser.setWindowSize(1480, 920);
+    await setViewport(1480, 920);
     await browser.sendCommand('Emulation.setEmulatedMedia', {
       features: [{ name: 'forced-colors', value: 'active' }],
     });
@@ -189,19 +205,23 @@ async function setTheme(theme) {
   await expect($('html')).toHaveAttribute('data-theme', theme);
 }
 
-async function captureThemes(route, state) {
+async function captureThemes(route, state, options = {}) {
   for (const [theme, slug] of THEMES) {
     await setTheme(theme);
-    await capture(route, state, slug);
+    await capture(route, state, slug, options);
   }
 }
 
-async function capture(route, state, theme) {
-  await browser.pause(150);
-  await browser.execute(() => {
+async function capture(route, state, theme, { scrollPosition = 'top' } = {}) {
+  await browser.execute((position) => {
+    document.getAnimations().forEach((animation) => {
+      try { animation.finish(); } catch { /* Infinite effects are disabled by the review style. */ }
+    });
     const chamber = document.querySelector('.chamber-container');
-    if (chamber) chamber.scrollTop = 0;
-    document.querySelectorAll('.dialog-content, .command-palette-results').forEach((element) => { element.scrollTop = 0; });
+    if (chamber) chamber.scrollTop = position === 'bottom' ? chamber.scrollHeight : 0;
+    document.querySelectorAll('.dialog-content, .command-palette-results').forEach((element) => {
+      element.scrollTop = position === 'bottom' ? element.scrollHeight : 0;
+    });
     document.querySelectorAll('.sym-log-row').forEach((row) => {
       if (!/session opened/i.test(row.textContent || '')) row.remove();
     });
@@ -212,16 +232,44 @@ async function capture(route, state, theme) {
     const diaryDate = document.querySelector('.diary-date input');
     if (diaryDate instanceof HTMLInputElement) diaryDate.value = '2026-07-12';
     document.querySelectorAll('.timeline-row .mono').forEach((date) => { date.textContent = '2026-07-12'; });
+  }, scrollPosition);
+  await browser.waitUntil(async () => browser.execute(() => [...document.querySelectorAll('.reveal')]
+    .every((element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.99)), {
+    timeout: 2_000,
+    interval: 20,
+    timeoutMsg: `Reveal content did not settle before ${theme}/${route}/${state}`,
   });
+  await browser.pause(32);
+  // Layout, focus, and details expansion can apply scroll anchoring after the
+  // first position request. Pin the requested review edge immediately before
+  // the screenshot so top/bottom evidence is deterministic.
   await browser.pause(16);
-  const size = await browser.getWindowSize();
-  const filename = `p2-${theme}-${route}-${state}-${size.width}x${size.height}.png`;
+  await browser.execute((position) => {
+    const chamber = document.querySelector('.chamber-container');
+    if (chamber) chamber.scrollTop = position === 'bottom' ? chamber.scrollHeight : 0;
+    document.querySelectorAll('.dialog-content, .command-palette-results').forEach((element) => {
+      element.scrollTop = position === 'bottom' ? element.scrollHeight : 0;
+    });
+  }, scrollPosition);
+  const viewport = await browser.execute(() => ({ width: innerWidth, height: innerHeight }));
+  const filename = `p2-${theme}-${route}-${state}-${viewport.width}x${viewport.height}.png`;
   await browser.saveScreenshot(path.join(OUTPUT, filename));
   const layout = await browser.execute(() => ({
     viewport: { width: innerWidth, height: innerHeight },
     document_width: document.documentElement.scrollWidth,
     chamber_width: document.querySelector('#chamber-root')?.scrollWidth ?? 0,
     chamber_client_width: document.querySelector('#chamber-root')?.clientWidth ?? 0,
+    chamber_scroll_top: document.querySelector('#chamber-root')?.scrollTop ?? 0,
+    chamber_scroll_height: document.querySelector('#chamber-root')?.scrollHeight ?? 0,
+    chamber_client_height: document.querySelector('#chamber-root')?.clientHeight ?? 0,
+    rail_mode: document.querySelector('.shell')?.getAttribute('data-rail-mode') ?? '',
+    rail_width: document.querySelector('.app-rail')?.getBoundingClientRect().width ?? 0,
+    rail_navigation_scroll_height: document.querySelector('.rail-navigation')?.scrollHeight ?? 0,
+    rail_navigation_client_height: document.querySelector('.rail-navigation')?.clientHeight ?? 0,
+    reveal_opacities: [...document.querySelectorAll('.reveal')].map((element) => Number.parseFloat(getComputedStyle(element).opacity)),
+    fixture_pollution: [...document.querySelectorAll('.toast, .source-status')]
+      .map((element) => element.textContent || '')
+      .filter((text) => /unmocked tauri|cannot destructure|intermediate value/iu.test(text)),
     active: document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim().slice(0, 80) || '',
     horizontal_clips: [...document.querySelectorAll('button, input, select, textarea, summary')]
       .filter((element) => {
@@ -234,6 +282,36 @@ async function capture(route, state, theme) {
   expect(layout.document_width).toBeLessThanOrEqual(layout.viewport.width);
   expect(layout.chamber_width).toBeLessThanOrEqual(layout.chamber_client_width + 1);
   expect(layout.horizontal_clips).toEqual([]);
+  expect(layout.reveal_opacities.every((opacity) => opacity >= 0.99)).toBe(true);
+  expect(layout.fixture_pollution).toEqual([]);
+}
+
+async function setViewport(width, height) {
+  // Windows may quantize an outer window request by one CSS pixel at the
+  // active display scale. Device metrics make the review viewport exact and
+  // keep filenames, breakpoints, and recorded measurements truthful.
+  await browser.sendCommand('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await browser.pause(60);
+  const actual = await browser.execute(() => ({ width: innerWidth, height: innerHeight }));
+  expect(actual).toEqual({ width, height });
+}
+
+async function setRailMode(label) {
+  await $('.rail-settings').click();
+  await $('.settings-dialog').waitForDisplayed();
+  await browser.execute((wanted) => {
+    const group = document.querySelector('[role="group"][aria-label="Navigation rail width"]');
+    [...(group?.querySelectorAll('button') || [])]
+      .find((button) => button.textContent?.trim() === wanted)?.click();
+  }, label);
+  await expect($('.shell')).toHaveAttribute('data-rail-mode', label === 'Automatic' ? 'auto' : label.toLowerCase());
+  await browser.keys(['Escape']);
+  await $('.settings-dialog').waitForExist({ reverse: true });
 }
 
 async function seedDiary() {

@@ -51,6 +51,8 @@ async function load() {
 function render() {
   if (!_rootEl) return;
   clear(_rootEl);
+  const archiveIsEmpty = !_loading && _items.length === 0;
+  const archiveUsesSinglePane = _loading || archiveIsEmpty;
   const frame = h('div', { class: 'chamber-frame full-bleed reveal' }, [
     h('div', { class: 'archive-header' }, [
       h('div', null, [
@@ -108,9 +110,11 @@ function render() {
     _loadErrors ? h('p', { class: 'archive-warning small bad' }, [
       `${_loadErrors} archive file${_loadErrors === 1 ? '' : 's'} could not be read. The files were left untouched.`,
     ]) : null,
-    h('div', { class: 'archive-body' }, [
+    h('div', { class: `archive-body${archiveUsesSinglePane ? ' archive-body-single' : ''}` }, [
       buildTimeline(),
-      _selectedItem ? buildDetail() : h('aside', { class: 'archive-detail-empty muted small center' }, ['Pick an item to see details.']),
+      archiveUsesSinglePane
+        ? null
+        : _selectedItem ? buildDetail() : h('aside', { class: 'archive-detail-empty muted small center' }, ['Pick an item to see details.']),
     ]),
   ]);
   _rootEl.appendChild(frame);

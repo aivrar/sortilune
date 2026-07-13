@@ -134,6 +134,17 @@
   white-space: nowrap;
 }
 
+/* Keep every destination discoverable in ordinary laptop-height windows.
+ * The selected destination retains its context line; inactive destinations
+ * use the shorter one-line treatment until more vertical room is available. */
+@media (max-height: 960px) {
+  .shell:not([data-rail-mode='compact']) .rail-navigation { padding-block: var(--space-2); }
+  .shell:not([data-rail-mode='compact']) .rail-group { margin-bottom: var(--space-1); }
+  .shell:not([data-rail-mode='compact']) .rail-group-label { padding-block: 2px; }
+  .shell:not([data-rail-mode='compact']) .rail-item-description { display: none; }
+  .shell:not([data-rail-mode='compact']) .rail-item[aria-current='page'] .rail-item-description { display: block; }
+}
+
 .rail-footer { padding: var(--space-2); border-top: 1px solid var(--border); }
 
 .shell[data-rail-mode='compact'] .rail-label { display: none; }
@@ -157,7 +168,8 @@
 }
 :root[data-large-text='true'] .page-context,
 :root[data-large-text='true'] .command-trigger-label { display: none; }
-:root[data-large-text='true'] .command-trigger { min-width: 92px; justify-content: center; gap: 0; padding-inline: var(--space-2); }
+:root[data-large-text='true'] .command-trigger { min-width: 112px; justify-content: center; gap: var(--space-2); padding-inline: var(--space-2); }
+:root[data-large-text='true'] .command-trigger-icon { display: inline-flex; }
 
 .app-workspace {
   min-width: 0;
@@ -209,6 +221,8 @@
   cursor: pointer;
 }
 .command-trigger:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--surface-raised); }
+.command-trigger-icon { display: none; width: 16px; height: 16px; flex: 0 0 auto; }
+.command-trigger-icon svg { width: 100%; height: 100%; }
 .command-trigger kbd { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--size-xs); }
 
 .theme-switch {
@@ -243,6 +257,12 @@
   position: relative;
   scroll-padding-block: var(--space-5) 88px;
 }
+.chamber-container h1[tabindex='-1']:focus {
+  /* Navigation moves focus to the page heading for screen-reader context.
+   * A negative-tabindex heading is not an interactive control, so suppress
+   * the browser's input-like rectangle without weakening control focus. */
+  outline: none;
+}
 .chamber-frame { width: min(100%, var(--content-max)); margin: 0 auto; padding: var(--space-7) var(--space-5); }
 .chamber-frame.full-bleed { width: 100%; max-width: none; padding: 0; }
 .chamber-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); margin-bottom: var(--space-6); }
@@ -262,7 +282,7 @@
 .loading-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 200% 100%; animation: scan 1.6s linear infinite; }
 @keyframes scan { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-@media (max-width: 1007px) {
+@media (max-width: 1007px), (max-height: 800px) and (max-width: 1199px) {
   .shell[data-rail-mode='auto'] { --effective-rail-width: var(--rail-compact); }
   .shell[data-rail-mode='auto'] .rail-label { display: none; }
   .shell[data-rail-mode='auto'] .rail-brand-row { justify-content: center; padding-inline: var(--space-2); }
@@ -273,7 +293,8 @@
 @media (max-width: 640px) {
   .page-header { padding-inline: var(--space-3); }
   .page-context, .command-trigger-label, .theme-switch { display: none; }
-  .command-trigger { min-width: 76px; justify-content: center; padding-inline: var(--space-2); }
+  .command-trigger { min-width: 96px; justify-content: center; gap: var(--space-2); padding-inline: var(--space-2); }
+  .command-trigger-icon { display: inline-flex; }
   .chamber-frame { padding: var(--space-5) var(--space-3); }
   .chamber-header { margin-bottom: var(--space-5); }
   .placeholder-meta { grid-template-columns: 1fr; }

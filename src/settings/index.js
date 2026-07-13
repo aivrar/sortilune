@@ -173,7 +173,7 @@ function sourceRow(id, state) {
       source.lastSuccess
         ? h('span', { class: 'small ok' }, [`OK · ${humanDate(source.lastSuccess)}`])
         : source.lastError
-          ? h('span', { class: 'small bad' }, [`Error · ${source.lastErrorMessage || 'unknown'}`])
+          ? h('span', { class: 'small bad' }, [`Unavailable · ${friendlySourceError(source.lastErrorMessage)}`])
           : h('span', { class: 'small muted' }, ['Not tested']),
     ]),
     h('label', { class: 'toggle' }, [
@@ -190,6 +190,14 @@ function sourceRow(id, state) {
       h('span', null, ['Enable']),
     ]),
   ]);
+}
+
+function friendlySourceError(message) {
+  const value = String(message || '').toLowerCase();
+  if (/timeout|timed out/u.test(value)) return 'request timed out';
+  if (/disabled|not enabled/u.test(value)) return 'source is disabled';
+  if (/http|fetch|network|request|status|failed|unavailable|unreachable/u.test(value)) return 'network or service error';
+  return 'source could not be reached';
 }
 
 function section(id, title, children) {

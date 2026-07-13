@@ -14,6 +14,7 @@ Phase 2 replaces the fixed top tabs with an adaptive left navigation rail. A use
 - Preserve every valid Phase 1 settings file.
 - Keep one authoritative persisted preference rather than viewport-derived state.
 - Allow Windows/WebView2 to adapt automatically at the 1008 px navigation breakpoint.
+- Keep every destination discoverable in shorter laptop windows without requiring a permanently compact preference.
 - Keep the preference strictly bounded and schema validated.
 
 ## Considered options
@@ -30,6 +31,8 @@ Existing settings remain valid. New writes include `{ "navigation": { "rail_mode
 
 Use the optional bounded object. Runtime normalization accepts only `auto`, `expanded`, or `compact`. Legacy v1 migration writes `auto`. Every new v2 persistence writes the explicit object. Viewport changes affect only effective presentation when the stored value is `auto`.
 
+Automatic presentation compacts at widths below 1008 px. It also compacts below 1200 px when the viewport is no taller than 800 px; this second condition prevents lower navigation destinations from sitting below the initial view on common short-window layouts while leaving standard 1480 x 920 and larger workspaces expanded.
+
 ## Consequences
 
 Existing v2 profiles remain byte-compatible on read, while subsequent state writes add the optional field. A future incompatible navigation setting will require a new schema version rather than widening this enum silently.
@@ -40,6 +43,7 @@ Existing v2 profiles remain byte-compatible on read, while subsequent state writ
 - The explicit compact fixture restores `compact`.
 - The schema valid fixture includes `auto`.
 - Renderer E2E toggles to compact, refreshes, and verifies persistence.
+- The visual review matrix records effective rail width at 960 x 620, 1024 x 768, 1480 x 920, and 1920 x 1080.
 
 ## Reversal plan
 

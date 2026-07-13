@@ -31,6 +31,8 @@
   grid-template-columns: 1fr 1.2fr;
   gap: var(--space-5);
 }
+.archive-body-single { grid-template-columns: 1fr; }
+.archive-body-single .state-panel { min-height: 300px; }
 @media (max-width: 1000px) { .archive-body { grid-template-columns: 1fr; } }
 
 .archive-list {

@@ -17,7 +17,7 @@ if (import.meta.env.MODE === 'wdio') await import('@wdio/tauri-plugin');
 const THEMES: ReadonlyArray<{ id: ThemeId; label: string; icon: string }> = [
   { id: 'cosmic-dark', label: 'Dark', icon: dotIcon('M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z') },
   { id: 'cosmic-light', label: 'Light', icon: dotIcon('M12 3v1.5M12 19.5V21M4.22 4.22l1.06 1.06M18.72 18.72l1.06 1.06M3 12h1.5M19.5 12H21M4.22 19.78l1.06-1.06M18.72 5.28l1.06-1.06', 'circle') },
-  { id: 'high-contrast', label: 'Contrast', icon: dotIcon('M12 3v18M3 12h18') },
+  { id: 'high-contrast', label: 'Contrast', icon: contrastIcon() },
 ];
 
 let shellElement: HTMLElement | null = null;
@@ -25,7 +25,7 @@ let pageContext: HTMLElement | null = null;
 let railToggle: HTMLButtonElement | null = null;
 let commandPalette: CommandPaletteController | null = null;
 let starfieldRunning = false;
-const compactRailQuery = window.matchMedia('(max-width: 1007px)');
+const compactRailQuery = window.matchMedia('(max-width: 1007px), (max-height: 800px) and (max-width: 1199px)');
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function dotIcon(path: string, extra?: string): string {
@@ -33,9 +33,22 @@ function dotIcon(path: string, extra?: string): string {
   return extra === 'circle' ? `${base}<circle cx="12" cy="12" r="4"/></svg>` : `${base}</svg>`;
 }
 
+function contrastIcon(): string {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/>
+  </svg>`;
+}
+
 function settingsIcon(): string {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.8a7 7 0 0 0-2.1-1.2L14 3h-4l-.5 2.5a7 7 0 0 0-2.1 1.2l-2.3-.8-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.5 2 3.4 2.3-.8a7 7 0 0 0 2.1 1.2L10 21h4l.5-2.5a7 7 0 0 0 2.1-1.2l2.3.8 2-3.4-2-1.5c.04-.4.1-.8.1-1.2z"/>
+  </svg>`;
+}
+
+function commandIcon(): string {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+    <circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>
   </svg>`;
 }
 
@@ -223,6 +236,7 @@ function buildShell(app: HTMLElement): HTMLElement {
         'aria-label': 'Open command palette',
         onclick: () => commandPalette?.open(),
       }, [
+        h('span', { class: 'command-trigger-icon', 'aria-hidden': 'true' }, [svg(commandIcon())]),
         h('span', { class: 'command-trigger-label' }, ['Go to or run…']),
         h('kbd', null, [navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K']),
       ]),
