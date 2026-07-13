@@ -6,7 +6,7 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { humanDate, fileSafeISO } from '../../lib/format.js';
+import { humanDate } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 
@@ -214,15 +214,15 @@ async function pass(r, rootEl) {
 }
 
 async function writeConstraint(r, disposition) {
-  const stamp = fileSafeISO(new Date(r.drawn_at));
-  const rel = `archive/constraint/${stamp}__constraint_${r.id}.json`;
   const verb = disposition.passed ? 'passed' : 'accepted';
-  await _ctx.archive.writeJSON(rel, {
-    human_summary: `Constraint ${verb} (${r.category}): "${r.text}"`,
+  const { provenance, ...result } = r;
+  const saved = await _ctx.archive.save({
+    chamber: 'constraint',
     type: 'constraint',
-    ...r,
-    ...disposition,
-    disposition_at: new Date().toISOString(),
+    createdAt: r.drawn_at,
+    summary: `Constraint ${verb} (${r.category}): "${r.text}"`,
+    payload: { ...result, ...disposition, disposition_at: new Date().toISOString() },
+    provenance,
   });
-  return rel;
+  return saved.path;
 }

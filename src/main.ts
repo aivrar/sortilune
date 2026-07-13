@@ -10,16 +10,22 @@ import { getState, setState, subscribe } from './lib/state.js';
 import * as nav from './lib/nav.js';
 import * as starfield from './lib/starfield.js';
 import entropy from './lib/entropy/index.js';
-import * as archive from './lib/fs.js';
+import { archiveRepository } from './archive/repository.js';
 import * as settings from './settings/index.js';
+import type { AppContext } from './domain/contracts.js';
+import type { ThemeId } from './domain/settings.js';
 
-const THEMES = [
+if (import.meta.env.MODE === 'wdio') {
+  await import('@wdio/tauri-plugin');
+}
+
+const THEMES: ReadonlyArray<{ id: ThemeId; label: string; icon: string }> = [
   { id: 'cosmic-dark',   label: 'Dark',     icon: dotIcon('M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z') },
   { id: 'cosmic-light',  label: 'Light',    icon: dotIcon('M12 3v1.5M12 19.5V21M4.22 4.22l1.06 1.06M18.72 18.72l1.06 1.06M3 12h1.5M19.5 12H21M4.22 19.78l1.06-1.06M18.72 5.28l1.06-1.06', 'circle') },
   { id: 'high-contrast', label: 'Contrast', icon: dotIcon('M12 3v18M3 12h18') },
 ];
 
-function dotIcon(path, extra) {
+function dotIcon(path: string, extra?: string): string {
   const base = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/>`;
   const tail = extra === 'circle' ? `<circle cx="12" cy="12" r="4"/></svg>` : `</svg>`;
   return base + tail;
@@ -40,11 +46,11 @@ function archiveIcon() {
   </svg>`;
 }
 
-function applyTheme(theme) {
+function applyTheme(theme: ThemeId): void {
   document.documentElement.setAttribute('data-theme', theme);
 }
 
-function buildTabs(onSelect) {
+function buildTabs(onSelect: (id: string) => void | Promise<void>): HTMLElement {
   const tabs = h('div', { class: 'tabs', role: 'tablist' },
     CHAMBERS.map((c) => h('button', {
       class: 'tab',
@@ -54,7 +60,7 @@ function buildTabs(onSelect) {
       tabindex: -1,
       title: `${c.displayName} — ${c.tagline}`,
       onclick: () => onSelect(c.id),
-      onkeydown: (event) => handleTabKey(event, onSelect),
+      onkeydown: (event: KeyboardEvent) => handleTabKey(event, onSelect),
     }, [
       h('span', { class: 'tab-icon' }, [svg(c.icon)]),
       h('span', { class: 'tab-label' }, [c.displayName.replace(/^The\s+/, '')]),
@@ -63,18 +69,21 @@ function buildTabs(onSelect) {
   return tabs;
 }
 
-function handleTabKey(event, onSelect) {
-  const tabs = Array.from(document.querySelectorAll('.tab[data-id]'));
-  const current = tabs.indexOf(event.currentTarget);
-  let next = null;
+function handleTabKey(event: KeyboardEvent, onSelect: (id: string) => void | Promise<void>): void {
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab[data-id]'));
+  const current = tabs.indexOf(event.currentTarget as HTMLButtonElement);
+  let next: number | null = null;
   if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
   if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
   if (event.key === 'Home') next = 0;
   if (event.key === 'End') next = tabs.length - 1;
   if (next == null) return;
   event.preventDefault();
-  tabs[next].focus();
-  onSelect(tabs[next].getAttribute('data-id'));
+  const target = tabs[next];
+  if (!target) return;
+  target.focus();
+  const id = target.dataset.id;
+  if (id) void onSelect(id);
 }
 
 function buildThemeSwitch() {
@@ -97,17 +106,17 @@ function refreshThemeSwitch() {
 }
 
 function refreshTabs() {
-  const current = getState().currentChamber;
-  document.querySelectorAll('.tab[data-id]').forEach((btn) => {
+  const current = getState().route.destination;
+  document.querySelectorAll<HTMLButtonElement>('.tab[data-id]').forEach((btn) => {
     const selected = btn.getAttribute('data-id') === current;
     btn.setAttribute('aria-selected', selected ? 'true' : 'false');
     btn.tabIndex = selected ? 0 : -1;
   });
 }
 
-async function go(id) {
+async function go(id: string, params: Record<string, string> = {}) {
   try {
-    await nav.go(id);
+    await nav.go(id, params);
     refreshTabs();
   } catch (e) {
     console.error('Failed to navigate to chamber', id, e);
@@ -115,7 +124,7 @@ async function go(id) {
 }
 
 async function showArchive() {
-  document.querySelectorAll('.tab[data-id]').forEach((b) => {
+  document.querySelectorAll<HTMLButtonElement>('.tab[data-id]').forEach((b) => {
     b.setAttribute('aria-selected', 'false');
     b.tabIndex = -1;
   });
@@ -127,7 +136,7 @@ async function showArchive() {
   }
 }
 
-function buildShell(app) {
+function buildShell(app: HTMLElement): HTMLElement {
   const tabs = buildTabs(go);
   const themeSwitch = buildThemeSwitch();
 
@@ -155,15 +164,16 @@ function buildShell(app) {
 
 async function init() {
   const app = document.getElementById('app');
+  if (!app) throw new Error('application root is missing');
   const initial = getState();
   applyTheme(initial.theme);
 
   const chamberRoot = buildShell(app);
 
   // Chamber context: the surface every chamber receives.
-  const ctx = {
+  const ctx: AppContext = {
     entropy,
-    archive,
+    archive: archiveRepository,
     state: { get: getState, set: setState, subscribe },
     settings: { get: getState, set: setState },
     navigate: go,
@@ -174,7 +184,7 @@ async function init() {
   // Wire enabled-sources to the entropy engine
   entropy.setEnabled?.(initial.enabledSources || {});
   entropy.setPreferred?.(initial.preferredEntropySource);
-  await go(initial.currentChamber || 'oracle');
+  await nav.go(initial.route);
   refreshTabs();
 
   // Starfield (best-effort)
@@ -194,6 +204,7 @@ async function init() {
 init().catch((e) => {
   console.error('Sortilune failed to start', e);
   const app = document.getElementById('app');
+  if (!app) return;
   app.innerHTML = '';
   app.appendChild(h('div', { class: 'panel', style: { margin: '64px auto', maxWidth: '560px' } }, [
     h('h2', null, ['Sortilune could not start']),

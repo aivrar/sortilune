@@ -11,6 +11,11 @@
     "core:event:default",
     "core:path:default",
 
+    "allow-reveal-archive",
+    "allow-set-wallpaper",
+    "allow-write-archive",
+    "allow-write-archive-batch",
+
     {
       "identifier": "http:default",
       "allow": [

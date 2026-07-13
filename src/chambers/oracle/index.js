@@ -11,7 +11,7 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { fileSafeISO, hexToBytes, bytesToHex } from '../../lib/format.js';
+import { hexToBytes, bytesToHex } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { makeIllustration } from './illustration.js';
@@ -418,17 +418,30 @@ async function doDraw(rootEl) {
 
 async function save() {
   if (!_ctx?.archive || !_lastDraw) return;
-  const stamp = fileSafeISO(new Date(_lastDraw.drawn_at));
-  const rel = `archive/oracle/${stamp}__draw_${_lastDraw.id}.json`;
-  const body = {
-    human_summary: `Oracle (${_lastDraw.deckId}) draw: ${_lastDraw.cards.map((c) => `${c.position}=${cardName(c.card, _lastDraw.deckId)}`).join('; ')}`,
-    type: 'oracle-draw',
-    ..._lastDraw,
-    reflection: _reflection,
-  };
   try {
-    await _ctx.archive.writeJSON(rel, body);
-    toast(`Saved → ${rel}`, 'success');
+    const summary = `Oracle (${_lastDraw.deckId}) draw: ${_lastDraw.cards.map((c) => `${c.position}=${cardName(c.card, _lastDraw.deckId)}`).join('; ')}`;
+    const provenance = _lastDraw.cards.map((card) => card.provenance);
+    const cards = _lastDraw.cards.map(({ illustration: _illustration, provenance: _provenance, ...card }, index) => ({
+      ...card,
+      illustration_asset_role: `card-illustration-${index + 1}`,
+    }));
+    const saved = await _ctx.archive.save({
+      chamber: 'oracle',
+      type: 'oracle-draw',
+      createdAt: _lastDraw.drawn_at,
+      summary,
+      payload: { ..._lastDraw, cards, reflection: _reflection },
+      provenance,
+      assets: _lastDraw.cards.map((card, index) => ({
+        role: `card-illustration-${index + 1}`,
+        mediaType: 'image/svg+xml',
+        extension: 'svg',
+        content: card.illustration,
+        width: 380,
+        height: 380,
+      })),
+    });
+    toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
   }

@@ -5,7 +5,7 @@
  */
 
 import { h } from '../../lib/dom.js';
-import { fileSafeISO, humanDate, shortHash } from '../../lib/format.js';
+import { humanDate, shortHash } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { toast } from '../../lib/notify.js';
 import { exportLotteryReceipt } from './receipt.js';
@@ -81,23 +81,21 @@ export async function saveLotteryItem(ctx, type, payload) {
     return null;
   }
   const drawnAt = payload.drawn_at || new Date().toISOString();
-  const id = await shortId(payload);
-  const stamp = fileSafeISO(new Date(drawnAt));
-  const rel = `archive/lottery/${stamp}__${type}_${id}.json`;
-  const body = {
-    human_summary: payload.human_summary,
-    type: `lottery-${type}`,
-    id,
-    drawn_at: drawnAt,
-    ...payload,
-  };
   try {
-    await ctx.archive.writeJSON(rel, body);
-    toast(`Saved → ${rel}`, 'success');
+    const { provenance, human_summary: summary, ...result } = payload;
+    const saved = await ctx.archive.save({
+      chamber: 'lottery',
+      type: `lottery-${type}`,
+      createdAt: drawnAt,
+      summary,
+      payload: result,
+      provenance,
+    });
+    toast(`Saved → ${saved.path}`, 'success');
     document.dispatchEvent(new CustomEvent('lottery-item-saved', {
-      detail: { drawnAt, type, path: rel },
+      detail: { drawnAt, type, path: saved.path },
     }));
-    return rel;
+    return saved.path;
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
     return null;

@@ -7,7 +7,7 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { fileSafeISO, shortHash } from '../../lib/format.js';
+import { shortHash } from '../../lib/format.js';
 import { fetchJSON } from '../../lib/http.js';
 import { toast } from '../lottery/_shared.js';
 import { verifyEntry, computeEntryHash } from './verify.js';
@@ -203,16 +203,24 @@ async function doSeal(rootEl) {
 
 async function saveSealed() {
   if (!_ctx?.archive || !_sealed) return;
-  const stamp = fileSafeISO(new Date(_sealed.sealed_at));
-  const id = _sealed.entry_hash.slice(0, 10);
-  const rel = `archive/beacon/${stamp}__entry_${id}.json`;
   try {
-    const body = {
-      human_summary: `Checksum entry bound to NIST pulse #${_sealed.pulse.pulseIndex} (${_sealed.entry_text.slice(0, 80).replace(/\s+/g, ' ').trim()}${_sealed.entry_text.length > 80 ? '…' : ''})`,
-      ..._sealed,
-    };
-    await _ctx.archive.writeJSON(rel, body);
-    toast(`Saved → ${rel}`, 'success');
+    const summary = `Checksum entry bound to NIST pulse #${_sealed.pulse.pulseIndex} (${_sealed.entry_text.slice(0, 80).replace(/\s+/g, ' ').trim()}${_sealed.entry_text.length > 80 ? '…' : ''})`;
+    const saved = await _ctx.archive.save({
+      chamber: 'beacon',
+      type: 'beacon-entry',
+      createdAt: _sealed.sealed_at,
+      summary,
+      payload: _sealed,
+      provenance: {
+        source_id: 'nist-beacon',
+        source_name: 'NIST Randomness Beacon',
+        fetched_at: _sealed.sealed_at,
+        raw: _sealed.pulse.outputValue,
+        signature: _sealed.pulse.signatureValue || null,
+        extra: { chain_index: _sealed.pulse.chainIndex, pulse_index: _sealed.pulse.pulseIndex, uri: _sealed.pulse.uri },
+      },
+    });
+    toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
   }

@@ -7,7 +7,7 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { humanDate, fileSafeISO } from '../../lib/format.js';
+import { humanDate } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { exportDecisionReceipt } from './certificate.js';
@@ -361,16 +361,19 @@ function decisionRef(decision) {
 
 async function writeDecision(decision, links = {}, repository = _ctx?.archive) {
   if (!repository) throw new Error('archive is not available');
-  const stamp = fileSafeISO(new Date(decision.drawn_at));
-  const rel = `archive/decider/${stamp}__decision_${decision.id}.json`;
-  const body = {
-    human_summary: `Decision: "${decision.question}" → ${decision.chosen} (${decision.provenance.source_id})`,
+  const { provenance, ...payload } = decision;
+  const saved = await repository.save({
+    chamber: 'decider',
     type: 'decider-decision',
-    ...decision,
-    outcome_status: links.outcome_status || 'saved',
-    rerolled_from: links.rerolled_from || null,
-    rerolled_to: links.rerolled_to || null,
-  };
-  await repository.writeJSON(rel, body);
-  return rel;
+    createdAt: decision.drawn_at,
+    summary: `Decision: "${decision.question}" → ${decision.chosen} (${provenance.source_id})`,
+    payload: {
+      ...payload,
+      outcome_status: links.outcome_status || 'saved',
+      rerolled_from: links.rerolled_from || null,
+      rerolled_to: links.rerolled_to || null,
+    },
+    provenance,
+  });
+  return saved.path;
 }

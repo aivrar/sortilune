@@ -5,14 +5,13 @@
  */
 
 import { h, clear } from '../lib/dom.js';
-import { listDir, readJSON, readText, archiveRoot, isAvailable, revealArchive } from '../lib/fs.js';
 import { humanDate } from '../lib/format.js';
 import { toast } from '../lib/notify.js';
-import { normalizeLegacyDiary, normalizeLegacyJson } from './legacy.js';
+import { ARCHIVE_CHAMBERS, archiveRepository } from './repository.js';
 
 export const id = 'archive';
 
-const CHAMBER_DIRS = ['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery'];
+const CHAMBER_DIRS = [...ARCHIVE_CHAMBERS];
 
 let _rootEl = null;
 let _items = [];
@@ -41,37 +40,8 @@ async function load() {
   _loading = true;
   _loadErrors = 0;
   render();
-  _items = [];
-  if (!(await isAvailable())) {
-    _loading = false;
-    render();
-    return;
-  }
-  const root = await archiveRoot();
-  for (const dir of CHAMBER_DIRS) {
-    try {
-      const entries = await listDir(`${root}/${dir}`);
-      for (const e of entries) {
-        const fullPath = `${root}/${dir}/${e.name}`;
-        if (e.name.endsWith('.json')) {
-          try {
-            const data = await readJSON(fullPath);
-            if (!data) continue;
-            _items.push(normalizeLegacyJson(dir, e.name, fullPath, data));
-          } catch { _loadErrors++; }
-        } else if (e.name.endsWith('.md') && dir === 'diary') {
-          try {
-            const text = await readText(fullPath);
-            if (text == null) continue;
-            _items.push(normalizeLegacyDiary(e.name, fullPath, text));
-          } catch { _loadErrors++; }
-        }
-      }
-    } catch {
-      /* directory may not exist yet */
-    }
-  }
-  _items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  _items = await archiveRepository.list();
+  _loadErrors = _items.filter((item) => item.status === 'error').length;
   _selectedItem = selectedPath ? _items.find((item) => item.path === selectedPath) || null : null;
   _loading = false;
   render();
@@ -146,7 +116,7 @@ function render() {
 
 async function openArchiveFolder() {
   try {
-    const path = await revealArchive();
+    const path = await archiveRepository.reveal();
     toast(`Opened ${path}`, 'success');
   } catch (e) {
     toast(`Could not open archive: ${e.message || e}`, 'danger');
@@ -200,15 +170,30 @@ function sourceOptions() {
 }
 
 function sourceForItem(item) {
-  return item.data?.provenance?.source_id
-    || item.data?.cards?.[0]?.provenance?.source_id
-    || item.data?.prompt?.provenance?.source_id
-    || '';
+  if (item.status === 'error') return '';
+  return item.provenance?.[0]?.source?.id || '';
 }
 
 function buildDetail() {
   const it = _selectedItem;
+  if (it.status === 'error') {
+    return h('aside', { class: 'archive-detail panel' }, [
+      h('div', { class: 'spread' }, [
+        h('h3', { style: { margin: 0 } }, ['Recoverable archive error']),
+        h('span', { class: 'badge bad' }, ['file unchanged']),
+      ]),
+      h('div', { class: 'small muted mono' }, [it.path]),
+      h('p', { class: 'bad', role: 'alert' }, [it.error]),
+      h('p', { class: 'small muted' }, ['Sortilune did not modify or delete this file. Repair it externally, then reload the Archive.']),
+    ]);
+  }
   const isDiary = it.type === 'diary-entry';
+  const diaryPayload = isDiary && it.payload && typeof it.payload === 'object' && !Array.isArray(it.payload)
+    ? it.payload
+    : {};
+  const diaryPrompt = diaryPayload.prompt && typeof diaryPayload.prompt === 'object' && !Array.isArray(diaryPayload.prompt)
+    ? diaryPayload.prompt
+    : diaryPayload;
   return h('aside', { class: 'archive-detail panel' }, [
     h('div', { class: 'spread' }, [
       h('h3', { style: { margin: 0 } }, [it.summary]),
@@ -219,13 +204,13 @@ function buildDetail() {
     isDiary
       ? h('div', { class: 'archive-diary-body' }, [
           h('div', { class: 'archive-diary-meta small muted' }, [
-            `prompt: "${truncate(it.data.question || '', 80)}" · word: ${it.data.word || ''} · number: ${it.data.number || ''}`,
+            `prompt: "${truncate(diaryPrompt.question || '', 80)}" · word: ${diaryPrompt.word || ''} · number: ${diaryPrompt.number || ''}`,
           ]),
-          h('pre', { class: 'archive-diary-text mono' }, [it.data.body || '(empty)']),
+          h('pre', { class: 'archive-diary-text mono' }, [typeof diaryPayload.body === 'string' && diaryPayload.body ? diaryPayload.body : '(empty)']),
         ])
       : h('details', { open: true }, [
-          h('summary', null, ['payload']),
-          h('pre', { class: 'mono', style: { maxHeight: '400px', overflow: 'auto' } }, [JSON.stringify(it.data, null, 2)]),
+          h('summary', null, ['record']),
+          h('pre', { class: 'mono', style: { maxHeight: '400px', overflow: 'auto' } }, [JSON.stringify(it.record, null, 2)]),
         ]),
   ]);
 }

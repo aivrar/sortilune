@@ -1,0 +1,23 @@
+{
+  "schema": "sortilune.settings",
+  "schema_version": 2,
+  "route": {
+    "destination": "oracle",
+    "params": {}
+  },
+  "theme": "cosmic-dark",
+  "entropy": {
+    "preferred_source": "preferred",
+    "enabled_sources": {
+      "nist-beacon": true,
+      "system": true
+    }
+  },
+  "visual": {
+    "starfield": true,
+    "reduce_motion": "system"
+  },
+  "chambers": {
+    "last_used_deck": "cosmic"
+  }
+}

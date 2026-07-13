@@ -8,7 +8,7 @@
 import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
 import { fetchJSON } from '../../lib/http.js';
-import { fileSafeISO, humanDate } from '../../lib/format.js';
+import { humanDate } from '../../lib/format.js';
 import { toast } from '../lottery/_shared.js';
 import { Engine } from './audio-engine.js';
 import { PlanetDisplay, PLANET_CITIES } from './planet-display.js';
@@ -326,19 +326,21 @@ function sessionStr(startedAt) {
 
 async function saveSession() {
   if (!symphonyState.ctx?.archive || !symphonyState.log.length) return;
-  const stamp = fileSafeISO(new Date(symphonyState.startedAt || Date.now()));
-  const id = (symphonyState.startedAt || '').slice(-6).replace(/\D/g, '') || 'session';
-  const rel = `archive/symphony/${stamp}__session_${id}.json`;
   try {
-    await symphonyState.ctx.archive.writeJSON(rel, {
-      human_summary: `Symphony session of ${symphonyState.log.length} events, started ${humanDate(symphonyState.startedAt || new Date().toISOString())}`,
+    const createdAt = symphonyState.startedAt || new Date().toISOString();
+    const saved = await symphonyState.ctx.archive.save({
+      chamber: 'symphony',
       type: 'symphony-session',
-      started_at: symphonyState.startedAt,
-      stopped_at: symphonyState.stoppedAt,
-      snapshot_at: new Date().toISOString(),
-      events: symphonyState.log,
+      createdAt,
+      summary: `Symphony session of ${symphonyState.log.length} events, started ${humanDate(createdAt)}`,
+      payload: {
+        started_at: symphonyState.startedAt,
+        stopped_at: symphonyState.stoppedAt,
+        snapshot_at: new Date().toISOString(),
+        events: symphonyState.log,
+      },
     });
-    toast(`Saved → ${rel}`, 'success');
+    toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
   }

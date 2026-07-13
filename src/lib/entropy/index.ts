@@ -22,14 +22,41 @@ import * as randomOrg   from './sources/random-org.js';
 import * as usgsSeismic from './sources/usgs-seismic.js';
 import * as openMeteo   from './sources/open-meteo.js';
 import * as system      from './sources/system.js';
+import type {
+  EntropyRequest,
+  EntropyResult,
+  EntropyService,
+  LegacyEntropyProvenance,
+} from '../../domain/contracts.js';
 
-const ADAPTERS = {
-  [nistBeacon.id]:  nistBeacon,
-  [anuQuantum.id]:  anuQuantum,
-  [randomOrg.id]:   randomOrg,
-  [usgsSeismic.id]: usgsSeismic,
-  [openMeteo.id]:   openMeteo,
-  [system.id]:      system,
+interface EntropyAdapter {
+  id: string;
+  displayName: string;
+  flavor: string;
+  fetchRaw(count: number, options: { signal: AbortSignal }): Promise<{ bytes: Uint8Array; extra?: Record<string, unknown> }>;
+  describe(extra?: Record<string, unknown>): string;
+}
+
+interface CacheEntry {
+  bytes: Uint8Array;
+  extra?: Record<string, unknown>;
+  fetchedAt: number;
+  offset: number;
+}
+
+interface SourceStatus {
+  lastSuccess: string | null;
+  lastError: string | null;
+  lastErrorMessage: string | null;
+}
+
+const ADAPTERS: Record<string, EntropyAdapter> = {
+  [nistBeacon.id]:  nistBeacon as unknown as EntropyAdapter,
+  [anuQuantum.id]:  anuQuantum as unknown as EntropyAdapter,
+  [randomOrg.id]:   randomOrg as unknown as EntropyAdapter,
+  [usgsSeismic.id]: usgsSeismic as unknown as EntropyAdapter,
+  [openMeteo.id]:   openMeteo as unknown as EntropyAdapter,
+  [system.id]:      system as unknown as EntropyAdapter,
 };
 
 /** Priority order for `source: 'preferred'`. NIST first; system always last. */
@@ -58,62 +85,64 @@ for (const id of Object.keys(ADAPTERS)) {
 }
 
 /** Main entry point. */
-export async function request(opts = {}) {
+export async function request<TValue = unknown>(opts: EntropyRequest = {}): Promise<EntropyResult<TValue>> {
   const kind = opts.kind || 'integer';
   const count = opts.count ?? 1;
+  const range = opts.range;
+  const choices = opts.choices;
   if (!VALID_KINDS.has(kind)) throw new Error(`unknown entropy kind: ${kind}`);
   const maxCount = kind === 'bytes' ? 65_536 : 10_000;
   if (!Number.isSafeInteger(count) || count < 1 || count > maxCount) {
     throw new Error(`request count must be a safe integer between 1 and ${maxCount.toLocaleString('en-US')}`);
   }
-  if (kind === 'integer' && (!Array.isArray(opts.range) || opts.range.length !== 2)) {
+  if (kind === 'integer' && (!Array.isArray(range) || range.length !== 2)) {
     throw new Error("request({kind:'integer'}) requires range: [min, max]");
   }
-  if (kind === 'integer' && !opts.range.every(Number.isSafeInteger)) {
+  if (kind === 'integer' && !range!.every(Number.isSafeInteger)) {
     throw new Error('integer ranges must contain safe integers');
   }
-  if (kind === 'integer' && opts.range[1] < opts.range[0]) {
+  if (kind === 'integer' && range![1] < range![0]) {
     throw new Error('integer range must have max >= min');
   }
-  if ((kind === 'choice' || kind === 'permutation') && (!Array.isArray(opts.choices) || opts.choices.length === 0)) {
+  if ((kind === 'choice' || kind === 'permutation') && (!Array.isArray(choices) || choices.length === 0)) {
     if (kind === 'choice') {
       throw new Error("request({kind:'choice'}) requires a non-empty choices array");
     }
     throw new Error("request({kind:'permutation'}) requires a non-empty choices array");
   }
-  if ((kind === 'choice' || kind === 'permutation') && opts.choices?.length > 10_000) {
+  if ((kind === 'choice' || kind === 'permutation') && choices && choices.length > 10_000) {
     throw new Error('choice and permutation inputs are limited to 10,000 items');
   }
   if (kind === 'permutation' && count !== 1) {
     throw new Error('permutation requests do not accept count other than 1');
   }
-  const byteCount = neededBytes(opts);
+  const byteCount = neededBytes(opts as Parameters<typeof neededBytes>[0]);
   if (byteCount <= 0) throw new Error('zero-byte request');
 
   const order = resolveOrder(opts.source || 'preferred', opts.fallback === true);
   if (order.length === 0) throw new Error('Entropy: no requested sources are enabled');
-  const errors = [];
+  const errors: Array<{ source: string; error: string }> = [];
   for (const sourceId of order) {
     const adapter = ADAPTERS[sourceId];
     if (!adapter) continue;
     try {
       const { bytes, extra } = await drawFrom(adapter, byteCount);
-      const { value } = convert(bytes, opts);
-      const provenance = {
+      const { value } = convert(bytes, opts as Parameters<typeof convert>[1]);
+      const provenance: LegacyEntropyProvenance = {
         source_id: adapter.id,
         source_name: adapter.displayName,
         flavor: adapter.flavor,
         description: adapter.describe(extra),
         fetched_at: new Date().toISOString(),
         raw: bytesToHex(bytes),
-        signature: extra?.signature || null,
+        signature: typeof extra?.signature === 'string' ? extra.signature : null,
         extra: extra || {},
       };
       noteSuccess(adapter.id);
-      return { value, provenance };
+      return { value: value as TValue, provenance };
     } catch (err) {
       noteError(adapter.id, err);
-      errors.push({ source: adapter.id, error: String(err?.message || err) });
+      errors.push({ source: adapter.id, error: errorMessage(err) });
       // continue to next source
     }
   }
@@ -122,45 +151,49 @@ export async function request(opts = {}) {
 }
 
 /** Enable/disable individual sources. */
-let _enabledMap = null;
-export function setEnabled(map) { _enabledMap = map ? { ...map } : null; }
-let _preferredSource = null;
-export function setPreferred(source) {
-  _preferredSource = ADAPTERS[source] ? source : null;
+let _enabledMap: Readonly<Record<string, boolean>> | null = null;
+export function setEnabled(map: Readonly<Record<string, boolean>> | null): void { _enabledMap = map ? { ...map } : null; }
+let _preferredSource: string | null = null;
+export function setPreferred(source: string | null): void {
+  _preferredSource = source && ADAPTERS[source] ? source : null;
 }
-function isEnabled(id) {
+function isEnabled(id: string): boolean {
   if (!_enabledMap) return true;
   return _enabledMap[id] !== false;
 }
 
 /** Get the current source health status (for the Settings panel). */
-export function getSourceStatus() {
-  return Array.from(Object.keys(ADAPTERS)).map((id) => ({
-    id,
-    displayName: ADAPTERS[id].displayName,
-    flavor: ADAPTERS[id].flavor,
-    ...(status.get(id) || {}),
-  }));
+export function getSourceStatus(): Array<SourceStatus & { id: string; displayName: string; flavor: string }> {
+  return Array.from(Object.keys(ADAPTERS)).map((id) => {
+    const adapter = ADAPTERS[id]!;
+    return {
+      id,
+      displayName: adapter.displayName,
+      flavor: adapter.flavor,
+      ...(status.get(id) || { lastSuccess: null, lastError: null, lastErrorMessage: null }),
+    };
+  });
 }
 
 /** One-shot health check across all sources. */
-export async function testAllSources() {
-  const out = [];
+export async function testAllSources(): Promise<Array<{ id: string; ok: boolean; ms: number; error?: string }>> {
+  const out: Array<{ id: string; ok: boolean; ms: number; error?: string }> = [];
   for (const id of Object.keys(ADAPTERS)) {
+    const adapter = ADAPTERS[id]!;
     const t0 = performance.now();
     try {
-      await drawFrom(ADAPTERS[id], 16, { forceFresh: true });
+      await drawFrom(adapter, 16, { forceFresh: true });
       noteSuccess(id);
       out.push({ id, ok: true, ms: Math.round(performance.now() - t0) });
     } catch (err) {
       noteError(id, err);
-      out.push({ id, ok: false, ms: Math.round(performance.now() - t0), error: String(err?.message || err) });
+      out.push({ id, ok: false, ms: Math.round(performance.now() - t0), error: errorMessage(err) });
     }
   }
   return out;
 }
 
-function resolveOrder(source, allowFallback) {
+function resolveOrder(source: string, allowFallback: boolean): string[] {
   const order = (() => {
     if (source === 'preferred' || source === 'any') {
       return _preferredSource
@@ -172,7 +205,7 @@ function resolveOrder(source, allowFallback) {
       if (!allowFallback) return [source];
       return [source, ...PREFERRED_ORDER.filter((id) => id !== source)];
     }
-    const aliasId = Object.keys(ADAPTERS).find((id) => ADAPTERS[id].flavor === source);
+    const aliasId = Object.keys(ADAPTERS).find((id) => ADAPTERS[id]!.flavor === source);
     if (aliasId) {
       if (!allowFallback) return [aliasId];
       return [aliasId, ...PREFERRED_ORDER.filter((id) => id !== aliasId)];
@@ -182,7 +215,11 @@ function resolveOrder(source, allowFallback) {
   return order.filter((id) => isEnabled(id));
 }
 
-async function drawFrom(adapter, byteCount, { forceFresh = false } = {}) {
+async function drawFrom(
+  adapter: EntropyAdapter,
+  byteCount: number,
+  { forceFresh = false }: { forceFresh?: boolean } = {},
+): Promise<{ bytes: Uint8Array; extra?: Record<string, unknown> }> {
   enforceRateLimit(adapter.id);
 
   let entry = cache.get(adapter.id);
@@ -191,7 +228,7 @@ async function drawFrom(adapter, byteCount, { forceFresh = false } = {}) {
   if (!enough) {
     const fetchSize = Math.max(byteCount, FETCH_MIN_BYTES);
     const { bytes, extra } = await withTimeout(
-      (signal) => adapter.fetchRaw(fetchSize, { signal }),
+      (signal: AbortSignal) => adapter.fetchRaw(fetchSize, { signal }),
       SOURCE_TIMEOUT_MS,
       adapter.displayName,
     );
@@ -207,7 +244,7 @@ async function drawFrom(adapter, byteCount, { forceFresh = false } = {}) {
   return { bytes: new Uint8Array(slice), extra: entry.extra };
 }
 
-function enforceRateLimit(id) {
+function enforceRateLimit(id: string): void {
   const now = Date.now();
   let log = requestLog.get(id);
   if (!log) { log = []; requestLog.set(id, log); }
@@ -217,32 +254,37 @@ function enforceRateLimit(id) {
   }
 }
 
-function noteRequest(id) {
+function noteRequest(id: string): void {
   const log = requestLog.get(id) || [];
   log.push(Date.now());
   requestLog.set(id, log);
 }
 
-function noteSuccess(id) {
-  const s = status.get(id) || {};
+function noteSuccess(id: string): void {
+  const s: SourceStatus = status.get(id) || { lastSuccess: null, lastError: null, lastErrorMessage: null };
   s.lastSuccess = new Date().toISOString();
   s.lastError = null;
   s.lastErrorMessage = null;
   status.set(id, s);
 }
 
-function noteError(id, err) {
-  const s = status.get(id) || {};
+function noteError(id: string, err: unknown): void {
+  const s: SourceStatus = status.get(id) || { lastSuccess: null, lastError: null, lastErrorMessage: null };
   s.lastError = new Date().toISOString();
-  s.lastErrorMessage = String(err?.message || err);
+  s.lastErrorMessage = errorMessage(err);
   status.set(id, s);
 }
 
 /** Clear caches (used by the test panel). */
-export function reset() {
+export function reset(): void {
   cache.clear();
   requestLog.clear();
 }
 
 /** Convenience entry point used by chambers. */
-export default { request, getSourceStatus, testAllSources, reset, setEnabled, setPreferred };
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+const entropy: EntropyService = { request, getSourceStatus, testAllSources, reset, setEnabled, setPreferred };
+export default entropy;

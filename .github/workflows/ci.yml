@@ -15,10 +15,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run schemas:check
+      - run: npm run typecheck
       - run: npm test
       - run: npm run lint
+      - run: npm run test:renderer
       - run: npm run build
+      - run: npm run quality:sizes -- --frontend-only
+      - run: npm run baseline:licenses
       - run: npm audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-quality-reports
+          path: |
+            artifacts/quality/size-report-frontend.json
+            docs/baseline/DEPENDENCY_LICENSE_CENSUS.md
 
   rust:
     strategy:
@@ -45,3 +56,41 @@ jobs:
       - run: cargo check --all-targets
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --all-targets
+      - uses: actions/setup-node@v4
+        if: runner.os == 'Windows'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build production frontend for the Windows release binary
+        if: runner.os == 'Windows'
+        working-directory: .
+        run: |
+          npm ci
+          npm run build
+      - name: Build and report optimized Windows executable size
+        if: runner.os == 'Windows'
+        working-directory: .
+        run: |
+          cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+          node scripts/report-build-size.mjs --binary-only
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: windows-binary-size-report
+          path: artifacts/quality/size-report-windows-binary.json
+
+  desktop-e2e:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run test:desktop:build
+      - run: npm run test:desktop

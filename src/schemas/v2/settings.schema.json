@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/settings/v2",
+  "title": "Sortilune settings v2",
+  "type": "object",
+  "required": ["schema", "schema_version", "route", "theme", "entropy", "visual", "chambers"],
+  "properties": {
+    "schema": { "const": "sortilune.settings" },
+    "schema_version": { "const": 2 },
+    "route": {
+      "type": "object",
+      "required": ["destination", "params"],
+      "properties": {
+        "destination": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+        "params": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": { "maxLength": 64 },
+          "additionalProperties": { "type": "string", "maxLength": 256 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "theme": { "enum": ["cosmic-dark", "cosmic-light", "high-contrast"] },
+    "entropy": {
+      "type": "object",
+      "required": ["preferred_source", "enabled_sources"],
+      "properties": {
+        "preferred_source": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+        "enabled_sources": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+          "additionalProperties": { "type": "boolean" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "visual": {
+      "type": "object",
+      "required": ["starfield", "reduce_motion"],
+      "properties": {
+        "starfield": { "type": "boolean" },
+        "reduce_motion": { "enum": ["system", "reduce", "allow"] }
+      },
+      "additionalProperties": false
+    },
+    "chambers": {
+      "type": "object",
+      "required": ["last_used_deck"],
+      "properties": {
+        "last_used_deck": { "enum": ["tarot", "i-ching", "runes", "cosmic"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

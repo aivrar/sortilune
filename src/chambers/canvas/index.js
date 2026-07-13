@@ -9,7 +9,7 @@
 
 import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { fileSafeISO, hexToBytes, shortHash } from '../../lib/format.js';
+import { hexToBytes, shortHash } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 
@@ -177,20 +177,25 @@ function buildResult(rootEl) {
 
 async function save() {
   if (!_ctx?.archive || !_last) return;
-  const stamp = fileSafeISO(new Date(_last.drawn_at));
-  const baseRel = `archive/canvas/${stamp}__work_${_last.id}`;
   try {
-    await _ctx.archive.writeText(`${baseRel}.svg`, _last.svg);
-    await _ctx.archive.writeJSON(`${baseRel}.json`, {
-      human_summary: _last.title,
+    const { svg, provenance, ...payload } = _last;
+    const saved = await _ctx.archive.save({
+      chamber: 'canvas',
       type: 'canvas-work',
-      generator: _last.typeId,
-      ..._last,
-      // remove the large svg from JSON to keep it small; reference the sibling .svg file
-      svg: undefined,
-      svg_path: `${baseRel}.svg`,
+      createdAt: _last.drawn_at,
+      summary: _last.title,
+      payload,
+      provenance,
+      assets: [{
+        role: 'artwork',
+        mediaType: 'image/svg+xml',
+        extension: 'svg',
+        content: svg,
+        width: 1600,
+        height: 1000,
+      }],
     });
-    toast(`Saved → ${baseRel}.(svg|json)`, 'success');
+    toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
   }

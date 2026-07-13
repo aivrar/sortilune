@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/asset-reference/v1",
+  "title": "Asset reference v1",
+  "type": "object",
+  "required": ["id", "role", "media_type", "path", "sha256", "bytes"],
+  "properties": {
+    "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+    "role": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+    "media_type": { "enum": ["image/svg+xml", "image/png", "application/json", "text/markdown", "audio/wav"] },
+    "path": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/archiveRelativePath" },
+    "sha256": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/sha256" },
+    "bytes": { "type": "integer", "minimum": 0, "maximum": 26214400 },
+    "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+    "height": { "type": "integer", "minimum": 1, "maximum": 16384 }
+  },
+  "additionalProperties": false
+}

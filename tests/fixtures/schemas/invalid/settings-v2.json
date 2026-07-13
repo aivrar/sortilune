@@ -1,0 +1,20 @@
+{
+  "schema": "sortilune.settings",
+  "schema_version": 2,
+  "route": {
+    "destination": "../oracle",
+    "params": {}
+  },
+  "theme": "neon",
+  "entropy": {
+    "preferred_source": "preferred",
+    "enabled_sources": {}
+  },
+  "visual": {
+    "starfield": "yes",
+    "reduce_motion": "sometimes"
+  },
+  "chambers": {
+    "last_used_deck": "../escape"
+  }
+}

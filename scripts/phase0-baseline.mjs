@@ -847,21 +847,25 @@ async function captureExtendedMatrix(page, report) {
   await setEntropySource(page, 'nist-beacon', true);
 
   await navigate(page, 'diary');
-  const activeDiaryDate = await page.$eval('.diary-header input[type="date"]', (input) => input.value);
-  const blockedDiaryPath = path.join(BASELINE_APP_DATA_DIR, 'archive', 'diary', `${activeDiaryDate}.md`);
-  const diaryBackup = await readFile(blockedDiaryPath).catch(() => null);
-  await rm(blockedDiaryPath, { recursive: true, force: true });
-  await mkdir(blockedDiaryPath, { recursive: true });
-  await captureTransientFailureAcrossThemes(
-    page,
-    report,
-    'diary',
-    'autosave-failure',
-    'Autosave failed',
-    (theme) => setValue(page, '.diary-textarea', `Synthetic Phase 0 autosave failure entry (${theme.slug}).`),
-  );
-  await rm(blockedDiaryPath, { recursive: true, force: true });
-  if (diaryBackup) await writeFile(blockedDiaryPath, diaryBackup);
+  const diaryDirectory = path.join(BASELINE_APP_DATA_DIR, 'archive', 'diary');
+  const diaryBackup = path.join(BASELINE_APP_DATA_DIR, 'archive', '.phase0-diary-backup');
+  await rm(diaryBackup, { recursive: true, force: true });
+  const diaryDirectoryExists = await stat(diaryDirectory).then(() => true).catch(() => false);
+  if (diaryDirectoryExists) await rename(diaryDirectory, diaryBackup);
+  await writeFile(diaryDirectory, 'Phase 1 deliberate ArchiveRepository parent failure fixture', 'utf8');
+  try {
+    await captureTransientFailureAcrossThemes(
+      page,
+      report,
+      'diary',
+      'autosave-failure',
+      'Autosave failed',
+      (theme) => setValue(page, '.diary-textarea', `Synthetic Phase 1 autosave failure entry (${theme.slug}).`),
+    );
+  } finally {
+    await rm(diaryDirectory, { force: true });
+    if (diaryDirectoryExists) await rename(diaryBackup, diaryDirectory);
+  }
 
   await navigate(page, 'canvas');
   const wallpaperPath = path.join(BASELINE_APP_DATA_DIR, 'wallpaper');

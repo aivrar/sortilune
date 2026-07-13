@@ -1,16 +1,41 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 
 test('renderer IPC calls are registered by the native application', async () => {
   const rendererFiles = [
-    await readFile(new URL('../src/lib/fs.js', import.meta.url), 'utf8'),
+    await readFile(new URL('../src/lib/fs.ts', import.meta.url), 'utf8'),
     await readFile(new URL('../src/chambers/canvas/index.js', import.meta.url), 'utf8'),
   ];
   const native = await readFile(new URL('../src-tauri/src/lib.rs', import.meta.url), 'utf8');
-  const calls = rendererFiles.flatMap((source) => [...source.matchAll(/invoke\('([a-z_]+)'/g)].map((match) => match[1]));
-  assert.deepEqual([...new Set(calls)].sort(), ['reveal_archive', 'set_wallpaper', 'write_archive']);
+  const calls = rendererFiles.flatMap((source) => [...source.matchAll(/invoke(?:<[^>]+>)?\('([a-z_]+)'/g)].map((match) => match[1]));
+  assert.deepEqual([...new Set(calls)].sort(), ['reveal_archive', 'set_wallpaper', 'write_archive', 'write_archive_batch']);
   for (const command of calls) assert.match(native, new RegExp(`(?:archive|wallpaper)::${command}\\b`));
+});
+
+test('custom commands use generated allow and deny permissions and only required allows reach main', async () => {
+  const buildScript = await readFile(new URL('../src-tauri/build.rs', import.meta.url), 'utf8');
+  const capability = JSON.parse(await readFile(new URL('../src-tauri/capabilities/default.json', import.meta.url), 'utf8'));
+  const commands = [...buildScript.matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
+  const permissions = capability.permissions.filter((permission) => typeof permission === 'string');
+  assert.deepEqual(commands.sort(), ['reveal_archive', 'set_wallpaper', 'write_archive', 'write_archive_batch']);
+  assert.deepEqual(
+    permissions.filter((permission) => permission.startsWith('allow-')).sort(),
+    commands.map((command) => `allow-${command.replaceAll('_', '-')}`).sort(),
+  );
+  assert.doesNotMatch(buildScript, /tauri_build::build\s*\(/);
+  assert.match(buildScript, /AppManifest::new\(\)\.commands\(COMMANDS\)/);
+});
+
+test('chamber UI code cannot construct archive paths or call storage writes', async () => {
+  const root = new URL('../src/chambers/', import.meta.url);
+  const files = (await readdir(root, { recursive: true }))
+    .filter((path) => path.endsWith('.js'));
+  for (const relative of files) {
+    const source = await readFile(new URL(relative.replaceAll('\\', '/'), root), 'utf8');
+    assert.doesNotMatch(source, /["'`]archive\//, `${relative} constructs an archive path`);
+    assert.doesNotMatch(source, /\.write(?:JSON|Text|Bytes|Batch)\s*\(/, `${relative} calls storage directly`);
+  }
 });
 
 test('native HTTP capability hosts match the renderer network surface', async () => {

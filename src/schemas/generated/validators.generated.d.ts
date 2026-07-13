@@ -1,0 +1,21 @@
+import type { ArchiveRecord, AssetReference, Provenance, Relation } from '../../domain/archive-record.js';
+import type { SettingsV2 } from '../../domain/settings.js';
+
+export interface ValidationError {
+  instancePath: string;
+  schemaPath: string;
+  keyword: string;
+  params: Record<string, unknown>;
+  message?: string;
+}
+
+export interface StandaloneValidator<T> {
+  (data: unknown): data is T;
+  errors: ValidationError[] | null;
+}
+
+export const validateProvenance: StandaloneValidator<Provenance>;
+export const validateRelation: StandaloneValidator<Relation>;
+export const validateAssetReference: StandaloneValidator<AssetReference>;
+export const validateArchiveRecord: StandaloneValidator<ArchiveRecord>;
+export const validateSettingsV2: StandaloneValidator<SettingsV2>;

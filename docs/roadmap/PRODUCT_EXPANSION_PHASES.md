@@ -93,50 +93,50 @@ Objective: create the shared contracts every later feature depends on without ch
 
 ### Tasks: type and validation foundation
 
-- [ ] P1-01 Add TypeScript with strict settings, bundler module resolution, allowJs for migration, and a separate typecheck script.
-- [ ] P1-02 Add schema source directories and JSON Schema Draft 2020-12 definitions for Provenance, ArchiveRecord, Relation, AssetReference, and settings v2.
-- [ ] P1-03 Add build-time Ajv standalone-validator generation; generated validators must run without unsafe-eval.
-- [ ] P1-04 Add schema linting and valid/invalid fixture tests.
-- [ ] P1-05 Define stable ID, RFC 3339 timestamp, source reference, pack reference, and algorithm reference types.
-- [ ] P1-06 Normalize imported text to NFC only at documented boundaries; preserve existing stored user text byte-for-byte.
+- [x] P1-01 Add TypeScript with strict settings, bundler module resolution, allowJs for migration, and a separate typecheck script.
+- [x] P1-02 Add schema source directories and JSON Schema Draft 2020-12 definitions for Provenance, ArchiveRecord, Relation, AssetReference, and settings v2.
+- [x] P1-03 Add build-time Ajv standalone-validator generation; generated validators must run without unsafe-eval.
+- [x] P1-04 Add schema linting and valid/invalid fixture tests.
+- [x] P1-05 Define stable ID, RFC 3339 timestamp, source reference, pack reference, and algorithm reference types.
+- [x] P1-06 Normalize imported text to NFC only at documented boundaries; preserve existing stored user text byte-for-byte.
 
 ### Tasks: ArchiveRepository
 
-- [ ] P1-07 Introduce ArchiveRepository and remove path construction from chamber UI code.
-- [ ] P1-08 Implement read adapters for all current JSON record shapes and Diary Markdown.
-- [ ] P1-09 Add schema/version fields to every new write while leaving legacy files untouched.
-- [ ] P1-10 Give every normalized record a stable ID, chamber, type, created_at, summary, payload, provenance array, relations array, and asset list.
-- [ ] P1-11 Make malformed records visible as recoverable Archive errors without mutating or deleting the files.
-- [ ] P1-12 Replace Oracle’s embedded illustration markup with an asset reference for new records while preserving legacy decoding.
-- [ ] P1-13 Add a Rust transactional batch-write command for Canvas and other multi-file writes: stage all files, sync, commit all, and clean up on failure.
-- [ ] P1-14 Add startup cleanup for abandoned application-generated temporary files only.
+- [x] P1-07 Introduce ArchiveRepository and remove path construction from chamber UI code.
+- [x] P1-08 Implement read adapters for all current JSON record shapes and Diary Markdown.
+- [x] P1-09 Add schema/version fields to every new write while leaving legacy files untouched.
+- [x] P1-10 Give every normalized record a stable ID, chamber, type, created_at, summary, payload, provenance array, relations array, and asset list.
+- [x] P1-11 Make malformed records visible as recoverable Archive errors without mutating or deleting the files.
+- [x] P1-12 Replace Oracle’s embedded illustration markup with an asset reference for new records while preserving legacy decoding.
+- [x] P1-13 Add a Rust transactional batch-write command for Canvas and other multi-file writes: stage all files, sync, commit all, and clean up on failure.
+- [x] P1-14 Add startup cleanup for abandoned application-generated temporary files only.
 
 ### Tasks: state and route readiness
 
-- [ ] P1-15 Add versioned settings/state migration instead of a fixed unversioned localStorage shape.
-- [ ] P1-16 Introduce a RouteRegistry capable of chambers, workspaces, Archive, and nested destinations while preserving the current route behavior.
-- [ ] P1-17 Convert main, state, navigation, filesystem/repository, entropy contracts, and provenance contracts to strict TypeScript.
+- [x] P1-15 Add versioned settings/state migration instead of a fixed unversioned localStorage shape.
+- [x] P1-16 Introduce a RouteRegistry capable of chambers, workspaces, Archive, and nested destinations while preserving the current route behavior.
+- [x] P1-17 Convert main, state, navigation, filesystem/repository, entropy contracts, and provenance contracts to strict TypeScript.
 
 ### Tasks: security and tests
 
-- [ ] P1-18 Generate explicit allow/deny permissions for application Rust commands and enable only required commands for the main window.
-- [ ] P1-19 Add size, path, extension, malformed UTF-8, duplicate-key, depth, and interruption tests for every persistence command.
-- [ ] P1-20 Add Tauri IPC mocks for renderer integration tests.
-- [ ] P1-21 Add WebDriverIO renderer mode for fast UI integration tests.
-- [ ] P1-22 Add the embedded Tauri desktop WebDriver setup behind debug/test-only configuration.
-- [ ] P1-23 Add dependency license and binary-size reporting to CI.
-- [ ] P1-24 Benchmark the 10,000-record Archive fixture and record the index decision:
+- [x] P1-18 Generate explicit allow/deny permissions for application Rust commands and enable only required commands for the main window.
+- [x] P1-19 Add size, path, extension, malformed UTF-8, duplicate-key, depth, and interruption tests for every persistence command.
+- [x] P1-20 Add Tauri IPC mocks for renderer integration tests.
+- [x] P1-21 Add WebDriverIO renderer mode for fast UI integration tests.
+- [x] P1-22 Add the embedded Tauri desktop WebDriver setup behind debug/test-only configuration.
+- [x] P1-23 Add dependency license and binary-size reporting to CI.
+- [x] P1-24 Benchmark the 10,000-record Archive fixture and record the index decision:
   - choose compact JSON/in-memory indexing if all research-document gates pass;
   - otherwise implement a Rust-owned disposable SQLite FTS5 cache with no generic webview SQL execution permission.
 
 ### Verification
 
-- [ ] Every legacy fixture normalizes to a valid ArchiveRecord.
-- [ ] New record round-trips are byte-stable where canonical output is required.
-- [ ] Canvas batch failure tests never leave one committed sibling without the other.
-- [ ] Deleting the derived index cannot delete or alter source files.
-- [ ] Existing screenshots remain visually equivalent except intentional error reporting.
-- [ ] Typecheck, all test tiers, and release build pass.
+- [x] Every legacy fixture normalizes to a valid ArchiveRecord.
+- [x] New record round-trips are byte-stable where canonical output is required.
+- [x] Canvas batch failure tests never leave one committed sibling without the other.
+- [x] Deleting the derived index cannot delete or alter source files.
+- [x] Existing screenshots remain visually equivalent except intentional error reporting.
+- [x] Typecheck, all test tiers, and release build pass.
 
 ### Exit gate
 

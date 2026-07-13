@@ -2,7 +2,7 @@
  * The Diary chamber.
  * Daily-sticky prompt drawn from a NIST beacon pulse: question, word, number,
  * color, cardinal direction. Free-form Markdown entry below. Autosaves to
- * archive/diary/<date>.md with YAML frontmatter.
+ * Versioned archive records; legacy Markdown entries remain readable.
  */
 
 import { h, clear } from '../../lib/dom.js';
@@ -130,7 +130,7 @@ function render(rootEl) {
         h('ol', null, [
           h('li', null, ['Click ', h('strong', null, ['Draw today’s prompt']), '. The five components appear together.']),
           h('li', null, ['Write below in Markdown — autosaves locally as you type.']),
-          h('li', null, ['Click ', h('strong', null, ['Save to archive']), ' to write a ', h('code', null, ['.md']), ' file (with the prompt in YAML frontmatter, readable in any text editor).']),
+          h('li', null, ['Click ', h('strong', null, ['Save to archive']), ' to write a versioned ', h('code', null, ['.json']), ' record (readable in any text editor; existing Markdown entries remain supported).']),
         ]),
         h('p', { class: 'muted small' }, [
           'Honesty rule: today’s prompt is ', h('strong', null, ['sticky for the calendar day']), '. Once drawn, no re-rolling for one you like better. Past dates can be opened from the timeline on the right; you can add late entries but they’re stamped with the date you actually wrote them.',
@@ -300,40 +300,26 @@ async function doDraw(rootEl) {
 
 async function saveToArchive({ silent = false } = {}) {
   if (!_ctx?.archive || !_todayPrompt) return;
-  const rel = `archive/diary/${_selectedDate}.md`;
-  const frontmatter = [
-    '---',
-    `date: ${_selectedDate}`,
-    `drawn_at: ${_todayPrompt.drawn_at}`,
-    `question: ${jsonString(_todayPrompt.question)}`,
-    `word: ${jsonString(_todayPrompt.word)}`,
-    `number: ${_todayPrompt.number}`,
-    `color: ${jsonString(_todayPrompt.color)}`,
-    `direction: ${_todayPrompt.direction}`,
-    _todayPrompt.added_late ? 'added_on: ' + localDateKey() : null,
-    'provenance:',
-    `  source_id: ${_todayPrompt.provenance.source_id}`,
-    `  source_name: ${jsonString(_todayPrompt.provenance.source_name)}`,
-    `  description: ${jsonString(_todayPrompt.provenance.description)}`,
-    `  fetched_at: ${_todayPrompt.provenance.fetched_at}`,
-    `  raw: ${_todayPrompt.provenance.raw}`,
-    _todayPrompt.provenance.signature ? `  signature: ${_todayPrompt.provenance.signature}` : null,
-    _todayPrompt.provenance.extra?.pulse_index ? `  pulse_index: ${_todayPrompt.provenance.extra.pulse_index}` : null,
-    _todayPrompt.provenance.extra?.pulse_uri ? `  pulse_uri: ${_todayPrompt.provenance.extra.pulse_uri}` : null,
-    '---',
-    '',
-  ].filter((l) => l !== null).join('\n');
-
   try {
-    await _ctx.archive.writeText(rel, frontmatter + '\n' + (_entryText || ''));
-    if (!silent) toast(`Saved → ${rel}`, 'success');
+    const { provenance, ...prompt } = _todayPrompt;
+    const saved = await _ctx.archive.save({
+      chamber: 'diary',
+      type: 'diary-entry',
+      createdAt: _todayPrompt.drawn_at,
+      summary: `Diary: "${_todayPrompt.question.slice(0, 120)}"`,
+      payload: {
+        date: _selectedDate,
+        added_on: _todayPrompt.added_late ? localDateKey() : null,
+        prompt,
+        body: _entryText || '',
+      },
+      provenance,
+      logicalKey: _selectedDate,
+    });
+    if (!silent) toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
     toast(`${silent ? 'Autosave' : 'Save'} failed: ${e.message || e}`, 'danger');
   }
 }
 
 function toHex(n) { return Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'); }
-function jsonString(s) {
-  // YAML-friendly quoted string: use JSON.stringify which handles escaping
-  return JSON.stringify(String(s));
-}
