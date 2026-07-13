@@ -1,9 +1,11 @@
 import type { AppContext } from '../../domain/contracts.js';
+import type { JsonValue } from '../../domain/archive-record.js';
 import type { Project, ProjectStep, ProjectTemplate } from '../../domain/projects.js';
 import { projectHandoff } from '../../domain/projects.js';
 import type { RouteReference } from '../../domain/settings.js';
 import { clear, h } from '../../lib/dom.js';
 import { toast } from '../../lib/notify.js';
+import { createReceipt, downloadReceipt } from '../../receipts/receipt.js';
 import { BUILT_IN_PROJECT_TEMPLATES } from '../../projects/templates.js';
 import { ActionBar, Dialog, EmptyState, ErrorState, ResultStage, Skeleton, type DialogController } from '../../ui/primitives.js';
 
@@ -301,6 +303,7 @@ function projectManagement(project: Project): HTMLElement {
     h('div', { class: 'project-management-actions' }, [
       actionButton('Rename', () => openRenameDialog(project), 'btn', busy),
       actionButton('Duplicate', () => duplicate(project.id), 'btn', busy),
+      actionButton('Export receipt', () => exportProjectReceipt(project), 'btn', busy),
       project.status === 'closed'
         ? actionButton('Reopen', () => reopen(project.id), 'btn', busy)
         : actionButton('Close project', () => closeProject(project.id), 'btn', busy),
@@ -545,6 +548,25 @@ function duplicate(projectId: string): void {
     const copy = await context!.projects.repository.duplicate(projectId);
     await context!.navigate('projects', { project_id: copy.id });
   }, 'Project duplicated as a fresh session.');
+}
+async function exportProjectReceipt(project: Project): Promise<void> {
+  if (busy) return;
+  busy = true;
+  try {
+    const receipt = await createReceipt({
+      sourceKind: 'project-summary',
+      sourceId: project.id,
+      title: project.name,
+      content: projectHandoff(project) as unknown as JsonValue,
+    });
+    downloadReceipt(receipt);
+    toast('Project receipt ready.', 'success');
+  } catch (error) {
+    toast(`Could not export project receipt: ${messageOf(error)}`, 'danger');
+  } finally {
+    busy = false;
+    render();
+  }
 }
 function openArchive(projectId: string, recordId?: string): void {
   void context?.navigate('archive', { project_id: projectId, ...(recordId ? { record_id: recordId } : {}) });

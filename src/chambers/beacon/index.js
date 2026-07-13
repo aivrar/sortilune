@@ -11,6 +11,7 @@ import { shortHash } from '../../lib/format.js';
 import { fetchJSON } from '../../lib/http.js';
 import { toast } from '../lottery/_shared.js';
 import { verifyEntry, computeEntryHash } from './verify.js';
+import { verifyReceipt } from '../../receipts/receipt.ts';
 import { ActionBar, ErrorState, ProvenanceDisclosure, ResultStage, Skeleton } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['beacon'];
@@ -351,15 +352,22 @@ function buildVerify(rootEl) {
       children: [Skeleton(3)],
     }) : (_verifyResult ? buildVerifyResult(_verifyResult, rootEl) : null),
     h('section', { class: 'panel beacon-panel beacon-verify' }, [
-      h('p', { class: 'muted' }, ['Paste a checksum entry JSON below. ',
-        'We will re-fetch the referenced pulse from NIST and recompute the hash. A match checks internal consistency only; it does not prove a creation time.']),
+      h('p', { class: 'muted' }, ['Paste a Beacon checksum entry or a portable Sortilune receipt below. ',
+        'Beacon entries re-fetch their NIST pulse; portable receipts are checked locally. Neither proves authorship or a creation time.']),
       h('label', { class: 'stack-1', style: { marginTop: '12px' } }, [
-        h('span', { class: 'label' }, ['Sealed entry JSON']),
+        h('span', { class: 'label' }, ['Load a receipt file']),
+        h('input', {
+          class: 'input', type: 'file', accept: '.json,.sortilune-receipt.json,application/json', disabled: _verifying,
+          onchange: (event) => void loadVerifyFile(event, rootEl),
+        }),
+      ]),
+      h('label', { class: 'stack-1', style: { marginTop: '12px' } }, [
+        h('span', { class: 'label' }, ['Receipt or sealed entry JSON']),
         h('textarea', {
           class: 'textarea', rows: _verifyResult ? 6 : 12,
           maxlength: 1000000,
           disabled: _verifying,
-          placeholder: '{ "type": "beacon-entry", "entry_text": "...", "pulse": { ... }, "entry_hash": "..." }',
+          placeholder: '{ "schema": "sortilune.receipt", ... }',
           oninput: (e) => {
             _verifyInput = e.target.value;
             _verifyResult = null;
@@ -386,6 +394,7 @@ function buildVerify(rootEl) {
 }
 
 function buildVerifyResult(r, rootEl) {
+  if (r.receipt) return buildReceiptVerifyResult(r.verification, rootEl);
   if (r.ok) {
     return ResultStage({
       className: 'verify-result success',
@@ -411,6 +420,45 @@ function buildVerifyResult(r, rootEl) {
       ActionBar({
         label: 'Verification error actions',
         primary: [h('button', { class: 'btn btn-primary', onclick: () => doVerify(rootEl) }, ['Retry'])],
+        secondary: [h('button', { class: 'btn', onclick: () => clearVerifyResult(rootEl) }, ['Clear'])],
+      }),
+    )],
+  });
+}
+
+function buildReceiptVerifyResult(verification, rootEl) {
+  if (verification.status === 'valid') {
+    return ResultStage({
+      className: 'verify-result success receipt-verification',
+      label: 'Portable receipt verification result',
+      status: 'result',
+      children: [
+        h('h3', { class: 'success' }, ['✓ Receipt is intact']),
+        h('p', null, [verification.receipt.source.title]),
+        h('p', { class: 'muted' }, ['The local SHA-256 value matches this receipt snapshot. This does not prove authorship or trusted time.']),
+        h('ul', { class: 'small muted' }, verification.receipt.limitations.map((item) => h('li', null, [item]))),
+        h('div', { class: 'small mono selectable' }, [verification.actual]),
+        ActionBar({
+          label: 'Receipt verification actions',
+          secondary: [h('button', { class: 'btn', onclick: () => clearVerifyResult(rootEl) }, ['Clear'])],
+        }),
+      ],
+    });
+  }
+  const title = verification.status === 'changed' ? 'Receipt content changed'
+    : verification.status === 'unsupported' ? 'Receipt version is unsupported' : 'Receipt is malformed';
+  const reason = verification.status === 'changed'
+    ? 'The stored checksum does not match the supplied receipt content.'
+    : verification.reason;
+  return ResultStage({
+    className: 'verify-result fail receipt-verification',
+    label: 'Portable receipt verification error',
+    status: 'error',
+    children: [ErrorState(
+      title,
+      reason,
+      ActionBar({
+        label: 'Receipt verification error actions',
         secondary: [h('button', { class: 'btn', onclick: () => clearVerifyResult(rootEl) }, ['Clear'])],
       }),
     )],
@@ -446,7 +494,9 @@ async function doVerify(rootEl) {
   _verifying = true;
   render(rootEl);
   try {
-    const result = await verifyEntry(sealed);
+    const result = sealed?.schema === 'sortilune.receipt'
+      ? { receipt: true, verification: await verifyReceipt(sealed) }
+      : await verifyEntry(sealed);
     if (_ctx !== ctx || _lifecycle !== lifecycle || _verifyInput !== input) return;
     _verifyResult = result;
   } catch (e) {
@@ -456,6 +506,31 @@ async function doVerify(rootEl) {
     if (_ctx === ctx && _lifecycle === lifecycle) {
       _verifying = false;
       render(rootEl);
+      requestAnimationFrame(() => {
+        const result = rootEl.querySelector('.verify-result');
+        result?.setAttribute('tabindex', '-1');
+        result?.focus({ preventScroll: true });
+        result?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
     }
+  }
+}
+
+async function loadVerifyFile(event, rootEl) {
+  const file = event.currentTarget?.files?.[0];
+  if (!file) return;
+  if (file.size > 1_000_000) {
+    _verifyInput = '';
+    _verifyResult = { receipt: true, verification: { status: 'invalid', reason: 'Receipt file exceeds the 1 MB limit.' } };
+    render(rootEl);
+    return;
+  }
+  try {
+    _verifyInput = await file.text();
+    _verifyResult = null;
+    render(rootEl);
+  } catch (error) {
+    _verifyResult = { receipt: true, verification: { status: 'invalid', reason: `Could not read receipt: ${error?.message || error}` } };
+    render(rootEl);
   }
 }

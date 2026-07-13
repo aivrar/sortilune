@@ -1,12 +1,14 @@
 # Sortilune Product Expansion Execution Plan
 
-Status: execution in progress; Phases 0–6 are complete and Phase 7 is next
+Status: execution in progress; Phases 0–7 are complete and Phase 8 is next
 
 Prepared: 2026-07-10
 
 Research and decisions: [PRODUCT_EXPANSION_RESEARCH.md](PRODUCT_EXPANSION_RESEARCH.md)
 
 Decision records use [the ADR template](../adr/0000-template.md). Phase evidence begins in [Phase 0 Baseline](../baseline/PHASE_0_BASELINE.md).
+
+The authoritative reduced scope for remaining work is [Proportional completion scope for Phases 7–12](PROPORTIONAL_COMPLETION_SCOPE.md). Original unchecked Phase 7–12 items below are retained as historical research; their short `P*-S*` replacement slices in that document are the completion contract.
 
 ## 1. Execution contract
 
@@ -361,6 +363,8 @@ Projects are complete when all built-in templates can be completed, resumed, ins
 
 ## 11. Phase 7 — Reproducible immediate and scheduled ceremony packets
 
+> **Superseded scope:** implement P7-S1 through P7-S4 from the proportional completion scope. Scheduled/adversarial ceremony machinery below is retained for design history and is not an active requirement.
+
 Objective: provide honest, independently verifiable manual sharing without accounts or cloud infrastructure.
 
 ### Tasks: canonical packet engine
@@ -401,6 +405,8 @@ Ceremony packets are complete when two clean installations can exchange an invit
 
 ## 12. Phase 8 — Randomized personal practices
 
+> **Superseded scope:** implement P8-S1 through P8-S4 from the proportional completion scope. The original safety-policy and reminder depth below is retained for design history.
+
 Objective: support safe, transparent personal variation without medical claims or coercive habit mechanics.
 
 ### Tasks
@@ -428,6 +434,8 @@ Objective: support safe, transparent personal variation without medical claims o
 Practices are complete when a user can create, generate, pause, complete, reflect, and inspect a safe schedule with reproducible provenance and no coercive behavior.
 
 ## 13. Phase 9 — Deterministic Symphony replay, WAV, and MIDI
+
+> **Superseded scope:** implement P9-S1 through P9-S4 from the proportional completion scope. The original cross-platform renderer and long-session certification depth below is retained for design history.
 
 Objective: make the current replay promise true and provide interoperable exports.
 
@@ -470,6 +478,8 @@ Symphony is complete when a saved current-version session replays in sync with i
 
 ## 14. Phase 10 — Tray, quick actions, notifications, shortcuts, and window behavior
 
+> **Superseded scope:** implement P10-S1 and P10-S2 from the proportional completion scope. Background tray/autostart/notification machinery below is intentionally retired for this foreground-only portable app.
+
 Objective: make Sortilune useful throughout the day without surprising background behavior.
 
 ### Tasks: desktop foundation
@@ -505,6 +515,8 @@ Objective: make Sortilune useful throughout the day without surprising backgroun
 Desktop integration is complete when every background capability is explicit, reversible, least-privileged, and has a visible failure/recovery path.
 
 ## 15. Phase 11 — Designed Archive, Today, and Project journal export
+
+> **Superseded scope:** implement P11-S1 through P11-S4 from the proportional completion scope. Windows print-to-PDF replaces the original custom PDF renderer.
 
 Objective: create trustworthy, portable, beautiful documents from user-selected records.
 
@@ -547,6 +559,8 @@ Objective: create trustworthy, portable, beautiful documents from user-selected 
 Export is complete when a user can preview and export the same selection to offline HTML and readable PDF, verify the manifest, and cancel safely without leaking excluded content.
 
 ## 16. Phase 12 — Full-system hardening and release candidate
+
+> **Superseded scope:** implement P12-S1 through P12-S5 from the proportional completion scope. Windows portable release evidence replaces the original enterprise/cross-platform matrix.
 
 Objective: remove transitional debt and prove the complete product at release quality.
 

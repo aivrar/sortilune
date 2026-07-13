@@ -19,6 +19,7 @@ const schemaPaths = [
   ['archiveAnnotationStore', 'src/schemas/v1/archive-annotations.schema.json'],
   ['dailyRecord', 'src/schemas/v1/daily-record.schema.json'],
   ['project', 'src/schemas/v1/project.schema.json'],
+  ['receipt', 'src/schemas/v1/receipt.schema.json'],
   ['pack', 'src/schemas/v1/pack.schema.json'],
   ['settingsV2', 'src/schemas/v2/settings.schema.json'],
 ];

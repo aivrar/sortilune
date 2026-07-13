@@ -4,6 +4,7 @@ import { h, clear } from '../lib/dom.js';
 import { humanDate } from '../lib/format.js';
 import { go } from '../lib/nav.js';
 import { toast } from '../lib/notify.js';
+import { createReceipt, downloadReceipt } from '../receipts/receipt.ts';
 import { getState } from '../lib/state.js';
 import { Dialog, EmptyState, Skeleton } from '../ui/primitives.js';
 import { ARCHIVE_CHAMBERS } from './repository.js';
@@ -489,6 +490,7 @@ function buildDetail(item) {
           onclick: () => updateAnnotation(item.id, { favorite: !annotation.favorite }),
         }, [annotation.favorite ? '★' : '☆']),
         h('button', { class: 'btn btn-ghost', type: 'button', disabled: archiveWorkspace.health.annotation_error ? true : null, onclick: () => openAnnotationDialog(item) }, ['Annotate']),
+        h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => void exportArchiveReceipt(item) }, ['Export receipt']),
       ]),
     ]),
     h('div', { class: 'small muted mono selectable' }, [item.path]),
@@ -518,6 +520,21 @@ function buildDetail(item) {
       onclick: () => updateAnnotation(item.id, { hidden: !annotation.hidden }),
     }, [annotation.hidden ? 'Restore from hidden' : 'Hide from default views']),
   ]);
+}
+
+async function exportArchiveReceipt(item) {
+  try {
+    const receipt = await createReceipt({
+      sourceKind: 'archive-record',
+      sourceId: item.id,
+      title: displayTitle(item),
+      content: item.record,
+    });
+    downloadReceipt(receipt);
+    toast('Portable receipt ready.', 'success');
+  } catch (error) {
+    toast(`Could not export receipt: ${error?.message || error}`, 'danger');
+  }
 }
 
 function buildPackReference(pack) {
