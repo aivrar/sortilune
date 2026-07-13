@@ -9,6 +9,7 @@ import { h, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
 import { localDateKey, hexToBytes } from '../../lib/format.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
+import { ActionBar, ResultStage } from '../../ui/primitives.js';
 import { convert } from '../../lib/entropy/convert.js';
 
 const meta = CHAMBER_BY_ID['diary'];
@@ -183,10 +184,7 @@ function buildPromptCard() {
         ]),
       ]),
     ]),
-    h('details', { class: 'diary-provenance' }, [
-      h('summary', null, ['provenance']),
-      buildProvenance(p.provenance),
-    ]),
+    buildProvenance(p.provenance),
   ]);
 }
 
@@ -198,7 +196,7 @@ function promptAuxItem(label, value) {
 }
 
 function buildEntryArea() {
-  return h('section', { class: 'diary-entry-area' }, [
+  return ResultStage({ className: 'diary-entry-area', label: 'Diary entry editor', status: 'result', children: [
     h('div', { class: 'spread' }, [
       h('div', { class: 'label' }, ['Entry']),
       h('div', { class: 'small muted' }, ['autosaves locally and to archive']),
@@ -210,10 +208,11 @@ function buildEntryArea() {
       oninput: (e) => onInputEntry(e.target.value),
       value: _entryText,
     }),
-    h('div', { class: 'row', style: { gap: '12px', marginTop: '12px' } }, [
-      h('button', { class: 'btn btn-primary', onclick: () => saveToArchive() }, ['Save to archive']),
-    ]),
-  ]);
+    ActionBar({
+      label: 'Diary entry actions',
+      primary: [h('button', { class: 'btn btn-primary', onclick: () => saveToArchive() }, ['Save'])],
+    }),
+  ] });
 }
 
 function buildTimeline(rootEl) {

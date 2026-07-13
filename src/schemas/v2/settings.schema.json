@@ -21,6 +21,14 @@
       },
       "additionalProperties": false
     },
+    "navigation": {
+      "type": "object",
+      "required": ["rail_mode"],
+      "properties": {
+        "rail_mode": { "enum": ["auto", "expanded", "compact"] }
+      },
+      "additionalProperties": false
+    },
     "theme": { "enum": ["cosmic-dark", "cosmic-light", "high-contrast"] },
     "entropy": {
       "type": "object",

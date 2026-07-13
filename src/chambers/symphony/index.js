@@ -12,6 +12,7 @@ import { humanDate } from '../../lib/format.js';
 import { toast } from '../lottery/_shared.js';
 import { Engine } from './audio-engine.js';
 import { PlanetDisplay, PLANET_CITIES } from './planet-display.js';
+import { ActionBar, ResultStage } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['symphony'];
 export const id = 'symphony';
@@ -72,21 +73,25 @@ function render(rootEl) {
       ]),
     ]),
     h('section', { class: 'symphony-body' }, [
-      h('section', { class: 'symphony-stage' }, [
-        h('div', { class: 'planet-display', id: 'sym-planet' }),
-      ]),
+      ResultStage({
+        className: 'symphony-stage',
+        label: 'Live planetary soundscape',
+        status: symphonyState.running ? 'live' : 'idle',
+        children: [h('div', { class: 'planet-display', id: 'sym-planet' })],
+      }),
       h('section', { class: 'symphony-controls panel' }, [
-        h('div', { class: 'row center', style: { gap: '12px' } }, [
-          h('button', {
+        ActionBar({
+          label: 'Symphony controls',
+          primary: [h('button', {
             class: 'btn btn-primary btn-big',
             onclick: () => toggle(rootEl),
-          }, [symphonyState.running ? 'Stop' : 'Play']),
-          h('button', {
+          }, [symphonyState.running ? 'Stop' : 'Play'])],
+          secondary: [h('button', {
             class: 'btn',
             onclick: () => saveSession(),
             disabled: !symphonyState.log.length,
-          }, ['Save session log']),
-        ]),
+          }, ['Save'])],
+        }),
         h('label', { class: 'stack-1', style: { marginTop: '20px' } }, [
           h('span', { class: 'label' }, ['Volume']),
           h('input', {

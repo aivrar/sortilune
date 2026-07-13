@@ -1,0 +1,54 @@
+# Phase 2 visual approval checkpoint
+
+Date: 2026-07-12  
+Status: implementation and pre-approval verification complete; explicit approval required by P2-21 before full chamber rollout.
+
+## Implemented review surface
+
+- Adaptive expanded/compact rail with Home, Consult, Decide, Create, Observe, Verify, Workspace, and Memory groups.
+- Persistent automatic, wide, and compact preferences.
+- CommandOrControl+K combobox/listbox palette with recent destinations and non-destructive actions.
+- Shared result, action, provenance, dialog, menu, toolbar, field, state, skeleton, and toast primitives.
+- Source badge plus collapsed full provenance disclosure.
+- Refreshed dark, light, and high-contrast themes with chamber-scoped accent and line vocabularies.
+- Coded states for Today, Oracle result, Decider receipt, Diary editing, Symphony live, Archive empty, Settings, and the command palette.
+
+The shell breakpoints and single-selection behavior follow the current Microsoft NavigationView guidance. Keyboard behavior follows the WAI-ARIA Authoring Practices combobox, listbox, and modal dialog patterns.
+
+## Approval views
+
+| Review target | Dark | Light | High contrast |
+| --- | --- | --- | --- |
+| Expanded shell | [image](review/p2-dark-shell-today-expanded-1481x921.png) | [image](review/p2-light-shell-today-expanded-1481x921.png) | [image](review/p2-contrast-shell-today-expanded-1481x921.png) |
+| Compact shell | [image](review/p2-dark-shell-today-compact-1481x921.png) | [image](review/p2-light-shell-today-compact-1481x921.png) | [image](review/p2-contrast-shell-today-compact-1481x921.png) |
+| Oracle result | [image](review/p2-dark-oracle-result-1481x921.png) | [image](review/p2-light-oracle-result-1481x921.png) | [image](review/p2-contrast-oracle-result-1481x921.png) |
+| Decider receipt | [image](review/p2-dark-decider-receipt-1481x921.png) | [image](review/p2-light-decider-receipt-1481x921.png) | [image](review/p2-contrast-decider-receipt-1481x921.png) |
+
+The full 30-capture matrix and measured viewport/content widths are recorded in [phase2-review.json](review/phase2-review.json).
+
+## Pre-approval verification
+
+- TypeScript: pass.
+- ESLint: pass.
+- Node domain/contract suite: pass (48 tests before the checkpoint-specific contract tests were added).
+- Renderer E2E: pass (4 scenarios), including persisted compact mode, palette keyboard behavior, Archive IPC, and axe scans.
+- axe: no serious or critical findings across Today, Oracle, Decider, and Archive.
+- Visual matrix: 30 captures; zero document or chamber horizontal-overflow failures.
+- Native Windows debug build: pass.
+- Embedded WebView2 smoke: pass (2 scenarios).
+
+## Pixel-audit findings resolved
+
+1. Constrained the Today placeholder symbol instead of allowing the SVG to fill the result stage.
+2. Added the missing command-palette visual treatment and bounded scrolling.
+3. Moved the Decider’s chosen result above supporting question/options detail.
+4. Added explicit dark rail scrollbar colors.
+5. Removed test-harness autosave/network artifacts from the review state.
+
+## Sources
+
+- [Microsoft NavigationView guidance](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/navigationview)
+- [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+- [WAI-ARIA listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
+- [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+- [axe-core](https://github.com/dequelabs/axe-core)

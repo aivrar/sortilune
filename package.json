@@ -22,6 +22,7 @@
     "schemas:check": "node scripts/generate-validators.mjs --check",
     "typecheck": "tsc --noEmit",
     "test:renderer": "node scripts/run-wdio-browser.mjs",
+    "review:phase2:capture": "node scripts/run-wdio-browser.mjs wdio.phase2-review.conf.mjs",
     "test:desktop:build": "tauri build --debug --no-bundle --features wdio --config src-tauri/tauri.wdio.conf.json",
     "test:desktop": "wdio run wdio.native.conf.mjs",
     "build:wdio": "npm run schemas:generate && vite build --mode wdio",
@@ -34,6 +35,7 @@
     "tauri:build:portable": "tauri build --no-bundle"
   },
   "devDependencies": {
+    "@axe-core/webdriverio": "4.12.1",
     "@eslint/js": "^10.0.1",
     "@tauri-apps/cli": "^2.11.4",
     "@wdio/cli": "9.29.1",

@@ -148,35 +148,35 @@ Objective: deliver the visual and navigational redesign on the new foundation be
 
 ### Tasks: shell and navigation
 
-- [ ] P2-01 Implement the adaptive left rail and group model defined in the research record.
-- [ ] P2-02 Preserve last destination and restore focus correctly after navigation.
-- [ ] P2-03 Implement compact/wide rail states and persist the user’s explicit preference.
-- [ ] P2-04 Add the accessible CommandOrControl+K command palette with navigation, common actions, recent destinations, and no hidden destructive actions.
-- [ ] P2-05 Follow combobox/listbox keyboard behavior, announce result counts, restore focus on close, and close on Escape.
-- [ ] P2-06 Add a consistent page header, result-stage layout, sticky action bar where appropriate, and content scroll boundaries.
-- [ ] P2-07 Reorganize Settings into Appearance, Sources, Archive, Packs, Desktop, Accessibility, and About sections.
+- [x] P2-01 Implement the adaptive left rail and group model defined in the research record.
+- [x] P2-02 Preserve last destination and restore focus correctly after navigation.
+- [x] P2-03 Implement compact/wide rail states and persist the user’s explicit preference.
+- [x] P2-04 Add the accessible CommandOrControl+K command palette with navigation, common actions, recent destinations, and no hidden destructive actions.
+- [x] P2-05 Follow combobox/listbox keyboard behavior, announce result counts, restore focus on close, and close on Escape.
+- [x] P2-06 Add a consistent page header, result-stage layout, sticky action bar where appropriate, and content scroll boundaries.
+- [x] P2-07 Reorganize Settings into Appearance, Sources, Archive, Packs, Desktop, Accessibility, and About sections.
 
 ### Tasks: design system
 
-- [ ] P2-08 Refactor tokens into foundation, semantic, theme, and chamber-scoped layers.
-- [ ] P2-09 Add shared typed UI primitives: ResultStage, ActionBar, SourceBadge, ProvenanceDisclosure, Dialog, MenuButton, Toolbar, FieldGroup, EmptyState, ErrorState, Skeleton, and ToastRegion.
-- [ ] P2-10 Set 12 px caption and 14 px body minimums and eliminate illegibly faint text.
-- [ ] P2-11 Define consistent 8/12/16/24/32 spacing relationships and reduce unnecessary nested panels.
-- [ ] P2-12 Add robust focus styles that remain visible over the starfield and generated artwork.
-- [ ] P2-13 Support reduced motion, reduced transparency, increased contrast, forced colors, and 200% text scaling.
+- [x] P2-08 Refactor tokens into foundation, semantic, theme, and chamber-scoped layers.
+- [x] P2-09 Add shared typed UI primitives: ResultStage, ActionBar, SourceBadge, ProvenanceDisclosure, Dialog, MenuButton, Toolbar, FieldGroup, EmptyState, ErrorState, Skeleton, and ToastRegion.
+- [x] P2-10 Set 12 px caption and 14 px body minimums and eliminate illegibly faint text.
+- [x] P2-11 Define consistent 8/12/16/24/32 spacing relationships and reduce unnecessary nested panels.
+- [x] P2-12 Add robust focus styles that remain visible over the starfield and generated artwork.
+- [x] P2-13 Support reduced motion, reduced transparency, increased contrast, forced colors, and 200% text scaling.
 
 ### Tasks: provenance and chamber treatments
 
-- [ ] P2-14 Replace default expanded provenance blocks with SourceBadge plus ProvenanceDisclosure.
-- [ ] P2-15 The summary badge shows source, important pulse/event identifier, fetched state, verification state, and an accessible details affordance.
-- [ ] P2-16 Give each chamber scoped accent, motif, result treatment, and motion vocabulary as documented in research.
+- [x] P2-14 Replace default expanded provenance blocks with SourceBadge plus ProvenanceDisclosure.
+- [x] P2-15 The summary badge shows source, important pulse/event identifier, fetched state, verification state, and an accessible details affordance.
+- [x] P2-16 Give each chamber scoped accent, motif, result treatment, and motion vocabulary as documented in research.
 - [ ] P2-17 Make post-action results the primary focal point and visually recede configuration without losing it.
 - [ ] P2-18 Standardize Save, Export, Repeat, Clear, Back, and Details placement and wording.
-- [ ] P2-19 Refresh all three themes; chamber identity must not depend on hue alone.
+- [x] P2-19 Refresh all three themes; chamber identity must not depend on hue alone.
 
 ### Review checkpoints
 
-- [ ] P2-20 Produce coded review states for Today shell placeholder, Oracle result, Decider receipt, Diary editing, Symphony live state, and Archive.
+- [x] P2-20 Produce coded review states for Today shell placeholder, Oracle result, Decider receipt, Diary editing, Symphony live state, and Archive.
 - [ ] P2-21 Obtain explicit visual approval on the shell, one contemplative chamber, one data-heavy chamber, and compact mode before rolling the treatment through every chamber.
 
 ### Verification

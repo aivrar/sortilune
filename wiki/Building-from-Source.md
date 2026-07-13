@@ -151,7 +151,6 @@ sortilune/
 │   │       └── sources/
 │   ├── chambers/             # One folder per chamber
 │   │   ├── manifest.js       # Chamber registry + icons + descriptions
-│   │   ├── _placeholder.js   # (Not used — all chambers now real)
 │   │   ├── oracle/
 │   │   ├── decider/
 │   │   ├── diary/

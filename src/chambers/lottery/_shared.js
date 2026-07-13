@@ -5,9 +5,10 @@
  */
 
 import { h } from '../../lib/dom.js';
-import { humanDate, shortHash } from '../../lib/format.js';
+import { humanDate } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { toast } from '../../lib/notify.js';
+import { ProvenanceDisclosure } from '../../ui/primitives.js';
 import { exportLotteryReceipt } from './receipt.js';
 
 export { toast };
@@ -41,31 +42,7 @@ function reducedMotion() {
 
 /** Build a provenance block for any draw. */
 export function buildProvenance(provenance) {
-  if (!provenance) return h('div', { class: 'provenance' }, ['(no provenance)']);
-  const rows = [
-    pvRow('source', provenance.source_name),
-    pvRow('flavor', provenance.flavor || '—'),
-    pvRow('description', provenance.description, { wrap: true }),
-    pvRow('fetched', provenance.fetched_at),
-    pvRow('raw', shortHash(provenance.raw, 12), { mono: true }),
-  ];
-  if (provenance.signature) {
-    rows.push(pvRow('signature', shortHash(provenance.signature, 12), { mono: true, sig: true }));
-  }
-  if (provenance.extra?.pulse_index) {
-    rows.push(pvRow('pulse_index', `#${provenance.extra.pulse_index}`, { mono: true }));
-  }
-  if (provenance.extra?.pulse_uri) {
-    rows.push(pvRow('verify', provenance.extra.pulse_uri, { mono: true, small: true }));
-  }
-  return h('div', { class: 'provenance' }, rows);
-}
-
-function pvRow(key, val, opts = {}) {
-  return h('div', { class: 'pv-row' + (opts.wrap ? ' pv-wrap' : '') }, [
-    h('span', { class: 'pv-key' }, [key]),
-    h('span', { class: `pv-val ${opts.sig ? 'pv-sig' : ''} ${opts.small ? 'pv-small' : ''}` }, [String(val ?? '—')]),
-  ]);
+  return ProvenanceDisclosure(provenance);
 }
 
 /** Make a short hash id from any payload. */

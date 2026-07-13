@@ -1,11 +1,11 @@
-import type { MotionPreference, RouteReference, SettingsV2, ThemeId } from '../domain/settings.js';
+import type { MotionPreference, RailMode, RouteReference, SettingsV2, ThemeId } from '../domain/settings.js';
 import { validateSettingsV2 } from '../schemas/validate.js';
 
 const SETTINGS_KEY = 'sortilune.settings.v2';
 const LEGACY_KEY = 'sortilune.state.v1';
 
 const CHAMBER_IDS = new Set(['oracle', 'decider', 'diary', 'constraint', 'canvas', 'symphony', 'beacon', 'lottery']);
-const ROUTE_IDS = new Set([...CHAMBER_IDS, 'archive']);
+const ROUTE_IDS = new Set([...CHAMBER_IDS, 'today', 'projects', 'archive']);
 const THEME_IDS = new Set<ThemeId>(['cosmic-dark', 'cosmic-light', 'high-contrast']);
 const DECK_IDS = new Set(['tarot', 'i-ching', 'runes', 'cosmic'] as const);
 const DEFAULT_ENABLED_SOURCES: Readonly<Record<string, boolean>> = Object.freeze({
@@ -17,9 +17,11 @@ const DEFAULT_ENABLED_SOURCES: Readonly<Record<string, boolean>> = Object.freeze
   system: true,
 });
 const SOURCE_IDS = new Set(['preferred', ...Object.keys(DEFAULT_ENABLED_SOURCES)]);
+const RAIL_MODES = new Set<RailMode>(['auto', 'expanded', 'compact']);
 
 export interface AppState {
   route: RouteReference;
+  railMode: RailMode;
   currentChamber: string;
   theme: ThemeId;
   lastUsedDeck: 'tarot' | 'i-ching' | 'runes' | 'cosmic';
@@ -31,6 +33,7 @@ export interface AppState {
 
 const DEFAULT_STATE: AppState = freezeState({
   route: { destination: 'oracle', params: {} },
+  railMode: 'auto',
   currentChamber: 'oracle',
   theme: 'cosmic-dark',
   lastUsedDeck: 'cosmic',
@@ -68,6 +71,7 @@ export function migrateSettings(candidate: unknown): SettingsV2 {
     schema: 'sortilune.settings',
     schema_version: 2,
     route: { destination: currentChamber, params: {} },
+    navigation: { rail_mode: 'auto' },
     theme,
     entropy: { preferred_source: preferredSource, enabled_sources: enabledSources },
     visual: {
@@ -135,6 +139,7 @@ function normalizeState(candidate: AppState): AppState {
   }
   return freezeState({
     route,
+    railMode: RAIL_MODES.has(candidate.railMode) ? candidate.railMode : DEFAULT_STATE.railMode,
     currentChamber,
     theme: THEME_IDS.has(candidate.theme) ? candidate.theme : DEFAULT_STATE.theme,
     lastUsedDeck: DECK_IDS.has(candidate.lastUsedDeck) ? candidate.lastUsedDeck : DEFAULT_STATE.lastUsedDeck,
@@ -163,6 +168,7 @@ function settingsToState(settings: SettingsV2): AppState {
     : DEFAULT_STATE.currentChamber;
   return normalizeState({
     route: settings.route,
+    railMode: settings.navigation?.rail_mode ?? DEFAULT_STATE.railMode,
     currentChamber,
     theme: settings.theme,
     lastUsedDeck: settings.chambers.last_used_deck,
@@ -178,6 +184,7 @@ function stateToSettings(value: AppState): SettingsV2 {
     schema: 'sortilune.settings',
     schema_version: 2,
     route: value.route,
+    navigation: { rail_mode: value.railMode },
     theme: value.theme,
     entropy: {
       preferred_source: value.preferredEntropySource,

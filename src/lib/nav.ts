@@ -4,6 +4,7 @@ import { getState, setState } from './state.js';
 import { RouteRegistry, type RouteModule } from './routes.js';
 
 export const routes = new RouteRegistry()
+  .register({ id: 'today', kind: 'workspace', load: () => import('../features/placeholders/index.js') })
   .register({ id: 'oracle', kind: 'chamber', load: () => import('../chambers/oracle/index.js') })
   .register({ id: 'decider', kind: 'chamber', load: () => import('../chambers/decider/index.js') })
   .register({ id: 'diary', kind: 'chamber', load: () => import('../chambers/diary/index.js') })
@@ -12,6 +13,7 @@ export const routes = new RouteRegistry()
   .register({ id: 'symphony', kind: 'chamber', load: () => import('../chambers/symphony/index.js') })
   .register({ id: 'beacon', kind: 'chamber', load: () => import('../chambers/beacon/index.js') })
   .register({ id: 'lottery', kind: 'chamber', load: () => import('../chambers/lottery/index.js') })
+  .register({ id: 'projects', kind: 'workspace', load: () => import('../features/placeholders/index.js') })
   .register({ id: 'archive', kind: 'system', load: () => import('../archive/browser.js') });
 
 let rootElement: HTMLElement | null = null;
@@ -80,6 +82,11 @@ async function performGo(route: RouteReference, requestId: number): Promise<void
   if (definition.kind === 'chamber') statePatch.currentChamber = route.destination;
   setState(statePatch);
   document.dispatchEvent(new CustomEvent('chamber-changed', { detail: { id: route.destination, route } }));
+  const pageTitle = rootElement.querySelector<HTMLElement>('[data-page-title], h1');
+  if (pageTitle) {
+    if (!pageTitle.hasAttribute('tabindex')) pageTitle.tabIndex = -1;
+    pageTitle.focus({ preventScroll: true });
+  }
 }
 
 function renderNavigationError(root: HTMLElement, destination: string, error: unknown): void {

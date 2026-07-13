@@ -8,6 +8,7 @@ import { h, clear } from '../lib/dom.js';
 import { humanDate } from '../lib/format.js';
 import { toast } from '../lib/notify.js';
 import { ARCHIVE_CHAMBERS, archiveRepository } from './repository.js';
+import { EmptyState, Skeleton } from '../ui/primitives.js';
 
 export const id = 'archive';
 
@@ -90,6 +91,7 @@ function render() {
       }),
       h('select', {
         class: 'select', value: _filterSource, style: { maxWidth: '240px' },
+        'aria-label': 'Filter by entropy source',
         onchange: (e) => { _filterSource = e.target.value; render(); },
       }, sourceOptions().map(([value, label]) => h('option', {
         value, selected: value === _filterSource ? true : null,
@@ -136,13 +138,13 @@ function buildTimeline() {
   });
 
   if (_loading) {
-    return h('div', { class: 'archive-list' }, [h('div', { class: 'loading-line' })]);
+    return h('div', { class: 'archive-list archive-state' }, [Skeleton(6)]);
   }
   if (!filtered.length) {
-    return h('div', { class: 'archive-list empty muted center', style: { padding: '40px' } }, [
+    return h('div', { class: 'archive-list archive-state' }, [
       _items.length === 0 && _filterChamber === 'all'
-        ? 'No archived items yet. Save a draw or a decision to begin.'
-        : 'No items match this filter.',
+        ? EmptyState('Nothing archived yet', 'Save a chamber result and it will appear here with its provenance intact.')
+        : EmptyState('No matching records', 'Change or clear a filter to see more of the archive.'),
     ]);
   }
   return h('ul', { class: 'archive-list' }, filtered.map((it) => h('li', {

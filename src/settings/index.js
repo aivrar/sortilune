@@ -1,6 +1,4 @@
-/**
- * Settings modal: theme, sources, archive path, about/credits.
- */
+/** Settings dialog organized around stable product capability sections. */
 
 import { h, clear } from '../lib/dom.js';
 import { getState, setState } from '../lib/state.js';
@@ -8,195 +6,223 @@ import entropy from '../lib/entropy/index.js';
 import { humanDate } from '../lib/format.js';
 import { revealArchive } from '../lib/fs.js';
 import { toast } from '../lib/notify.js';
+import { Dialog } from '../ui/primitives.js';
 
 const SOURCE_IDS = ['nist-beacon', 'usgs-seismic', 'open-meteo', 'random-org', 'anu-quantum', 'system'];
+const SECTION_IDS = ['appearance', 'sources', 'archive', 'packs', 'desktop', 'accessibility', 'about'];
 
-let _root = null;
+let _dialog = null;
+let _content = null;
 let _testing = false;
 let _statusByID = {};
-let _previousFocus = null;
 
 export function open() {
-  if (_root) return;
-  _previousFocus = document.activeElement;
-  _root = document.createElement('div');
-  _root.className = 'settings-overlay';
-  _root.addEventListener('click', (e) => { if (e.target === _root) close(); });
-  document.addEventListener('keydown', onDialogKeydown);
-  document.body.appendChild(_root);
+  if (_dialog?.element.isConnected) return;
+  _content = h('div', { class: 'settings-content' });
+  _dialog = Dialog({
+    title: 'Settings',
+    className: 'settings-dialog',
+    content: [_content],
+    closeLabel: 'Close settings',
+    onClose: () => {
+      _dialog = null;
+      _content = null;
+    },
+  });
   render();
-  _root.querySelector('.settings-panel')?.focus();
+  _dialog.open();
 }
 
 export function close() {
-  if (_root) {
-    _root.remove();
-    _root = null;
-    document.removeEventListener('keydown', onDialogKeydown);
-    _previousFocus?.focus?.();
-    _previousFocus = null;
-  }
-}
-
-function onDialogKeydown(event) {
-  if (!_root) return;
-  if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-  if (event.key !== 'Tab') return;
-  const focusable = Array.from(_root.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-    .filter((el) => !el.disabled);
-  if (!focusable.length) return;
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (!focusable.includes(document.activeElement)) {
-    event.preventDefault();
-    (event.shiftKey ? last : first).focus();
-    return;
-  }
-  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  _dialog?.close();
 }
 
 function render() {
-  if (!_root) return;
-  clear(_root);
+  if (!_content) return;
+  clear(_content);
   const state = getState();
-  const status = entropy.getSourceStatus();
-  for (const s of status) _statusByID[s.id] = s;
-  const panel = h('div', {
-    class: 'settings-panel',
-    role: 'dialog',
-    'aria-modal': 'true',
-    'aria-labelledby': 'settings-title',
-    tabindex: -1,
-  }, [
-    h('div', { class: 'spread' }, [
-      h('h2', { class: 'chamber-title', id: 'settings-title' }, ['Settings']),
-      h('button', { class: 'btn btn-ghost btn-icon', onclick: close, title: 'Close', 'aria-label': 'Close settings' }, ['×']),
-    ]),
-
-    section('Entropy sources', [
-      h('p', { class: 'muted small' }, [
-        'NIST is the gold standard for provenance and should always be enabled. ',
-        'Disable any source you don’t want consulted as part of the fallback chain.',
-      ]),
-      h('label', { class: 'stack-1', style: { marginBottom: '14px' } }, [
-        h('span', { class: 'label' }, ['Preferred source']),
-        h('select', {
-          class: 'select',
-          value: state.preferredEntropySource,
-          onchange: (e) => {
-            setState({ preferredEntropySource: e.target.value });
-            entropy.setPreferred?.(e.target.value);
-          },
-        }, [
-          ['preferred', 'Automatic priority'],
-          ['nist-beacon', 'NIST Beacon'],
-          ['usgs-seismic', 'USGS earthquakes'],
-          ['open-meteo', 'Open-Meteo weather'],
-          ['random-org', 'random.org'],
-          ['anu-quantum', 'ANU Quantum'],
-          ['system', 'System randomness'],
-        ].map(([value, label]) => h('option', {
-          value,
-          selected: value === state.preferredEntropySource ? true : null,
-        }, [label]))),
-      ]),
-      h('ul', { class: 'sources-list' },
-        SOURCE_IDS.map((id) => {
-          const enabled = state.enabledSources?.[id] !== false;
-          const s = _statusByID[id] || {};
-          return h('li', { class: 'source-row' }, [
-            h('div', { class: 'source-meta' }, [
-              h('div', { class: 'source-name' }, [s.displayName || id]),
-              h('div', { class: 'small muted mono' }, [id]),
-            ]),
-            h('div', { class: 'source-status' }, [
-              s.lastSuccess
-                ? h('span', { class: 'small ok' }, [`OK · ${humanDate(s.lastSuccess)}`])
-                : s.lastError
-                  ? h('span', { class: 'small bad' }, [`ERR · ${s.lastErrorMessage || 'unknown'}`])
-                  : h('span', { class: 'small muted' }, ['untested']),
-            ]),
-            h('label', { class: 'toggle' }, [
-              h('input', {
-                type: 'checkbox', checked: enabled ? true : null,
-                onchange: (e) => {
-                  const next = { ...(getState().enabledSources || {}) };
-                  next[id] = e.target.checked;
-                  setState({ enabledSources: next });
-                  entropy.setEnabled?.(next);
-                },
-              }),
-              h('span', null, ['enable']),
-            ]),
-          ]);
-        })
-      ),
-      h('div', { class: 'row', style: { marginTop: '12px', gap: '8px' } }, [
-        h('button', { class: 'btn', disabled: _testing, onclick: testSources }, [_testing ? 'testing…' : 'Test all sources']),
-      ]),
-    ]),
-
-    section('Theme', [
-      h('div', { class: 'segmented' },
+  for (const source of entropy.getSourceStatus()) _statusByID[source.id] = source;
+  const sections = [
+    section('appearance', 'Appearance', [
+      controlGroup('Theme', h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme' },
         [['cosmic-dark', 'Dark'], ['cosmic-light', 'Light'], ['high-contrast', 'High contrast']]
           .map(([id, label]) => h('button', {
             class: 'segmented-opt',
+            type: 'button',
             'aria-pressed': state.theme === id ? 'true' : 'false',
             onclick: () => {
               setState({ theme: id });
-              document.documentElement.setAttribute('data-theme', id);
               render();
             },
-          }, [label]))),
+          }, [label])))),
+      controlGroup('Navigation rail', h('div', { class: 'segmented', role: 'group', 'aria-label': 'Navigation rail width' },
+        [['auto', 'Automatic'], ['expanded', 'Wide'], ['compact', 'Compact']]
+          .map(([id, label]) => h('button', {
+            class: 'segmented-opt',
+            type: 'button',
+            'aria-pressed': state.railMode === id ? 'true' : 'false',
+            onclick: () => {
+              setState({ railMode: id });
+              render();
+            },
+          }, [label])))),
     ]),
-
-    section('Archive', [
-      h('p', { class: 'muted small' }, [
-        'Sortilune writes archived items to your OS application-data directory:',
-      ]),
-      h('p', { class: 'mono small' }, [
-        navigator.userAgent.includes('Windows')
-          ? '%APPDATA%/com.sortilune.desktop/archive/'
-          : navigator.userAgent.includes('Mac')
-            ? '~/Library/Application Support/com.sortilune.desktop/archive/'
-            : '~/.local/share/com.sortilune.desktop/archive/',
-      ]),
-      h('p', { class: 'small muted' }, [
-        'Files are plain JSON and Markdown — readable in any editor even without Sortilune installed.',
-      ]),
-      h('button', { class: 'btn', onclick: openArchiveFolder }, ['Open archive folder']),
+    section('sources', 'Sources', sourceSettings(state)),
+    section('archive', 'Archive', [
+      h('p', { class: 'muted' }, ['Sortilune stores archived items as readable JSON and Markdown in your operating system application-data directory.']),
+      h('p', { class: 'mono small selectable' }, [archiveLocation()]),
+      h('button', { class: 'btn', type: 'button', onclick: openArchiveFolder }, ['Open archive folder']),
     ]),
-
-    section('About', [
-      h('p', null, [
-        h('strong', null, ['Sortilune']),
-        ' — moon-cast lots, divination by physical randomness.',
+    section('packs', 'Packs', [
+      h('p', { class: 'muted' }, ['Content packs will be managed locally in Phase 5. No pack is downloaded, installed, or enabled from this preview.']),
+      h('button', { class: 'btn', type: 'button', disabled: true }, ['Manage packs — coming later']),
+    ]),
+    section('desktop', 'Desktop', [
+      h('p', { class: 'muted' }, ['This portable build runs only while its window is open. Tray, autostart, global shortcuts, and notifications remain off unless later enabled explicitly.']),
+      h('dl', { class: 'settings-status-list' }, [
+        statusRow('Background activity', 'Off'),
+        statusRow('Autostart', 'Off'),
+        statusRow('Global shortcut', 'Off'),
+        statusRow('Notifications', 'Off'),
       ]),
-      h('p', { class: 'small muted' }, [
-        'No telemetry, accounts, or Sortilune-operated cloud. Network access is limited to the credited public entropy and planetary-data services.',
+    ]),
+    section('accessibility', 'Accessibility', [
+      h('label', { class: 'settings-control' }, [
+        h('span', { class: 'settings-control-copy' }, [
+          h('strong', null, ['Motion']),
+          h('span', { class: 'muted small' }, ['Follow the operating system, reduce motion, or allow the full visual treatment.']),
+        ]),
+        h('select', {
+          class: 'select',
+          value: state.reduceMotion,
+          onchange: (event) => setState({ reduceMotion: event.target.value }),
+        }, [
+          h('option', { value: 'system', selected: state.reduceMotion === 'system' ? true : null }, ['Use system setting']),
+          h('option', { value: 'reduce', selected: state.reduceMotion === 'reduce' ? true : null }, ['Reduce motion']),
+          h('option', { value: 'allow', selected: state.reduceMotion === 'allow' ? true : null }, ['Allow motion']),
+        ]),
       ]),
-      h('h4', { style: { marginTop: '16px' } }, ['Credits']),
-      h('p', { class: 'small' }, [
-        'This app’s premise depends on these public services existing. Always credit them:',
+      h('label', { class: 'settings-control settings-check' }, [
+        h('span', { class: 'settings-control-copy' }, [
+          h('strong', null, ['Starfield']),
+          h('span', { class: 'muted small' }, ['Show the decorative background when motion is allowed.']),
+        ]),
+        h('input', {
+          type: 'checkbox',
+          checked: state.starfield ? true : null,
+          onchange: (event) => setState({ starfield: event.target.checked }),
+        }),
       ]),
+      h('p', { class: 'small muted' }, ['High contrast, forced colors, reduced transparency, and text scaling are also honored from Windows.']),
+    ]),
+    section('about', 'About', [
+      h('p', null, [h('strong', null, ['Sortilune']), ' — moon-cast lots, divination by physical randomness.']),
+      h('p', { class: 'muted' }, ['No telemetry, accounts, or Sortilune-operated cloud. Network access is limited to credited public entropy and planetary-data services.']),
+      h('h4', null, ['Credits']),
       h('ul', { class: 'credits' }, [
-        h('li', null, [h('strong', null, ['NIST']), ' — Randomness Beacon ', h('span', { class: 'small muted' }, ['(cryptographically signed pulses)'])]),
-        h('li', null, [h('strong', null, ['ANU']), ' — Quantum Random Numbers Server ', h('span', { class: 'small muted' }, ['(vacuum fluctuations)'])]),
-        h('li', null, [h('strong', null, ['random.org']), ' — atmospheric radio noise ', h('span', { class: 'small muted' }, ['(Dublin)'])]),
-        h('li', null, [h('strong', null, ['USGS']), ' — earthquake feed ', h('span', { class: 'small muted' }, ['(global seismic activity)'])]),
-        h('li', null, [h('strong', null, ['NOAA / Open-Meteo']), ' — planetary weather data ', h('span', { class: 'small muted' }, ['(global current conditions)'])]),
+        credit('NIST', 'Randomness Beacon'),
+        credit('ANU', 'Quantum Random Numbers Server'),
+        credit('random.org', 'atmospheric radio noise'),
+        credit('USGS', 'global earthquake feed'),
+        credit('NOAA / Open-Meteo', 'planetary weather data'),
       ]),
     ]),
-  ]);
-  _root.appendChild(panel);
+  ];
+  const navigation = h('nav', { class: 'settings-navigation', 'aria-label': 'Settings sections' }, SECTION_IDS.map((id) => {
+    const target = sections.find((candidate) => candidate.id === `settings-${id}`);
+    return h('button', {
+      class: 'settings-navigation-item',
+      type: 'button',
+      onclick: () => target?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }),
+    }, [target?.querySelector('h3')?.textContent ?? id]);
+  }));
+  _content.append(h('div', { class: 'settings-layout' }, [navigation, h('div', { class: 'settings-sections' }, sections)]));
 }
 
-function section(title, children) {
-  return h('section', { class: 'settings-section' }, [
+function sourceSettings(state) {
+  return [
+    h('p', { class: 'muted' }, ['Choose which credited public sources can participate in the fallback chain. System randomness remains the offline fallback.']),
+    h('label', { class: 'settings-control' }, [
+      h('span', { class: 'settings-control-copy' }, [h('strong', null, ['Preferred source'])]),
+      h('select', {
+        class: 'select',
+        value: state.preferredEntropySource,
+        onchange: (event) => {
+          setState({ preferredEntropySource: event.target.value });
+          entropy.setPreferred?.(event.target.value);
+        },
+      }, [
+        ['preferred', 'Automatic priority'], ['nist-beacon', 'NIST Beacon'], ['usgs-seismic', 'USGS earthquakes'],
+        ['open-meteo', 'Open-Meteo weather'], ['random-org', 'random.org'], ['anu-quantum', 'ANU Quantum'], ['system', 'System randomness'],
+      ].map(([value, label]) => h('option', { value, selected: value === state.preferredEntropySource ? true : null }, [label]))),
+    ]),
+    h('ul', { class: 'sources-list' }, SOURCE_IDS.map((id) => sourceRow(id, state))),
+    h('button', { class: 'btn', type: 'button', disabled: _testing, onclick: testSources }, [_testing ? 'Testing sources…' : 'Test all sources']),
+  ];
+}
+
+function sourceRow(id, state) {
+  const enabled = state.enabledSources?.[id] !== false;
+  const source = _statusByID[id] || {};
+  return h('li', { class: 'source-row' }, [
+    h('div', { class: 'source-meta' }, [
+      h('div', { class: 'source-name' }, [source.displayName || id]),
+      h('div', { class: 'small muted mono' }, [id]),
+    ]),
+    h('div', { class: 'source-status' }, [
+      source.lastSuccess
+        ? h('span', { class: 'small ok' }, [`OK · ${humanDate(source.lastSuccess)}`])
+        : source.lastError
+          ? h('span', { class: 'small bad' }, [`Error · ${source.lastErrorMessage || 'unknown'}`])
+          : h('span', { class: 'small muted' }, ['Not tested']),
+    ]),
+    h('label', { class: 'toggle' }, [
+      h('input', {
+        type: 'checkbox',
+        checked: enabled ? true : null,
+        onchange: (event) => {
+          const next = { ...(getState().enabledSources || {}) };
+          next[id] = event.target.checked;
+          setState({ enabledSources: next });
+          entropy.setEnabled?.(next);
+        },
+      }),
+      h('span', null, ['Enable']),
+    ]),
+  ]);
+}
+
+function section(id, title, children) {
+  return h('section', { class: 'settings-section', id: `settings-${id}`, tabindex: -1 }, [
     h('h3', { class: 'settings-section-title' }, [title]),
     ...children,
   ]);
+}
+
+function controlGroup(label, control) {
+  return h('div', { class: 'settings-control' }, [
+    h('div', { class: 'settings-control-copy' }, [h('strong', null, [label])]),
+    control,
+  ]);
+}
+
+function statusRow(term, value) {
+  return [h('dt', null, [term]), h('dd', null, [value])];
+}
+
+function credit(name, description) {
+  return h('li', null, [h('strong', null, [name]), ` — ${description}`]);
+}
+
+function archiveLocation() {
+  if (navigator.userAgent.includes('Windows')) return '%APPDATA%/com.sortilune.desktop/archive/';
+  if (navigator.userAgent.includes('Mac')) return '~/Library/Application Support/com.sortilune.desktop/archive/';
+  return '~/.local/share/com.sortilune.desktop/archive/';
+}
+
+function reducedMotion() {
+  const preference = getState().reduceMotion;
+  return preference === 'reduce' || (preference === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
 async function testSources() {
@@ -204,21 +230,27 @@ async function testSources() {
   render();
   try {
     const results = await entropy.testAllSources();
-    for (const r of results) {
-      _statusByID[r.id] = { ..._statusByID[r.id], ...(r.ok ? { lastSuccess: new Date().toISOString(), lastError: null } : { lastError: new Date().toISOString(), lastErrorMessage: r.error }) };
+    for (const result of results) {
+      _statusByID[result.id] = {
+        ..._statusByID[result.id],
+        ...(result.ok
+          ? { lastSuccess: new Date().toISOString(), lastError: null }
+          : { lastError: new Date().toISOString(), lastErrorMessage: result.error }),
+      };
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    toast(`Source test failed: ${error?.message || error}`, 'danger');
+  } finally {
+    _testing = false;
+    render();
   }
-  _testing = false;
-  render();
 }
 
 async function openArchiveFolder() {
   try {
     const path = await revealArchive();
     toast(`Opened ${path}`, 'success');
-  } catch (e) {
-    toast(`Could not open archive: ${e.message || e}`, 'danger');
+  } catch (error) {
+    toast(`Could not open archive: ${error?.message || error}`, 'danger');
   }
 }

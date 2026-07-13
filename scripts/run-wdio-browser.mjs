@@ -56,7 +56,8 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 const vite = launch([viteEntry, '--host', '127.0.0.1']);
 try {
   await waitForServer('http://127.0.0.1:1420', vite);
-  const wdio = launch([wdioEntry, 'run', 'wdio.browser.conf.mjs']);
+  const configPath = process.argv[2] || process.env.SORTILUNE_WDIO_CONFIG || 'wdio.browser.conf.mjs';
+  const wdio = launch([wdioEntry, 'run', configPath]);
   const exitCode = await new Promise((resolve, reject) => {
     wdio.once('error', reject);
     wdio.once('exit', (code, signal) => resolve(code ?? (signal ? 1 : 0)));

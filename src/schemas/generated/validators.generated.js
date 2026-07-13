@@ -2264,7 +2264,7 @@ return false;
 else {
 const _errs1 = errors;
 for(const key0 of Object.keys(data)){
-if(!(((((((key0 === "schema") || (key0 === "schema_version")) || (key0 === "route")) || (key0 === "theme")) || (key0 === "entropy")) || (key0 === "visual")) || (key0 === "chambers"))){
+if(!((((((((key0 === "schema") || (key0 === "schema_version")) || (key0 === "route")) || (key0 === "navigation")) || (key0 === "theme")) || (key0 === "entropy")) || (key0 === "visual")) || (key0 === "chambers"))){
 validate98.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0}}];
 return false;
 break;
@@ -2415,12 +2415,40 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.theme !== undefined && func0.call(data, "theme")){
-let data6 = data.theme;
+if(data.navigation !== undefined && func0.call(data, "navigation")){
+let data6 = data.navigation;
 const _errs14 = errors;
-if(!(((data6 === "cosmic-dark") || (data6 === "cosmic-light")) || (data6 === "high-contrast"))){
-validate98.errors = [{instancePath:instancePath+"/theme",schemaPath:"#/properties/theme/enum",keyword:"enum",params:{allowedValues: ["cosmic-dark","cosmic-light","high-contrast"]}}];
+if(errors === _errs14){
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+let missing2;
+if(((data6.rail_mode === undefined) || (!(func0.call(data6, "rail_mode")))) && (missing2 = "rail_mode")){
+validate98.errors = [{instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/required",keyword:"required",params:{missingProperty: missing2}}];
 return false;
+}
+else {
+const _errs16 = errors;
+for(const key4 of Object.keys(data6)){
+if(!(key4 === "rail_mode")){
+validate98.errors = [{instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4}}];
+return false;
+break;
+}
+}
+if(_errs16 === errors){
+if(data6.rail_mode !== undefined && func0.call(data6, "rail_mode")){
+let data7 = data6.rail_mode;
+if(!(((data7 === "auto") || (data7 === "expanded")) || (data7 === "compact"))){
+validate98.errors = [{instancePath:instancePath+"/navigation/rail_mode",schemaPath:"#/properties/navigation/properties/rail_mode/enum",keyword:"enum",params:{allowedValues: ["auto","expanded","compact"]}}];
+return false;
+}
+}
+}
+}
+}
+else {
+validate98.errors = [{instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/type",keyword:"type",params:{type: "object"}}];
+return false;
+}
 }
 var valid0 = _errs14 === errors;
 }
@@ -2428,62 +2456,75 @@ else {
 var valid0 = true;
 }
 if(valid0){
+if(data.theme !== undefined && func0.call(data, "theme")){
+let data8 = data.theme;
+const _errs18 = errors;
+if(!(((data8 === "cosmic-dark") || (data8 === "cosmic-light")) || (data8 === "high-contrast"))){
+validate98.errors = [{instancePath:instancePath+"/theme",schemaPath:"#/properties/theme/enum",keyword:"enum",params:{allowedValues: ["cosmic-dark","cosmic-light","high-contrast"]}}];
+return false;
+}
+var valid0 = _errs18 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
 if(data.entropy !== undefined && func0.call(data, "entropy")){
-let data7 = data.entropy;
-const _errs15 = errors;
-if(errors === _errs15){
-if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
-let missing2;
-if((((data7.preferred_source === undefined) || (!(func0.call(data7, "preferred_source")))) && (missing2 = "preferred_source")) || (((data7.enabled_sources === undefined) || (!(func0.call(data7, "enabled_sources")))) && (missing2 = "enabled_sources"))){
-validate98.errors = [{instancePath:instancePath+"/entropy",schemaPath:"#/properties/entropy/required",keyword:"required",params:{missingProperty: missing2}}];
+let data9 = data.entropy;
+const _errs19 = errors;
+if(errors === _errs19){
+if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
+let missing3;
+if((((data9.preferred_source === undefined) || (!(func0.call(data9, "preferred_source")))) && (missing3 = "preferred_source")) || (((data9.enabled_sources === undefined) || (!(func0.call(data9, "enabled_sources")))) && (missing3 = "enabled_sources"))){
+validate98.errors = [{instancePath:instancePath+"/entropy",schemaPath:"#/properties/entropy/required",keyword:"required",params:{missingProperty: missing3}}];
 return false;
 }
 else {
-const _errs17 = errors;
-for(const key4 of Object.keys(data7)){
-if(!((key4 === "preferred_source") || (key4 === "enabled_sources"))){
-validate98.errors = [{instancePath:instancePath+"/entropy",schemaPath:"#/properties/entropy/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4}}];
+const _errs21 = errors;
+for(const key5 of Object.keys(data9)){
+if(!((key5 === "preferred_source") || (key5 === "enabled_sources"))){
+validate98.errors = [{instancePath:instancePath+"/entropy",schemaPath:"#/properties/entropy/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5}}];
 return false;
 break;
 }
 }
-if(_errs17 === errors){
-if(data7.preferred_source !== undefined && func0.call(data7, "preferred_source")){
-const _errs18 = errors;
-if(!(validate99(data7.preferred_source, {instancePath:instancePath+"/entropy/preferred_source",parentData:data7,parentDataProperty:"preferred_source",rootData,dynamicAnchors}))){
+if(_errs21 === errors){
+if(data9.preferred_source !== undefined && func0.call(data9, "preferred_source")){
+const _errs22 = errors;
+if(!(validate99(data9.preferred_source, {instancePath:instancePath+"/entropy/preferred_source",parentData:data9,parentDataProperty:"preferred_source",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate99.errors : vErrors.concat(validate99.errors);
 errors = vErrors.length;
 }
-var valid4 = _errs18 === errors;
+var valid5 = _errs22 === errors;
 }
 else {
-var valid4 = true;
+var valid5 = true;
 }
-if(valid4){
-if(data7.enabled_sources !== undefined && func0.call(data7, "enabled_sources")){
-let data9 = data7.enabled_sources;
-const _errs19 = errors;
-if(errors === _errs19){
-if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
-if(Object.keys(data9).length > 32){
+if(valid5){
+if(data9.enabled_sources !== undefined && func0.call(data9, "enabled_sources")){
+let data11 = data9.enabled_sources;
+const _errs23 = errors;
+if(errors === _errs23){
+if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
+if(Object.keys(data11).length > 32){
 validate98.errors = [{instancePath:instancePath+"/entropy/enabled_sources",schemaPath:"#/properties/entropy/properties/enabled_sources/maxProperties",keyword:"maxProperties",params:{limit: 32}}];
 return false;
 }
 else {
-if(Object.keys(data9).length < 1){
+if(Object.keys(data11).length < 1){
 validate98.errors = [{instancePath:instancePath+"/entropy/enabled_sources",schemaPath:"#/properties/entropy/properties/enabled_sources/minProperties",keyword:"minProperties",params:{limit: 1}}];
 return false;
 }
 else {
-for(const key5 of Object.keys(data9)){
-const _errs21 = errors;
-if(!(validate99(key5, {instancePath:instancePath+"/entropy/enabled_sources",parentData:data9,parentDataProperty:"enabled_sources",rootData,dynamicAnchors}))){
+for(const key6 of Object.keys(data11)){
+const _errs25 = errors;
+if(!(validate99(key6, {instancePath:instancePath+"/entropy/enabled_sources",parentData:data11,parentDataProperty:"enabled_sources",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate99.errors : vErrors.concat(validate99.errors);
 errors = vErrors.length;
 }
-var valid5 = _errs21 === errors;
-if(!valid5){
-const err2 = {instancePath:instancePath+"/entropy/enabled_sources",schemaPath:"#/properties/entropy/properties/enabled_sources/propertyNames",keyword:"propertyNames",params:{propertyName: key5}};
+var valid6 = _errs25 === errors;
+if(!valid6){
+const err2 = {instancePath:instancePath+"/entropy/enabled_sources",schemaPath:"#/properties/entropy/properties/enabled_sources/propertyNames",keyword:"propertyNames",params:{propertyName: key6}};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -2496,15 +2537,15 @@ return false;
 break;
 }
 }
-if(valid5){
-for(const key6 of Object.keys(data9)){
-const _errs23 = errors;
-if(typeof data9[key6] !== "boolean"){
-validate98.errors = [{instancePath:instancePath+"/entropy/enabled_sources/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/entropy/properties/enabled_sources/additionalProperties/type",keyword:"type",params:{type: "boolean"}}];
+if(valid6){
+for(const key7 of Object.keys(data11)){
+const _errs27 = errors;
+if(typeof data11[key7] !== "boolean"){
+validate98.errors = [{instancePath:instancePath+"/entropy/enabled_sources/" + key7.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/entropy/properties/enabled_sources/additionalProperties/type",keyword:"type",params:{type: "boolean"}}];
 return false;
 }
-var valid6 = _errs23 === errors;
-if(!valid6){
+var valid7 = _errs27 === errors;
+if(!valid7){
 break;
 }
 }
@@ -2517,10 +2558,10 @@ validate98.errors = [{instancePath:instancePath+"/entropy/enabled_sources",schem
 return false;
 }
 }
-var valid4 = _errs19 === errors;
+var valid5 = _errs23 === errors;
 }
 else {
-var valid4 = true;
+var valid5 = true;
 }
 }
 }
@@ -2531,55 +2572,55 @@ validate98.errors = [{instancePath:instancePath+"/entropy",schemaPath:"#/propert
 return false;
 }
 }
-var valid0 = _errs15 === errors;
+var valid0 = _errs19 === errors;
 }
 else {
 var valid0 = true;
 }
 if(valid0){
 if(data.visual !== undefined && func0.call(data, "visual")){
-let data11 = data.visual;
-const _errs25 = errors;
-if(errors === _errs25){
-if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
-let missing3;
-if((((data11.starfield === undefined) || (!(func0.call(data11, "starfield")))) && (missing3 = "starfield")) || (((data11.reduce_motion === undefined) || (!(func0.call(data11, "reduce_motion")))) && (missing3 = "reduce_motion"))){
-validate98.errors = [{instancePath:instancePath+"/visual",schemaPath:"#/properties/visual/required",keyword:"required",params:{missingProperty: missing3}}];
+let data13 = data.visual;
+const _errs29 = errors;
+if(errors === _errs29){
+if(data13 && typeof data13 == "object" && !Array.isArray(data13)){
+let missing4;
+if((((data13.starfield === undefined) || (!(func0.call(data13, "starfield")))) && (missing4 = "starfield")) || (((data13.reduce_motion === undefined) || (!(func0.call(data13, "reduce_motion")))) && (missing4 = "reduce_motion"))){
+validate98.errors = [{instancePath:instancePath+"/visual",schemaPath:"#/properties/visual/required",keyword:"required",params:{missingProperty: missing4}}];
 return false;
 }
 else {
-const _errs27 = errors;
-for(const key7 of Object.keys(data11)){
-if(!((key7 === "starfield") || (key7 === "reduce_motion"))){
-validate98.errors = [{instancePath:instancePath+"/visual",schemaPath:"#/properties/visual/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7}}];
+const _errs31 = errors;
+for(const key8 of Object.keys(data13)){
+if(!((key8 === "starfield") || (key8 === "reduce_motion"))){
+validate98.errors = [{instancePath:instancePath+"/visual",schemaPath:"#/properties/visual/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8}}];
 return false;
 break;
 }
 }
-if(_errs27 === errors){
-if(data11.starfield !== undefined && func0.call(data11, "starfield")){
-const _errs28 = errors;
-if(typeof data11.starfield !== "boolean"){
+if(_errs31 === errors){
+if(data13.starfield !== undefined && func0.call(data13, "starfield")){
+const _errs32 = errors;
+if(typeof data13.starfield !== "boolean"){
 validate98.errors = [{instancePath:instancePath+"/visual/starfield",schemaPath:"#/properties/visual/properties/starfield/type",keyword:"type",params:{type: "boolean"}}];
 return false;
 }
-var valid7 = _errs28 === errors;
+var valid8 = _errs32 === errors;
 }
 else {
-var valid7 = true;
+var valid8 = true;
 }
-if(valid7){
-if(data11.reduce_motion !== undefined && func0.call(data11, "reduce_motion")){
-let data13 = data11.reduce_motion;
-const _errs30 = errors;
-if(!(((data13 === "system") || (data13 === "reduce")) || (data13 === "allow"))){
+if(valid8){
+if(data13.reduce_motion !== undefined && func0.call(data13, "reduce_motion")){
+let data15 = data13.reduce_motion;
+const _errs34 = errors;
+if(!(((data15 === "system") || (data15 === "reduce")) || (data15 === "allow"))){
 validate98.errors = [{instancePath:instancePath+"/visual/reduce_motion",schemaPath:"#/properties/visual/properties/reduce_motion/enum",keyword:"enum",params:{allowedValues: ["system","reduce","allow"]}}];
 return false;
 }
-var valid7 = _errs30 === errors;
+var valid8 = _errs34 === errors;
 }
 else {
-var valid7 = true;
+var valid8 = true;
 }
 }
 }
@@ -2590,35 +2631,35 @@ validate98.errors = [{instancePath:instancePath+"/visual",schemaPath:"#/properti
 return false;
 }
 }
-var valid0 = _errs25 === errors;
+var valid0 = _errs29 === errors;
 }
 else {
 var valid0 = true;
 }
 if(valid0){
 if(data.chambers !== undefined && func0.call(data, "chambers")){
-let data14 = data.chambers;
-const _errs31 = errors;
-if(errors === _errs31){
-if(data14 && typeof data14 == "object" && !Array.isArray(data14)){
-let missing4;
-if(((data14.last_used_deck === undefined) || (!(func0.call(data14, "last_used_deck")))) && (missing4 = "last_used_deck")){
-validate98.errors = [{instancePath:instancePath+"/chambers",schemaPath:"#/properties/chambers/required",keyword:"required",params:{missingProperty: missing4}}];
+let data16 = data.chambers;
+const _errs35 = errors;
+if(errors === _errs35){
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+let missing5;
+if(((data16.last_used_deck === undefined) || (!(func0.call(data16, "last_used_deck")))) && (missing5 = "last_used_deck")){
+validate98.errors = [{instancePath:instancePath+"/chambers",schemaPath:"#/properties/chambers/required",keyword:"required",params:{missingProperty: missing5}}];
 return false;
 }
 else {
-const _errs33 = errors;
-for(const key8 of Object.keys(data14)){
-if(!(key8 === "last_used_deck")){
-validate98.errors = [{instancePath:instancePath+"/chambers",schemaPath:"#/properties/chambers/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8}}];
+const _errs37 = errors;
+for(const key9 of Object.keys(data16)){
+if(!(key9 === "last_used_deck")){
+validate98.errors = [{instancePath:instancePath+"/chambers",schemaPath:"#/properties/chambers/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key9}}];
 return false;
 break;
 }
 }
-if(_errs33 === errors){
-if(data14.last_used_deck !== undefined && func0.call(data14, "last_used_deck")){
-let data15 = data14.last_used_deck;
-if(!((((data15 === "tarot") || (data15 === "i-ching")) || (data15 === "runes")) || (data15 === "cosmic"))){
+if(_errs37 === errors){
+if(data16.last_used_deck !== undefined && func0.call(data16, "last_used_deck")){
+let data17 = data16.last_used_deck;
+if(!((((data17 === "tarot") || (data17 === "i-ching")) || (data17 === "runes")) || (data17 === "cosmic"))){
 validate98.errors = [{instancePath:instancePath+"/chambers/last_used_deck",schemaPath:"#/properties/chambers/properties/last_used_deck/enum",keyword:"enum",params:{allowedValues: ["tarot","i-ching","runes","cosmic"]}}];
 return false;
 }
@@ -2631,10 +2672,11 @@ validate98.errors = [{instancePath:instancePath+"/chambers",schemaPath:"#/proper
 return false;
 }
 }
-var valid0 = _errs31 === errors;
+var valid0 = _errs35 === errors;
 }
 else {
 var valid0 = true;
+}
 }
 }
 }

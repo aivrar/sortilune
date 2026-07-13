@@ -11,6 +11,7 @@ import { humanDate } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { exportDecisionReceipt } from './certificate.js';
+import { ActionBar, ResultStage } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['decider'];
 export const id = 'decider';
@@ -97,6 +98,7 @@ function render(rootEl) {
         h('span', { class: 'label' }, ['Source']),
         h('select', {
           class: 'select', style: { width: '240px' },
+          'aria-label': 'Entropy source',
           disabled: _stakes === 'high',
           onchange: (e) => { _source = e.target.value; },
         },
@@ -292,6 +294,14 @@ function buildResultPanel(decision, prior, rootEl) {
       h('div', { class: 'mono small muted' }, [`id ${decision.id}`]),
     ]),
     h('hr', { class: 'hr' }),
+    h('div', { class: 'cert-chosen' }, [
+      h('div', { class: 'label' }, ['Chosen']),
+      h('div', { class: 'cert-chosen-big' }, [decision.chosen]),
+    ]),
+    h('div', { class: 'small muted', style: { marginTop: '6px' } }, [
+      decision.stakes === 'high' ? 'high-stakes mode · NIST-anchored' : 'casual mode',
+    ]),
+    h('hr', { class: 'hr' }),
     h('div', { class: 'label' }, ['The question']),
     h('p', { class: 'cert-question' }, [decision.question]),
     h('div', { class: 'label', style: { marginTop: '20px' } }, ['Options']),
@@ -305,13 +315,6 @@ function buildResultPanel(decision, prior, rootEl) {
       ]))
     ),
     h('hr', { class: 'hr' }),
-    h('div', { class: 'cert-chosen' }, [
-      h('div', { class: 'label' }, ['Chosen']),
-      h('div', { class: 'cert-chosen-big' }, [decision.chosen]),
-    ]),
-    h('div', { class: 'small muted', style: { marginTop: '6px' } }, [
-      decision.stakes === 'high' ? 'high-stakes mode · NIST-anchored' : 'casual mode',
-    ]),
     buildProvenance(decision.provenance),
     prior ? h('div', { class: 'panel-raised', style: { marginTop: '16px' } }, [
       h('div', { class: 'label' }, ['Previous draw (re-rolled)']),
@@ -319,13 +322,16 @@ function buildResultPanel(decision, prior, rootEl) {
         `${humanDate(prior.drawn_at)} — was ${prior.chosen}. Re-roll honesty: the previous draw remains in the archive.`,
       ]),
     ]) : null,
-    h('div', { class: 'row center', style: { marginTop: '20px', gap: '12px' } }, [
-      h('button', { class: 'btn', onclick: () => saveDecision(decision, prior) }, ['Save to archive']),
-      h('button', { class: 'btn', onclick: () => exportReceipt(decision) }, ['Export receipt image']),
-      h('button', { class: 'btn btn-ghost', onclick: () => { _last = null; _prior = null; render(rootEl); } }, ['Clear']),
-    ]),
+    ActionBar({
+      label: 'Decision result actions',
+      primary: [h('button', { class: 'btn btn-primary', onclick: () => saveDecision(decision, prior) }, ['Save'])],
+      secondary: [
+        h('button', { class: 'btn', onclick: () => exportReceipt(decision) }, ['Export']),
+        h('button', { class: 'btn btn-ghost', onclick: () => { _last = null; _prior = null; render(rootEl); } }, ['Clear']),
+      ],
+    }),
   ];
-  return h('div', { class: 'cert reveal' }, lines);
+  return ResultStage({ className: 'cert reveal', label: 'Decision receipt', status: 'result', children: lines });
 }
 
 async function exportReceipt(decision) {

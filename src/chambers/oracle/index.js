@@ -16,6 +16,7 @@ import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { makeIllustration } from './illustration.js';
 import { selectSpreadIndices, spreadSelectionByteCount } from './selection.js';
+import { ActionBar, ResultStage } from '../../ui/primitives.js';
 
 const meta = CHAMBER_BY_ID['oracle'];
 export const id = 'oracle';
@@ -284,11 +285,11 @@ const DECK_MOTIFS = {
 };
 
 function buildResult(rootEl) {
-  return h('section', { class: 'oracle-result' }, [
-    h('div', { class: 'row center', style: { gap: '12px', marginBottom: '16px' } }, [
-      h('button', { class: 'btn', onclick: () => { _lastDraw = null; _reflection = ''; render(rootEl); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50); } }, ['← Back to deck']),
-      h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Draw again']),
-    ]),
+  return ResultStage({
+    className: 'oracle-result',
+    label: 'Oracle draw result',
+    status: 'result',
+    children: [
     ..._lastDraw.cards.map((c) => buildCardPanel(c)),
     h('section', { class: 'oracle-reflection panel-flush' }, [
       h('div', { class: 'label' }, ['Reflect on this draw']),
@@ -299,11 +300,24 @@ function buildResult(rootEl) {
         value: _reflection,
       }),
     ]),
-    h('div', { class: 'row center', style: { gap: '12px', marginTop: '20px', marginBottom: '40px' } }, [
-      h('button', { class: 'btn btn-primary', onclick: () => save() }, ['Save to archive']),
-      h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Draw again']),
-    ]),
-  ]);
+    ActionBar({
+      label: 'Oracle result actions',
+      sticky: true,
+      primary: [h('button', { class: 'btn btn-primary', onclick: () => save() }, ['Save'])],
+      secondary: [
+        h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Repeat']),
+        h('button', {
+          class: 'btn btn-ghost',
+          onclick: () => {
+            _lastDraw = null;
+            _reflection = '';
+            render(rootEl);
+            setTimeout(() => document.querySelector('.oracle-config-bar')?.scrollIntoView({ block: 'start' }), 50);
+          },
+        }, ['Back']),
+      ],
+    }),
+  ] });
 }
 
 function buildCardPanel(c) {

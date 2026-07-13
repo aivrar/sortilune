@@ -1,5 +1,6 @@
 export type ThemeId = 'cosmic-dark' | 'cosmic-light' | 'high-contrast';
 export type MotionPreference = 'system' | 'reduce' | 'allow';
+export type RailMode = 'auto' | 'expanded' | 'compact';
 
 export interface RouteReference {
   destination: string;
@@ -10,6 +11,9 @@ export interface SettingsV2 {
   schema: 'sortilune.settings';
   schema_version: 2;
   route: RouteReference;
+  navigation?: {
+    rail_mode: RailMode;
+  };
   theme: ThemeId;
   entropy: {
     preferred_source: string;

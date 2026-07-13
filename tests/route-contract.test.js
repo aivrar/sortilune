@@ -35,6 +35,8 @@ test('application route registry covers chambers and Archive exactly once', () =
     definitions.filter((route) => route.kind === 'chamber').map((route) => route.id).sort(),
     CHAMBERS.map((chamber) => chamber.id).sort(),
   );
+  assert.equal(routes.get('today').kind, 'workspace');
+  assert.equal(routes.get('projects').kind, 'workspace');
   assert.equal(routes.get('archive').kind, 'system');
 });
 

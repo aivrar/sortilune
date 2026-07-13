@@ -5,6 +5,9 @@
     "destination": "oracle",
     "params": {}
   },
+  "navigation": {
+    "rail_mode": "auto"
+  },
   "theme": "cosmic-dark",
   "entropy": {
     "preferred_source": "preferred",

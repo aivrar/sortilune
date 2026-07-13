@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { ToastRegion } from '../ui/primitives.js';
 
 /** Show a short, non-blocking status message. */
 export function toast(message, kind = 'info') {
@@ -7,7 +8,7 @@ export function toast(message, kind = 'info') {
     role: kind === 'danger' ? 'alert' : 'status',
     'aria-live': kind === 'danger' ? 'assertive' : 'polite',
   }, [String(message)]);
-  document.body.appendChild(el);
+  ToastRegion().appendChild(el);
   el.offsetWidth;
   el.classList.add('visible');
   setTimeout(() => {

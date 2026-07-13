@@ -37,6 +37,7 @@ test('valid settings v2 loads without consulting legacy state', async () => {
     schema: 'sortilune.settings',
     schema_version: 2,
     route: { destination: 'diary', params: {} },
+    navigation: { rail_mode: 'compact' },
     theme: 'cosmic-light',
     entropy: { preferred_source: 'system', enabled_sources: { system: true } },
     visual: { starfield: false, reduce_motion: 'reduce' },
@@ -48,6 +49,7 @@ test('valid settings v2 loads without consulting legacy state', async () => {
   };
   const state = await import(`../src/lib/state.js?test=v2-${Date.now()}`);
   assert.equal(state.getState().route.destination, 'diary');
+  assert.equal(state.getState().railMode, 'compact');
   assert.equal(state.getState().theme, 'cosmic-light');
   assert.equal(state.getState().reduceMotion, 'reduce');
   assert.equal(state.getState().lastUsedDeck, 'tarot');
