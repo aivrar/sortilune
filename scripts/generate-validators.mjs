@@ -20,6 +20,7 @@ const schemaPaths = [
   ['dailyRecord', 'src/schemas/v1/daily-record.schema.json'],
   ['project', 'src/schemas/v1/project.schema.json'],
   ['practiceStore', 'src/schemas/v1/practice-store.schema.json'],
+  ['symphonyScore', 'src/schemas/v1/symphony-score.schema.json'],
   ['receipt', 'src/schemas/v1/receipt.schema.json'],
   ['pack', 'src/schemas/v1/pack.schema.json'],
   ['settingsV2', 'src/schemas/v2/settings.schema.json'],

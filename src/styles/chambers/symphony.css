@@ -127,6 +127,48 @@
 }
 
 .sym-libretto { margin-top: 24px; }
+.sym-replay {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: var(--space-3);
+}
+.sym-replay.empty { gap: var(--space-1); }
+.sym-replay.empty p { margin: 0; }
+.sym-replay-buttons,
+.sym-export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.sym-speed {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sym-speed select {
+  min-width: 76px;
+  min-height: 36px;
+}
+.sym-seek {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sym-seek input { margin: 0; }
+.sym-log-row.is-current {
+  color: var(--text-primary);
+  background: var(--chamber-accent-soft);
+  box-shadow: inset 2px 0 0 var(--chamber-accent);
+}
+@media (max-width: 540px) {
+  .sym-speed { margin-left: 0; width: 100%; justify-content: space-between; }
+  .sym-seek { grid-template-columns: 1fr; gap: var(--space-1); }
+}
 .sym-log {
   list-style: none;
   padding: 0;

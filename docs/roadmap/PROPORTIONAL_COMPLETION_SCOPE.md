@@ -46,10 +46,10 @@ Authoritative checklist:
 
 Authoritative checklist:
 
-- [ ] P9-S1 SymphonyScore and deterministic mapping.
-- [ ] P9-S2 Replay controls.
-- [ ] P9-S3 Bounded WAV and MIDI export.
-- [ ] P9-S4 Proportional tests and independent direct audit.
+- [x] P9-S1 SymphonyScore and deterministic mapping.
+- [x] P9-S2 Replay controls.
+- [x] P9-S3 Bounded WAV and MIDI export.
+- [x] P9-S4 Proportional tests and independent direct audit.
 
 ## Phase 10 — desktop integration review
 

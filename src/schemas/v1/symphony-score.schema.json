@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/symphony-score/v1",
+  "title": "SymphonyScore v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "synthesis", "exact", "started_at", "duration_ms", "atmosphere", "events"],
+  "properties": {
+    "schema": { "const": "sortilune.symphony-score" },
+    "schema_version": { "const": 1 },
+    "synthesis": { "enum": ["sortilune.symphony-synthesis/v1", "legacy-approximate"] },
+    "exact": { "type": "boolean" },
+    "started_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+    "duration_ms": { "type": "integer", "minimum": 1000, "maximum": 1800000 },
+    "atmosphere": { "$ref": "#/$defs/atmosphere" },
+    "events": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/event" } }
+  },
+  "$defs": {
+    "atmosphere": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fundamental_hz", "upper_hz", "gain", "filter_hz"],
+      "properties": {
+        "fundamental_hz": { "type": "number", "exclusiveMinimum": 0, "maximum": 24000 },
+        "upper_hz": { "type": "number", "exclusiveMinimum": 0, "maximum": 24000 },
+        "gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "filter_hz": { "type": "number", "minimum": 20, "maximum": 24000 }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frequency_hz", "midi_note", "offset_ms", "duration_ms", "attack_ms", "gain", "pan", "detune_cents", "waveform"],
+      "properties": {
+        "frequency_hz": { "type": "number", "exclusiveMinimum": 0, "maximum": 24000 },
+        "midi_note": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "offset_ms": { "type": "integer", "minimum": 0, "maximum": 1800000 },
+        "duration_ms": { "type": "integer", "minimum": 1, "maximum": 60000 },
+        "attack_ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+        "gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "pan": { "type": "number", "minimum": -1, "maximum": 1 },
+        "detune_cents": { "type": "number", "minimum": -1200, "maximum": 1200 },
+        "waveform": { "const": "sine" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "at_ms", "kind", "source", "source_id", "label", "mapping", "voices"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "at_ms": { "type": "integer", "minimum": 0, "maximum": 1800000 },
+        "kind": { "enum": ["marker", "quake", "beacon", "wind", "motif"] },
+        "source": { "enum": ["session", "usgs", "nist", "weather", "today", "legacy"] },
+        "source_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "mapping": { "enum": ["sortilune.symphony-mapping/v1", "legacy-approximate"] },
+        "voices": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/voice" } },
+        "modulation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wind_mps", "filter_hz"],
+          "properties": {
+            "wind_mps": { "type": "number", "minimum": 0, "maximum": 100 },
+            "filter_hz": { "type": "number", "minimum": 20, "maximum": 24000 }
+          }
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lon", "magnitude"],
+          "properties": {
+            "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+            "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+            "magnitude": { "type": "number", "minimum": -10, "maximum": 20 }
+          }
+        }
+      }
+    }
+  }
+}
