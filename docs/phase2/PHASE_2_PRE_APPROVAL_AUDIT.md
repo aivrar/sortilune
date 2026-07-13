@@ -89,3 +89,4 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 - P2-17 and P2-18 remain open until the approved treatment is rolled through every chamber.
 - P2-21 requires the user’s explicit visual approval.
 - Remaining Phase 2 verification, exit gate, boundary suite, and final independent self-audit remain open until that rollout is complete.
+- The exact chamber-by-chamber conversion and verification boundary is recorded in [PHASE_2_POST_APPROVAL_ROLLOUT.md](PHASE_2_POST_APPROVAL_ROLLOUT.md); it is preparatory evidence, not approval or implementation.
