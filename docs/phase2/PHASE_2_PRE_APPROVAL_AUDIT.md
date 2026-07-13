@@ -30,6 +30,12 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 | Scrollable current-page region was not keyboard reachable | Serious accessibility | Made the main scroll boundary tabbable and named | axe rerun |
 | Review harness leaked autosave/network artifacts | Test quality | Mocked archive write and removed deliberately unavailable browser-mode poll rows before capture | Clean recaptured Symphony/palette states |
 | Capture script added a dependency only to set one environment variable | Low | Switched to a positional configuration argument and removed the dependency | npm install/audit + capture rerun |
+| Dark and light faint text missed 4.5:1 over selected navigation | Serious accessibility | Raised theme faint-text luminance/darkness independently | axe across all three themes |
+| Sticky Oracle actions could cover provenance after scroll-to-focus | High accessibility | Removed stickiness for the long Oracle result and retained scroll padding for appropriate future bars | Real click E2E on disclosure |
+| Text-only 200% scaling clipped the brand/header and made Settings navigation dominate | High accessibility | Added measured large-text mode with compact rail, simplified header, and stacked Settings content | 200% pixel recapture + control bounds |
+| Named toast live region lacked a role permitting `aria-label` | Serious accessibility | Added `role=status` | forced-colors axe run |
+| Menu items hidden by their parent entered the dialog tab calculation; Toolbar lacked roving focus | High accessibility | Filtered by rendered client rectangles and implemented menu/toolbar arrow, Home/End, Escape, and Tab behavior | Renderer keyboard workflow |
+| Review captures varied with entropy, time, smooth scrolling, caret blink, and async live rows | Test quality | Added isolated deterministic entropy plus visible timestamp/scroll/caret/live-row normalization and bounded navigation retry | Repeated capture audit |
 
 ## Evidence
 
@@ -39,10 +45,10 @@ Scope: P2-01 through P2-16, P2-19, P2-20, and the P2-21 pilot surfaces. This is 
 - `npm run schemas:check`: pass.
 - `npm run build`: pass.
 - `npm audit`: zero vulnerabilities.
-- `npm run test:renderer`: 4/4 pass, including axe.
-- `npm run review:phase2:capture`: 1/1 pass; 30 captures, zero measured overflow failures.
+- `npm run test:renderer`: 6/6 pass, including full provenance and axe across 12 theme/page combinations.
+- `npm run review:phase2:capture`: 1/1 pass; 34 captures, zero measured overflow/control-clipping failures, forced-colors axe clean.
 - `npm run test:desktop:build`: pass on Windows.
-- `npm run test:desktop`: 2/2 native embedded-WebView smoke scenarios pass.
+- `npm run test:desktop`: 3/3 native embedded-WebView smoke scenarios pass, including dialogs and 200% large-text reflow.
 - `git diff --check`: pass.
 - Direct searches: no legacy topbar/tabs implementation, unused placeholder, duplicate provenance class, TODO, FIXME, or HACK remains in the Phase 2 surface.
 

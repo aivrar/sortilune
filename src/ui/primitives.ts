@@ -296,6 +296,26 @@ export function Toolbar(label: string, children: UiChild[]): HTMLElement {
   const toolbar = element('div', 'toolbar', children);
   toolbar.setAttribute('role', 'toolbar');
   toolbar.setAttribute('aria-label', label);
+  const controls = () => focusableElements(toolbar);
+  const initialize = () => controls().forEach((control, index) => { control.tabIndex = index === 0 ? 0 : -1; });
+  initialize();
+  queueMicrotask(initialize);
+  toolbar.addEventListener('focusin', (event) => {
+    if (!(event.target instanceof HTMLElement)) return;
+    controls().forEach((control) => { control.tabIndex = control === event.target ? 0 : -1; });
+  });
+  toolbar.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    const items = controls();
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    const backwards = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+    const next = event.key === 'Home' ? 0
+      : event.key === 'End' ? items.length - 1
+        : backwards ? (current - 1 + items.length) % items.length
+          : (current + 1) % items.length;
+    event.preventDefault();
+    items[next]?.focus();
+  });
   return toolbar;
 }
 
@@ -341,6 +361,7 @@ export function ToastRegion(): HTMLElement {
   if (existing) return existing;
   const region = element('div', 'toast-region');
   region.id = 'toast-region';
+  region.setAttribute('role', 'status');
   region.setAttribute('aria-label', 'Notifications');
   region.setAttribute('aria-live', 'polite');
   region.setAttribute('aria-relevant', 'additions');

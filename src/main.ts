@@ -115,6 +115,7 @@ function handleRailKey(event: KeyboardEvent): void {
 }
 
 function toggleRail(): void {
+  if (isLargeText()) return;
   const next: RailMode = isRailCompact() ? 'expanded' : 'compact';
   setState({ railMode: next });
   refreshRailMode();
@@ -122,19 +123,33 @@ function toggleRail(): void {
 
 function refreshRailMode(): void {
   if (!shellElement) return;
+  refreshTextScaleMode();
   const mode = getState().railMode;
   shellElement.dataset.railMode = mode;
   if (railToggle) {
     const compact = isRailCompact();
-    railToggle.setAttribute('aria-label', compact ? 'Expand navigation rail' : 'Compact navigation rail');
+    const largeText = isLargeText();
+    railToggle.disabled = largeText;
+    railToggle.setAttribute('aria-label', largeText
+      ? 'Navigation remains compact at large text sizes'
+      : compact ? 'Expand navigation rail' : 'Compact navigation rail');
     railToggle.setAttribute('aria-expanded', String(!compact));
     railToggle.querySelector('span')!.textContent = compact ? '›' : '‹';
   }
 }
 
+function refreshTextScaleMode(): void {
+  const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  document.documentElement.dataset.largeText = String(Number.isFinite(rootSize) && rootSize >= 24);
+}
+
 function isRailCompact(): boolean {
   const mode = getState().railMode;
-  return mode === 'compact' || (mode === 'auto' && compactRailQuery.matches);
+  return isLargeText() || mode === 'compact' || (mode === 'auto' && compactRailQuery.matches);
+}
+
+function isLargeText(): boolean {
+  return document.documentElement.dataset.largeText === 'true';
 }
 
 function applyAccessibility(): void {
@@ -235,6 +250,7 @@ async function init(): Promise<void> {
   applyTheme(initial.theme);
   applyAccessibility();
   const chamberRoot = buildShell(app);
+  refreshTextScaleMode();
 
   const context: AppContext = {
     entropy,
@@ -263,6 +279,7 @@ async function init(): Promise<void> {
   });
   compactRailQuery.addEventListener('change', refreshRailMode);
   reducedMotionQuery.addEventListener('change', applyAccessibility);
+  window.addEventListener('resize', refreshRailMode);
 }
 
 init().catch((error) => {

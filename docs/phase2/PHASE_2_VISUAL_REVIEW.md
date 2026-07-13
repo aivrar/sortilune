@@ -24,18 +24,18 @@ The shell breakpoints and single-selection behavior follow the current Microsoft
 | Oracle result | [image](review/p2-dark-oracle-result-1481x921.png) | [image](review/p2-light-oracle-result-1481x921.png) | [image](review/p2-contrast-oracle-result-1481x921.png) |
 | Decider receipt | [image](review/p2-dark-decider-receipt-1481x921.png) | [image](review/p2-light-decider-receipt-1481x921.png) | [image](review/p2-contrast-decider-receipt-1481x921.png) |
 
-The full 30-capture matrix and measured viewport/content widths are recorded in [phase2-review.json](review/phase2-review.json).
+The full 34-capture matrix—including 200% text scaling, forced colors, and reduced-motion/transparency focus—and measured viewport/content/control bounds is recorded in [phase2-review.json](review/phase2-review.json).
 
 ## Pre-approval verification
 
 - TypeScript: pass.
 - ESLint: pass.
 - Node domain/contract suite: pass (48 tests before the checkpoint-specific contract tests were added).
-- Renderer E2E: pass (4 scenarios), including persisted compact mode, palette keyboard behavior, Archive IPC, and axe scans.
-- axe: no serious or critical findings across Today, Oracle, Decider, and Archive.
-- Visual matrix: 30 captures; zero document or chamber horizontal-overflow failures.
+- Renderer E2E: pass (6 scenarios), including persisted compact mode, rail/palette/dialog keyboard behavior, full provenance retention, Archive IPC, and axe scans.
+- axe: no serious or critical findings across Today, Oracle, Decider, and Archive in all three themes; forced-colors review is also clean.
+- Visual matrix: 34 captures; zero document, chamber, or interactive-control horizontal clipping failures.
 - Native Windows debug build: pass.
-- Embedded WebView2 smoke: pass (2 scenarios).
+- Embedded WebView2 smoke: pass (3 scenarios), including dialogs and large-text reflow.
 
 ## Pixel-audit findings resolved
 
@@ -44,6 +44,12 @@ The full 30-capture matrix and measured viewport/content widths are recorded in 
 3. Moved the Decider’s chosen result above supporting question/options detail.
 4. Added explicit dark rail scrollbar colors.
 5. Removed test-harness autosave/network artifacts from the review state.
+6. Increased faint-text contrast in both dark and light selected-navigation states.
+7. Added a large-text mode that compacts navigation, simplifies the header, and stacks Settings at 150–200% text sizes.
+8. Removed Oracle action-bar stickiness after it was shown to obscure provenance during keyboard/automated scrolling.
+9. Added a valid status role to the named toast live region.
+
+The capture runner replaces system entropy only inside its isolated browser session, normalizes visible timestamps/scroll positions, suppresses the caret, and removes asynchronous browser-mode network rows. Production randomness, timestamps, and live data paths are unchanged.
 
 ## Sources
 

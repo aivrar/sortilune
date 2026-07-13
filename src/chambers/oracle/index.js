@@ -302,7 +302,6 @@ function buildResult(rootEl) {
     ]),
     ActionBar({
       label: 'Oracle result actions',
-      sticky: true,
       primary: [h('button', { class: 'btn btn-primary', onclick: () => save() }, ['Save'])],
       secondary: [
         h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Repeat']),

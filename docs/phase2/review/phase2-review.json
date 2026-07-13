@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-07-13T03:31:58.572Z",
+  "recorded_at": "2026-07-13T04:38:29.919Z",
   "captures": [
     {
       "filename": "p2-dark-shell-today-expanded-1481x921.png",
@@ -13,7 +13,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Today. Your daily constellation."
+      "active": "Today",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-shell-today-expanded-1481x921.png",
@@ -27,7 +28,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Today. Your daily constellation."
+      "active": "Today",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-shell-today-expanded-1481x921.png",
@@ -41,7 +43,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Today. Your daily constellation."
+      "active": "Today",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-shell-today-compact-1481x921.png",
@@ -55,7 +58,8 @@
       "document_width": 1467,
       "chamber_width": 1395,
       "chamber_client_width": 1395,
-      "active": "Expand navigation rail"
+      "active": "Expand navigation rail",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-shell-today-compact-1481x921.png",
@@ -69,7 +73,8 @@
       "document_width": 1467,
       "chamber_width": 1395,
       "chamber_client_width": 1395,
-      "active": "Expand navigation rail"
+      "active": "Expand navigation rail",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-shell-today-compact-1481x921.png",
@@ -83,7 +88,8 @@
       "document_width": 1467,
       "chamber_width": 1395,
       "chamber_client_width": 1395,
-      "active": "Expand navigation rail"
+      "active": "Expand navigation rail",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-oracle-result-1481x921.png",
@@ -97,7 +103,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-oracle-result-1481x921.png",
@@ -111,7 +118,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-oracle-result-1481x921.png",
@@ -125,7 +133,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-decider-receipt-1481x921.png",
@@ -139,7 +148,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-decider-receipt-1481x921.png",
@@ -153,7 +163,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-decider-receipt-1481x921.png",
@@ -167,7 +178,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-diary-editing-1481x921.png",
@@ -181,7 +193,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": ""
+      "active": "",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-diary-editing-1481x921.png",
@@ -195,7 +208,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": ""
+      "active": "",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-diary-editing-1481x921.png",
@@ -209,7 +223,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": ""
+      "active": "",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-symphony-live-1481x921.png",
@@ -223,7 +238,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-symphony-live-1481x921.png",
@@ -237,7 +253,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-symphony-live-1481x921.png",
@@ -251,7 +268,8 @@
       "document_width": 1467,
       "chamber_width": 1210,
       "chamber_client_width": 1210,
-      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora"
+      "active": "Sortilune‹HomeTodayYour daily constellation.Consult\n      \n      \n      \n    Ora",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-archive-empty-1481x921.png",
@@ -265,7 +283,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Archive"
+      "active": "Archive",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-archive-empty-1481x921.png",
@@ -279,7 +298,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Archive"
+      "active": "Archive",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-archive-empty-1481x921.png",
@@ -293,7 +313,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Archive"
+      "active": "Archive",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-shell-command-palette-1481x921.png",
@@ -307,7 +328,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": ""
+      "active": "",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-shell-command-palette-1481x921.png",
@@ -321,7 +343,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": ""
+      "active": "",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-shell-command-palette-1481x921.png",
@@ -335,7 +358,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": ""
+      "active": "",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-settings-sections-1481x921.png",
@@ -349,7 +373,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Close settings"
+      "active": "Close settings",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-light-settings-sections-1481x921.png",
@@ -363,7 +388,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Close settings"
+      "active": "Close settings",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-contrast-settings-sections-1481x921.png",
@@ -377,7 +403,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Close settings"
+      "active": "Close settings",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-shell-responsive-compact-961x621.png",
@@ -391,7 +418,8 @@
       "document_width": 947,
       "chamber_width": 690,
       "chamber_client_width": 690,
-      "active": "Today"
+      "active": "Today",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-shell-responsive-standard-1481x921.png",
@@ -405,7 +433,8 @@
       "document_width": 1467,
       "chamber_width": 1219,
       "chamber_client_width": 1219,
-      "active": "Today. Your daily constellation."
+      "active": "Today",
+      "horizontal_clips": []
     },
     {
       "filename": "p2-dark-shell-responsive-wide-1921x1081.png",
@@ -419,7 +448,68 @@
       "document_width": 1907,
       "chamber_width": 1659,
       "chamber_client_width": 1659,
-      "active": "Today. Your daily constellation."
+      "active": "Today",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-shell-text-scaling-200-961x621.png",
+      "route": "shell",
+      "state": "text-scaling-200",
+      "theme": "dark",
+      "viewport": {
+        "width": 947,
+        "height": 471
+      },
+      "document_width": 947,
+      "chamber_width": 866,
+      "chamber_client_width": 866,
+      "active": "Today",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-settings-text-scaling-200-961x621.png",
+      "route": "settings",
+      "state": "text-scaling-200",
+      "theme": "dark",
+      "viewport": {
+        "width": 947,
+        "height": 471
+      },
+      "document_width": 947,
+      "chamber_width": 866,
+      "chamber_client_width": 866,
+      "active": "Close settings",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-forced-colors-shell-forced-colors-1481x921.png",
+      "route": "shell",
+      "state": "forced-colors",
+      "theme": "forced-colors",
+      "viewport": {
+        "width": 1467,
+        "height": 771
+      },
+      "document_width": 1467,
+      "chamber_width": 1219,
+      "chamber_client_width": 1219,
+      "active": "Open Settings",
+      "horizontal_clips": []
+    },
+    {
+      "filename": "p2-dark-shell-reduced-motion-transparency-focus-1481x921.png",
+      "route": "shell",
+      "state": "reduced-motion-transparency-focus",
+      "theme": "dark",
+      "viewport": {
+        "width": 1467,
+        "height": 771
+      },
+      "document_width": 1467,
+      "chamber_width": 1219,
+      "chamber_client_width": 1219,
+      "active": "Today. Your daily constellation.",
+      "horizontal_clips": []
     }
   ]
 }

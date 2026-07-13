@@ -150,3 +150,9 @@
   .source-row { grid-template-columns: 1fr auto; }
   .source-status { grid-column: 1 / -1; }
 }
+
+:root[data-large-text='true'] .settings-layout { grid-template-columns: 1fr; }
+:root[data-large-text='true'] .settings-navigation { display: none; }
+:root[data-large-text='true'] .settings-control { align-items: flex-start; flex-direction: column; gap: var(--space-2); }
+:root[data-large-text='true'] .source-row { grid-template-columns: 1fr auto; }
+:root[data-large-text='true'] .source-status { grid-column: 1 / -1; }
