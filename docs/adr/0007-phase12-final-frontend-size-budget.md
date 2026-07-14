@@ -7,7 +7,7 @@
 
 ## Context
 
-Phase 6 closed at 743,646 production frontend bytes under the 752 KiB budget recorded in ADR 0006. The completed expansion plus real-world follow-up corrections now measures 845,305 bytes, an increase of 101,659 bytes (13.7 percent) from Phase 6.
+Phase 6 closed at 743,646 production frontend bytes under the 752 KiB budget recorded in ADR 0006. The completed expansion plus real-world follow-up corrections now measures 845,907 bytes, an increase of 102,261 bytes (13.7 percent) from Phase 6.
 
 The intervening product scope is visible and intentional: portable result receipts and verification, local Practice plans and Archive outcomes, complete deterministic Symphony scores with replay/WAV/MIDI export, and the Journal model/workspace/self-contained HTML renderer. The final production build has no source maps. Practices and Journal remain lazy route chunks; Symphony contains its local score/audio encoders. No new production npm dependency was added by Phases 7–12.
 
@@ -29,7 +29,7 @@ Set the completed expansion’s production frontend budget to 864 KiB (884,736 b
 
 - Phase 0 frontend: 344,748 bytes.
 - Phase 6 frontend: 743,646 bytes.
-- Phase 12 frontend after follow-up: 845,305 bytes.
+- Phase 12 frontend after follow-up: 845,907 bytes.
 - Phase 6 → final increase: 101,659 bytes (13.7 percent).
 - Phase 12 optimized Windows executable: 6,907,392 bytes.
 - Largest production CSS asset: 104,199 bytes.

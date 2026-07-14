@@ -533,6 +533,8 @@ function recordEvent(scoreEvent) {
   symphonyState.log.push({
     time: new Date(start + scoreEvent.at_ms).toISOString(),
     text: scoreEvent.label,
+    source: scoreEvent.source,
+    source_id: scoreEvent.source_id,
     score_event_id: scoreEvent.id,
   });
   if (symphonyState.log.length > 500) symphonyState.log.shift();
@@ -572,8 +574,20 @@ function timelineRows() {
     'data-score-event': event.score_event_id,
   }, [
     h('span', { class: 'mono small muted' }, [new Date(event.time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })]),
+    h('span', { class: `sym-source sym-source-${event.source || 'legacy'}` }, [symphonySourceLabel(event.source)]),
     h('span', null, [event.text]),
   ]));
+}
+
+function symphonySourceLabel(source) {
+  return ({
+    session: 'On device',
+    usgs: 'USGS',
+    nist: 'NIST',
+    weather: 'Open-Meteo',
+    today: 'Today',
+    legacy: 'Legacy',
+  })[source] || source || 'Unknown';
 }
 
 function renderTimeline() {

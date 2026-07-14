@@ -182,7 +182,7 @@
 }
 .sym-log-row {
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: 84px minmax(72px, auto) 1fr;
   gap: 8px;
   padding: 4px 6px;
   font-size: var(--size-sm);
@@ -191,6 +191,23 @@
 .sym-log-row > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.sym-source {
+  width: fit-content;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  font-size: var(--size-xs);
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .sym-log-row { grid-template-columns: 72px 1fr; }
+  .sym-log-row > span:last-child { grid-column: 2; }
 }
 
 input[type="range"] {

@@ -278,26 +278,28 @@ function buildDrawPrompt(rootEl) {
 
 function buildPromptCard() {
   const p = _todayPrompt;
-  return h('details', { class: 'diary-prompt-details' }, [
-    h('summary', null, ['Prompt details and provenance']),
-    h('section', { class: 'panel diary-prompt-card' }, [
-      h('div', { class: 'diary-prompt-grid' }, [
-        h('div', { class: 'prompt-question' }, [
-          h('div', { class: 'label' }, ['The question']),
-          h('p', { class: 'prompt-q' }, [p.question]),
-        ]),
-        h('div', { class: 'prompt-aux' }, [
-          promptAuxItem('word', p.word),
-          promptAuxItem('number', p.number),
-          promptAuxItem('direction', p.direction),
-          h('div', { class: 'aux-item' }, [
-            h('div', { class: 'label' }, ['color']),
-            h('div', { class: 'color-swatch', style: { background: p.color } }),
-            h('div', { class: 'mono small muted', style: { marginTop: '4px' } }, [p.color]),
+  return h('section', { class: 'diary-prompt-result' }, [
+    buildProvenance(p.provenance),
+    h('details', { class: 'diary-prompt-details' }, [
+      h('summary', null, ['Prompt details']),
+      h('section', { class: 'panel diary-prompt-card' }, [
+        h('div', { class: 'diary-prompt-grid' }, [
+          h('div', { class: 'prompt-question' }, [
+            h('div', { class: 'label' }, ['The question']),
+            h('p', { class: 'prompt-q' }, [p.question]),
+          ]),
+          h('div', { class: 'prompt-aux' }, [
+            promptAuxItem('word', p.word),
+            promptAuxItem('number', p.number),
+            promptAuxItem('direction', p.direction),
+            h('div', { class: 'aux-item' }, [
+              h('div', { class: 'label' }, ['color']),
+              h('div', { class: 'color-swatch', style: { background: p.color } }),
+              h('div', { class: 'mono small muted', style: { marginTop: '4px' } }, [p.color]),
+            ]),
           ]),
         ]),
       ]),
-      buildProvenance(p.provenance),
     ]),
   ]);
 }

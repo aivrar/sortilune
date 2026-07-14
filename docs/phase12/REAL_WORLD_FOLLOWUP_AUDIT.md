@@ -16,6 +16,7 @@ User testing exposed paths that the original fixture-heavy release gate did not 
 | Canvas controls appeared clipped after an error | A previous result kept the compact `has-result` layout while the error replaced that result | Error state now restores the normal configuration-first layout; a browser assertion checks control bounds |
 | Symphony sounded like only a beating pad | The guaranteed opening consisted only of a detuned ambient pad; musical events depended on live feeds or a Today handoff | Every new session records and plays a deterministic D Dorian opening phrase before live data events |
 | Symphony wind label used the wrong unit | Open-Meteo defaults to km/h while the score labeled the number m/s | Request `wind_speed_unit=ms` explicitly |
+| Decider and Diary concealed their randomness source | Their provenance disclosure was nested inside a second closed details panel | Keep full provenance expandable, but place its source badge directly on the result; label every Symphony timeline event with its contributing feed or local source |
 
 ## Newly exercised production paths
 
@@ -26,6 +27,7 @@ User testing exposed paths that the original fixture-heavy release gate did not 
 - Forty concurrent 64-byte on-device draws completed with distinct outputs.
 - Canvas failure layout was checked for configuration order and zero clipped visualization controls.
 - Symphony saved an exact score containing the guaranteed session opening phrase.
+- Result-source visibility was checked across Today, Oracle, Constraint, Decider, Lottery, Diary, Canvas, Beacon, and Symphony.
 
 ## Audit conclusion
 

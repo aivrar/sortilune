@@ -348,6 +348,7 @@ function buildResultPanel(decision, prior, rootEl) {
     h('div', { class: 'small muted', style: { marginTop: '6px' } }, [
       decision.stakes === 'high' ? 'high-stakes mode · NIST-anchored' : 'casual mode',
     ]),
+    buildProvenance(decision.provenance),
     h('hr', { class: 'hr' }),
     h('div', { class: 'label' }, ['The question']),
     h('p', { class: 'cert-question' }, [decision.question]),
@@ -365,7 +366,6 @@ function buildResultPanel(decision, prior, rootEl) {
             o.weight && o.weight !== 1 ? h('span', { class: 'small muted' }, [` · weight ${o.weight}`]) : null,
           ]))
         ),
-        buildProvenance(decision.provenance),
         prior ? h('div', { class: 'panel-raised', style: { marginTop: '16px' } }, [
           h('div', { class: 'label' }, ['Previous draw (re-rolled)']),
           h('p', { class: 'muted small' }, [

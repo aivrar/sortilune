@@ -54,8 +54,8 @@ Native scenarios cover shell/navigation, Archive, real save and restore, annotat
 - Command: `npm run tauri:build:portable`
 - Artifact: `src-tauri/target/release/sortilune.exe`
 - Size: 6,907,392 bytes (budget 7,340,032 bytes)
-- SHA-256: `089212f5710148a246419a5728bb432d8ede2af3d3c896bc8d27623d2ca2f3fd`
+- SHA-256: `802ee0a83ed376d3cb4d1cf515a3070186e0b74d409e48644fa8bbc1452446aa`
 - Startup: main window handle appeared in 442 ms, remained responsive after five seconds, then exited cleanly
-- Production frontend: 845,305 bytes (budget 884,736 bytes)
+- Production frontend: 845,907 bytes (budget 884,736 bytes)
 
 The frontend budget change and its measured Phase 6 comparison are recorded in ADR 0007.

@@ -243,6 +243,8 @@ describe('Sortilune renderer', () => {
     await $('.decider-input input[type="checkbox"]').click();
     await $('.decider-input .btn-primary').click();
     await $('.cert.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await expect($('.cert > .provenance-disclosure .source-badge')).toBeDisplayed();
+    await expect($('.cert > .provenance-disclosure .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
 
     const writeArchiveBatch = await browser.tauri.mock('write_archive_batch');
     await writeArchiveBatch.mockImplementation(async (args) => {
@@ -270,6 +272,29 @@ describe('Sortilune renderer', () => {
     await expect($('.decider-input textarea')).toHaveValue('A changed draft must not alter Repeat.');
     await $('.decider-receipt-details summary').click();
     await expect($('.decider-allocation')).toHaveText('Weighted allocation');
+  });
+
+  it('keeps Diary prompt randomness visible without opening prompt details', async () => {
+    await browser.execute(() => {
+      const now = new Date();
+      const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('sortilune.diary.prompts.v1', JSON.stringify({
+        [date]: {
+          question: 'What became visible?', word: 'lattice', number: 37, color: '#7b6fa8', direction: 'NE',
+          drawn_at: now.toISOString(),
+          provenance: {
+            source_id: 'system', source_name: 'On-device randomness', fetched_at: now.toISOString(),
+            raw: '0123456789abcdef'.repeat(8), extra: { verification_state: 'local source' },
+          },
+        },
+      }));
+    });
+    await $('.rail-item[data-destination="diary"]').click();
+    await expect($('.chamber-title-big')).toHaveText('The Diary');
+    await expect($('.diary-prompt-result > .provenance-disclosure .source-badge')).toBeDisplayed();
+    await expect($('.diary-prompt-result > .provenance-disclosure .source-badge'))
+      .toHaveText(expect.stringContaining('On-device randomness'));
+    await expect($('.diary-prompt-details')).not.toHaveAttribute('open');
   });
 
   it('uses result-first shared actions in Constraint and Canvas without losing committed inputs', async () => {

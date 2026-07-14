@@ -31,6 +31,7 @@ describe('Phase 9 deterministic Symphony', () => {
     await $('.symphony-daily-motif').waitForDisplayed();
     await $('button=Play daily motif').click();
     await expect($('#sym-event-log')).toHaveText(expect.stringContaining('opening phrase'));
+    await expect($('#sym-event-log')).toHaveText(expect.stringContaining('On device'));
     await expect($('#sym-event-log')).toHaveText(expect.stringContaining('Today motif'));
     await $('.symphony-controls').$('button=Stop').click();
     await expect($('.sym-replay')).toHaveText(expect.stringContaining('Exact v1 score'));
