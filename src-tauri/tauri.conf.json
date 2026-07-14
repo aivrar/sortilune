@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Sortilune",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "com.sortilune.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -27,32 +27,21 @@
       }
     ],
     "security": {
-      "csp": null,
+      "csp": "default-src 'self' customprotocol: asset:; connect-src ipc: http://ipc.localhost https://ipc.localhost; img-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'",
       "capabilities": ["default"]
     }
   },
   "bundle": {
-    "active": true,
-    "targets": ["nsis"],
+    "active": false,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/icon.icns",
       "icons/icon.ico"
     ],
     "category": "Utility",
     "shortDescription": "Moon-cast lots: divination by physical randomness.",
-    "longDescription": "A desktop application for consulting, deciding, journaling, and creating with physical randomness drawn from atmospheric noise, quantum vacuum fluctuations, atomic clocks, public-beacon timestamps, planetary weather, and seismic activity. Every result is traceable to a real-world source.",
-    "publisher": "Sortilune",
-    "windows": {
-      "webviewInstallMode": {
-        "type": "downloadBootstrapper"
-      },
-      "nsis": {
-        "installMode": "perMachine",
-        "displayLanguageSelector": false
-      }
-    }
+    "longDescription": "A desktop application for consulting, deciding, journaling, and creating with physical randomness drawn from atmospheric noise, quantum vacuum fluctuations, public-beacon pulses, planetary weather, seismic activity, or clearly labeled on-device randomness. Every result records its source provenance.",
+    "publisher": "Sortilune"
   }
 }

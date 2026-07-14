@@ -1,0 +1,8 @@
+{
+  "human_summary": "Synthetic Symphony session",
+  "type": "symphony-session",
+  "id": "fixture-symphony-0001",
+  "started_at": "2024-01-06T00:00:00.000Z",
+  "stopped_at": "2024-01-06T00:01:00.000Z",
+  "events": [{"at": 0, "kind": "fixture", "value": 0.5}]
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "sortilune.archive-record",
+  "schema_version": 1,
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "chamber": "canvas",
+  "type": "canvas-work",
+  "created_at": "2026-07-11T04:45:00.000Z",
+  "summary": "A deterministic constellation fixture",
+  "payload": {
+    "generator": "constellation",
+    "seed": "fixture"
+  },
+  "provenance": [
+    {
+      "source": {
+        "id": "system",
+        "label": "Local system randomness",
+        "kind": "system"
+      },
+      "fetched_at": "2026-07-11T04:45:00.000Z",
+      "raw": "00112233",
+      "signature": null,
+      "details": {
+        "generator": "crypto.getRandomValues"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "kind": "derived-from",
+      "target_id": "550e8400-e29b-41d4-a716-446655440001"
+    }
+  ],
+  "assets": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440002",
+      "role": "primary-artwork",
+      "media_type": "image/svg+xml",
+      "path": "archive/canvas/fixture.svg",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 512,
+      "width": 1600,
+      "height": 1000
+    }
+  ],
+  "algorithm": {
+    "id": "canvas.constellation",
+    "version": 1,
+    "parameters": {
+      "width": 1600,
+      "height": 1000
+    }
+  }
+}

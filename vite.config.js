@@ -10,7 +10,7 @@ export default defineConfig(async () => ({
     outDir: '../dist',
     emptyOutDir: true,
     target: 'esnext',
-    minify: !process.env.TAURI_ENV_DEBUG ? 'esbuild' : false,
+    minify: !process.env.TAURI_ENV_DEBUG ? 'oxc' : false,
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
   },
   clearScreen: false,

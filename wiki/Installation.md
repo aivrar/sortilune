@@ -1,79 +1,47 @@
 # Installation
 
-There is no installer. There is one file.
+Sortilune’s supported release is a portable Windows executable. There is no installer step and no account.
 
----
+## Download and run
 
-## Windows
+1. Download `Sortilune-0.2.0-windows-x64.exe` from the [latest release](https://github.com/aivrar/sortilune/releases/latest).
+2. Place it in any folder you control.
+3. Double-click it.
 
-### Download
+Requirements:
 
-Grab `sortilune.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest). It is 6.1 MB.
+- Windows 10 version 1803 or newer, or Windows 11;
+- Microsoft WebView2 Runtime, normally already installed on supported Windows versions;
+- internet access only for public entropy and live-data features.
 
-### Run
+No administrator rights, Python, Node, Docker, GPU, account, or background service is required to run the built app.
 
-Double-click `sortilune.exe`. That's the whole installation procedure.
+## First use
 
-### What it needs at runtime
+Sortilune opens on **Today**. Use **New constellation** for the day’s verified NIST-based record, or choose another destination from the left navigation rail. `Ctrl+K` opens the command palette. Settings contains theme, source preference, content-pack, Archive, and About controls.
 
-- **Windows 10 (version 1803, April 2018) or newer**, or **Windows 11**.
-- **Microsoft WebView2 runtime** — preinstalled on those versions of Windows. If for some reason it's missing, the .exe will offer to install it on first launch via Microsoft's official bootstrapper.
-- **No admin rights.** No Python. No Docker. No Node. No GPU. No `.NET`. No installer.
-- An internet connection is *recommended* (so the entropy engine can reach NIST, USGS, etc.) but not required — Sortilune always falls back to honest local randomness when offline.
+Most tools can fall back to labeled on-device cryptographic randomness when external sources are unavailable. Today, Beacon, strict Decider, and live Symphony behavior report their live-source requirements instead of disguising a fallback.
 
-### Where the archive lives
+## User data
 
-`%APPDATA%\com.sortilune.desktop\archive\`
+Data is stored under:
 
-Open this folder any time in Explorer to see everything Sortilune has saved. Files are plain JSON and Markdown.
+```text
+%APPDATA%\com.sortilune.desktop\
+```
 
----
+The `archive\` folder holds readable JSON, Markdown, and artwork files. Other versioned local files hold Projects, Practices, content packs, annotations, and rebuildable cache data. Replacing or deleting the executable does not remove this directory.
 
-## macOS
+## Update
 
-Build from source (see [Building from Source](Building-from-Source)). A pre-built `.app` bundle is on the roadmap.
+Sortilune has no auto-updater. Close the app, download the new versioned executable, and replace the old one. The local app-data directory remains in place.
 
-When built, the archive lives at:
-`~/Library/Application Support/com.sortilune.desktop/archive/`
+## Remove
 
----
+Delete the downloaded Sortilune executable. To remove saved data as a separate deliberate step, delete `%APPDATA%\com.sortilune.desktop\` after backing up anything you want to keep.
 
-## Linux
+There are no services, scheduled tasks, autostart entries, or registry-based uninstall records created by the portable build.
 
-Build from source (see [Building from Source](Building-from-Source)). Pre-built `.AppImage` and `.deb` are on the roadmap.
+## Other operating systems
 
-Required dev packages on Debian/Ubuntu: `build-essential`, `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `libssl-dev`.
-
-When built, the archive lives at:
-`~/.local/share/com.sortilune.desktop/archive/`
-
----
-
-## First-time setup
-
-There isn't any. The app opens at **The Oracle** with the Cosmic deck selected. Click **Draw**. That's it.
-
-If you want to make sure the entropy sources can be reached from your network:
-
-1. Click the gear icon in the top-right.
-2. Scroll to "Entropy sources".
-3. Click **Test all sources**.
-4. You'll see one row per source with OK / latency / error message. Each row also has an `enable` toggle if you want to opt any source out of the fallback chain.
-
-If everything returns OK in under a few seconds, you're good. If some show ERR (CORS, DNS, firewall), Sortilune will route around them automatically — but you can also explicitly disable them so the engine doesn't waste 3 seconds trying.
-
----
-
-## Updating
-
-This release of Sortilune is `0.1.0`. There is no auto-update. To update: download the new `.exe`, replace the old one. Your archive in `%APPDATA%\com.sortilune.desktop\archive\` is untouched.
-
----
-
-## Uninstalling
-
-Delete `sortilune.exe`.
-
-If you also want to delete the archive: delete `%APPDATA%\com.sortilune.desktop\` (the whole folder).
-
-There is nothing else. No registry entries. No services. No background processes.
+This release is certified only for Windows. Tauri supports other targets, but this project does not currently publish or claim tested macOS or Linux artifacts.

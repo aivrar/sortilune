@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/archive-annotations/v1",
+  "title": "Sortilune archive annotations v1",
+  "type": "object",
+  "required": ["schema", "schema_version", "updated_at", "records", "collections"],
+  "properties": {
+    "schema": { "const": "sortilune.archive-annotations" },
+    "schema_version": { "const": 1 },
+    "updated_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+    "records": {
+      "type": "object",
+      "maxProperties": 25000,
+      "propertyNames": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/annotation" }
+    },
+    "collections": {
+      "type": "object",
+      "maxProperties": 1000,
+      "propertyNames": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/collection" }
+    }
+  },
+  "$defs": {
+    "annotation": {
+      "type": "object",
+      "required": ["tags", "favorite", "hidden", "collections", "updated_at"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "tags": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "favorite": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "collections": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" }
+        },
+        "updated_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" }
+      },
+      "additionalProperties": false
+    },
+    "collection": {
+      "type": "object",
+      "required": ["id", "name", "created_at", "updated_at"],
+      "properties": {
+        "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "created_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+        "updated_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

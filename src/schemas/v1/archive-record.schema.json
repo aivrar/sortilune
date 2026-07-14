@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/archive-record/v1",
+  "title": "ArchiveRecord v1",
+  "type": "object",
+  "required": ["schema", "schema_version", "id", "chamber", "type", "created_at", "summary", "payload", "provenance", "relations", "assets"],
+  "properties": {
+    "schema": { "const": "sortilune.archive-record" },
+    "schema_version": { "const": 1 },
+    "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+    "chamber": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+    "type": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+    "created_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "payload": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" },
+    "provenance": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "https://sortilune.app/schemas/provenance/v1" }
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "https://sortilune.app/schemas/relation/v1" }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "https://sortilune.app/schemas/asset-reference/v1" }
+    },
+    "pack": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id", "version"],
+          "properties": {
+            "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+            "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+            "content_hash": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/sha256" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id", "version", "digest", "item_id", "content_snapshot"],
+          "properties": {
+            "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+            "version": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 64,
+              "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+            },
+            "digest": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/sha256" },
+            "item_id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+            "content_snapshot": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "algorithm": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+        "parameters": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

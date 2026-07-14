@@ -1,11 +1,12 @@
 ### [Sortilune](Home)
 
-**Start here**
+**Start**
 
 - [Installation](Installation)
 - [FAQ](FAQ)
+- [Today](Today)
 
-**The eight chambers**
+**Consult, decide, create**
 
 - [The Oracle](The-Oracle)
 - [The Decider](The-Decider)
@@ -16,14 +17,20 @@
 - [The Beacon](The-Beacon)
 - [The Lottery](The-Lottery)
 
+**Workspace and memory**
+
+- [Projects](Projects)
+- [Practices](Practices)
+- [Content Packs](Content-Packs)
+- [The Archive](The-Archive)
+- [Journal Export](Journal-Export)
+
 **Reference**
 
 - [The Entropy Engine](The-Entropy-Engine)
-- [The Archive](The-Archive)
 - [Building from Source](Building-from-Source)
 
 **External**
 
-- [Repo](https://github.com/aivrar/sortilune)
+- [Repository](https://github.com/aivrar/sortilune)
 - [Releases](https://github.com/aivrar/sortilune/releases)
-- [Author: aivrar](https://github.com/aivrar)

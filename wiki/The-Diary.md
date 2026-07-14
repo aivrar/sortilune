@@ -12,7 +12,7 @@ The Diary is a journal where each day's entry is anchored to a **NIST randomness
 - a **color** (an RGB hue derived from beacon bytes)
 - a **cardinal direction** (N, NE, E, SE, S, SW, W, NW)
 
-You write in Markdown below. The app autosaves to local state and writes a plain `.md` file to your archive when you click **Save to archive**.
+You write in Markdown below. Once a prompt exists, the app debounces writes to both local state and the plain `.md` archive file. **Save to archive** remains available for an immediate explicit write.
 
 ---
 
@@ -24,7 +24,7 @@ A few reasons.
 
 **Honest distance.** The prompt isn't chosen by you, and it isn't chosen by an algorithm designed to engage you. It comes from a physical event at a specific public moment. The Diary is a way to *interrupt yourself.*
 
-**Time-stamping.** Each entry is tied to a real, signed, public moment in time. You don't have to use it that way, but you could.
+**Public-pulse context.** Each generated prompt records the public NIST pulse used as its randomness source. The locally saved date is not a trusted timestamp and does not prove when the entry was written.
 
 ---
 
@@ -61,7 +61,7 @@ The word library is concrete-leaning (60% concrete nouns, 20% abstract, 15% adje
 1. Open the Diary chamber. By default it shows today's date.
 2. If you haven't drawn today's prompt yet, you'll see **"Draw today's prompt"** in the center. Click it.
 3. The five components appear in a panel: question on the left in large type, then a 2×2 grid of word / number / direction / color on the right.
-4. Below, the **Entry** textarea is your writing surface. Markdown is supported. The app autosaves to local state every 1.5 seconds.
+4. Below, the **Entry** textarea is your writing surface. Markdown is supported. The app autosaves locally and to the archive every 1.5 seconds, and flushes before navigation.
 5. Click **Save to archive** to write today's `.md` file.
 
 You can switch to a past date via the date picker in the top-right. Past dates show their existing prompt + entry if any. You can also add a *new* late entry for a past date — but it's stamped `added_on: <today>` in the frontmatter so the historical record stays honest.

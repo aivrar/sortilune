@@ -4,9 +4,9 @@ export const id = 'particles';
 export const label = 'Particle traces';
 export const description = 'Curved bubble-chamber tracks of fictional particles; momenta and decay branches from entropy.';
 
-export function generate(bytes, { width = 1600, height = 1000 } = {}) {
+export function generate(bytes, { width = 1600, height = 1000, palette } = {}) {
   const rng = makeRng(bytes);
-  const accent = deriveAccent(bytes);
+  const accent = deriveAccent(bytes, palette);
   const W = width, H = height;
   const cx = W / 2, cy = H / 2;
   let inner = '';

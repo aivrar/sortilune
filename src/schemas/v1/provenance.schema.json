@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/provenance/v1",
+  "title": "Provenance v1",
+  "type": "object",
+  "required": ["source", "fetched_at", "raw"],
+  "properties": {
+    "source": {
+      "type": "object",
+      "required": ["id", "label", "kind"],
+      "properties": {
+        "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": {
+          "enum": ["public-randomness", "quantum", "atmospheric", "seismic", "weather", "system", "fixture", "imported"]
+        },
+        "url": { "type": "string", "format": "uri", "maxLength": 2048 }
+      },
+      "additionalProperties": false
+    },
+    "fetched_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+    "raw": { "type": "string", "maxLength": 1000000 },
+    "signature": { "type": ["string", "null"], "maxLength": 1000000 },
+    "details": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" }
+  },
+  "additionalProperties": false
+}

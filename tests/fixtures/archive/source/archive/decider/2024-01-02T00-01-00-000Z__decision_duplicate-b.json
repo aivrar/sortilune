@@ -1,0 +1,11 @@
+{
+  "human_summary": "Decision fixture B with a duplicate legacy ID",
+  "type": "decider-decision",
+  "id": "fixture-duplicate-id",
+  "drawn_at": "2024-01-02T00:01:00.000Z",
+  "question": "Which other synthetic path?",
+  "chosen": "B",
+  "chosen_index": 1,
+  "options": ["A", "B"],
+  "provenance": {"source_id": "fixture-v1", "raw": "02"}
+}

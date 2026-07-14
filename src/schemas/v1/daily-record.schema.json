@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/daily-record/v1",
+  "title": "DailyRecord v1",
+  "type": "object",
+  "required": ["schema", "schema_version", "id", "local_date", "time_zone", "utc_offset_minutes", "edition", "created_at", "source", "algorithm", "derivation", "outputs", "verification"],
+  "properties": {
+    "schema": { "const": "sortilune.daily-record" },
+    "schema_version": { "const": 1 },
+    "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+    "local_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "time_zone": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "utc_offset_minutes": { "type": "integer", "minimum": -1440, "maximum": 1440 },
+    "edition": { "type": "integer", "minimum": 1, "maximum": 9999 },
+    "created_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+    "source": { "$ref": "#/$defs/source" },
+    "algorithm": { "$ref": "#/$defs/algorithm" },
+    "derivation": { "$ref": "#/$defs/derivation" },
+    "outputs": { "$ref": "#/$defs/outputs" },
+    "verification": { "$ref": "#/$defs/verification" }
+  },
+  "$defs": {
+    "sha512": { "type": "string", "pattern": "^[0-9a-f]{128}$" },
+    "hexBytes": { "type": "string", "pattern": "^(?:[0-9a-f]{2})+$", "maxLength": 16320 },
+    "fact": {
+      "type": "object",
+      "required": ["status", "code", "detail"],
+      "properties": {
+        "status": { "enum": ["verified", "failed", "unknown", "unsupported"] },
+        "code": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 512 }
+      },
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "required": ["schema", "output_hash", "certificate_digest", "signature", "live_refetch", "adjacent_links"],
+      "properties": {
+        "schema": { "$ref": "#/$defs/fact" },
+        "output_hash": { "$ref": "#/$defs/fact" },
+        "certificate_digest": { "$ref": "#/$defs/fact" },
+        "signature": { "$ref": "#/$defs/fact" },
+        "live_refetch": { "$ref": "#/$defs/fact" },
+        "adjacent_links": { "$ref": "#/$defs/fact" }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["kind", "root_value", "public", "day_start", "day_end"],
+      "properties": {
+        "kind": { "enum": ["nist", "local"] },
+        "root_value": { "$ref": "#/$defs/sha512" },
+        "public": { "const": true },
+        "day_start": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+        "day_end": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+        "nist": {
+          "type": "object",
+          "required": ["request_url", "requested_at", "requested_epoch_ms", "verifier_profile", "pulse", "certificate_pem"],
+          "properties": {
+            "request_url": { "type": "string", "format": "uri", "maxLength": 2048 },
+            "requested_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+            "requested_epoch_ms": { "type": "integer", "minimum": 0, "maximum": 8640000000000000 },
+            "verifier_profile": { "const": "nist-beacon-v2-api-2019" },
+            "pulse": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" },
+            "certificate_pem": { "type": "string", "minLength": 256, "maxLength": 32768 }
+          },
+          "additionalProperties": false
+        },
+        "local": {
+          "type": "object",
+          "required": ["generated_at", "generator"],
+          "properties": {
+            "generated_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+            "generator": { "const": "webcrypto.getrandomvalues" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        { "required": ["nist"], "properties": { "kind": { "const": "nist" }, "nist": {}, "local": false } },
+        { "required": ["local"], "properties": { "kind": { "const": "local" }, "local": {}, "nist": false } }
+      ],
+      "additionalProperties": false
+    },
+    "algorithm": {
+      "type": "object",
+      "required": ["id", "version", "hkdf", "context"],
+      "properties": {
+        "id": { "const": "sortilune.today" },
+        "version": { "const": 1 },
+        "hkdf": { "const": "hkdf-sha-256" },
+        "context": { "type": "string", "minLength": 1, "maxLength": 512 }
+      },
+      "additionalProperties": false
+    },
+    "stream": {
+      "type": "object",
+      "required": ["id", "info", "bytes"],
+      "properties": {
+        "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+        "info": { "type": "string", "pattern": "^sortilune/today/v1/", "maxLength": 96 },
+        "bytes": { "$ref": "#/$defs/hexBytes" }
+      },
+      "additionalProperties": false
+    },
+    "derivation": {
+      "type": "object",
+      "required": ["salt", "streams"],
+      "properties": {
+        "salt": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "streams": { "type": "array", "minItems": 9, "maxItems": 9, "items": { "$ref": "#/$defs/stream" } }
+      },
+      "additionalProperties": false
+    },
+    "outputs": {
+      "type": "object",
+      "required": ["oracle", "constraint", "diary", "canvas", "symphony"],
+      "properties": {
+        "oracle": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" },
+        "constraint": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" },
+        "diary": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" },
+        "canvas": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" },
+        "symphony": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

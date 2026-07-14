@@ -1,10 +1,10 @@
 /**
- * System fallback: crypto.getRandomValues().
+ * On-device source: crypto.getRandomValues().
  * Honestly labeled. Only used when every external source has failed.
  */
 
 export const id = 'system';
-export const displayName = 'Local system randomness';
+export const displayName = 'On-device randomness';
 export const flavor = 'system';
 
 export async function fetchRaw(byteCount) {
@@ -19,5 +19,5 @@ export async function fetchRaw(byteCount) {
 }
 
 export function describe(_extra) {
-  return 'Local system randomness (no external source reachable). Honest local PRNG; not a public-provenance source.';
+  return 'On-device cryptographic randomness from WebView2 (crypto.getRandomValues). No network request; not a public-provenance source.';
 }

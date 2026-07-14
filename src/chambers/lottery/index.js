@@ -30,21 +30,34 @@ let _activeMod = null;
 let _activeRoot = null;
 let _ceremony = 'ritual';
 let _recent = [];
+let _pickerRequest = 0;
 
 export async function mount(rootEl, ctx) {
   _ctx = ctx;
-  _recent = []; // chamber-scoped, per-session
+  document.addEventListener('lottery-item-saved', markRecentSaved);
   renderChrome(rootEl);
   await loadPicker(_activePicker);
 }
 
 export async function unmount() {
+  _pickerRequest++;
+  document.removeEventListener('lottery-item-saved', markRecentSaved);
   if (_activeMod?.unmount) {
     try { _activeMod.unmount(); } catch (e) { console.error(e); }
   }
   _activeMod = null;
   _activeRoot = null;
   _ctx = null;
+}
+
+function markRecentSaved(event) {
+  const drawnAt = event.detail?.drawnAt;
+  const item = _recent.find((entry) => entry.at === drawnAt);
+  if (item) {
+    item.saved = true;
+    item.path = event.detail?.path || null;
+    refreshRecent();
+  }
 }
 
 function renderChrome(rootEl) {
@@ -106,7 +119,7 @@ function refreshRecent() {
   const root = document.getElementById('lottery-recent-root');
   if (!root) return;
   clear(root);
-  root.appendChild(buildRecent(_recent, () => {}));
+  root.appendChild(buildRecent(_recent));
 }
 
 function pushRecent(item) {
@@ -115,6 +128,8 @@ function pushRecent(item) {
 }
 
 async function loadPicker(id) {
+  if (!LOADERS[id]) return;
+  const requestId = ++_pickerRequest;
   if (_activeMod?.unmount) {
     try { _activeMod.unmount(); } catch (e) { console.error(e); }
     _activeMod = null;
@@ -126,10 +141,16 @@ async function loadPicker(id) {
   _activeRoot.appendChild(h('div', { class: 'loading-line' }));
   try {
     const mod = await LOADERS[id]();
+    if (requestId !== _pickerRequest || !_activeRoot || !_ctx) return;
     _activeMod = mod;
     clear(_activeRoot);
-    await mod.mount(_activeRoot, _ctx, { ceremony: _ceremony, onPushRecent: pushRecent });
+    await mod.mount(_activeRoot, _ctx, {
+      ceremony: _ceremony,
+      onPushRecent: pushRecent,
+      presets: _ctx.content.lotteryPresets(id),
+    });
   } catch (e) {
+    if (requestId !== _pickerRequest || !_activeRoot) return;
     clear(_activeRoot);
     _activeRoot.appendChild(h('div', { class: 'panel', style: { color: 'var(--danger)' } }, [
       `Failed to load picker '${id}': ${e.message || e}`,

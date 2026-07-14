@@ -1,9 +1,12 @@
 // One-off: simplify the Natural Earth 110m land GeoJSON into a compact
 // list-of-rings array for inlining in the Symphony planet display.
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const input = 'E:/Sortilune/src/chambers/symphony/_world-land.json';
-const output = 'E:/Sortilune/src/chambers/symphony/_land.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const input = path.join(root, 'src', 'chambers', 'symphony', '_world-land.json');
+const output = path.join(root, 'src', 'chambers', 'symphony', '_land.js');
 const TOL = 0.5; // degrees — coarse enough to drop most jagged coast points, fine enough to keep peninsulas
 
 function distSq(p, a, b) {
@@ -42,7 +45,7 @@ function ringArea(ring) {
   return Math.abs(a / 2);
 }
 
-const raw = fs.readFileSync(input, 'utf8').replace(/^﻿/, '');
+const raw = fs.readFileSync(input, 'utf8').replace(/^\uFEFF/, '');
 const data = JSON.parse(raw);
 const rings = [];
 let total = 0;

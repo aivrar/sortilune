@@ -4,9 +4,9 @@ export const id = 'lissajous';
 export const label = 'Lissajous';
 export const description = 'A family of phase-locked curves; parameters drawn from entropy.';
 
-export function generate(bytes, { width = 1600, height = 1000 } = {}) {
+export function generate(bytes, { width = 1600, height = 1000, palette } = {}) {
   const rng = makeRng(bytes);
-  const accent = deriveAccent(bytes);
+  const accent = deriveAccent(bytes, palette);
   const W = width, H = height;
   const cx = W / 2, cy = H / 2;
   const r = Math.min(W, H) * 0.4;

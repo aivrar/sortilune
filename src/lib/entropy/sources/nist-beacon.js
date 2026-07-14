@@ -13,8 +13,8 @@ export const flavor = 'beacon';
 
 const LAST_PULSE_URL = 'https://beacon.nist.gov/beacon/2.0/pulse/last';
 
-export async function fetchRaw(byteCount) {
-  const data = await fetchJSON(LAST_PULSE_URL);
+export async function fetchRaw(byteCount, { signal } = {}) {
+  const data = await fetchJSON(LAST_PULSE_URL, { signal });
   const pulse = data?.pulse;
   if (!pulse || !pulse.outputValue) {
     throw new Error('NIST Beacon: missing pulse.outputValue in response');

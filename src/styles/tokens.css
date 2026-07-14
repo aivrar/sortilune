@@ -1,128 +1,210 @@
-/* Sortilune design tokens.
- * Three themes, applied via [data-theme] on <html>.
- * All chamber CSS reads from these — never hardcode hex.
+/*
+ * Sortilune token architecture
+ * 1. Foundation: type, spacing, shape, timing, and layout.
+ * 2. Theme: raw palette/effect values for each appearance.
+ * 3. Semantic: stable component-facing names mapped to the active theme.
+ * 4. Chamber: scoped identity values mapped by the active destination.
  */
 
-:root,
-[data-theme='cosmic-dark'] {
-  /* Surfaces */
-  --bg: #0a0e14;
-  --surface: #141923;
-  --surface-raised: #1a2030;
-  --border: #1f2630;
-  --border-strong: #2a3342;
-
-  /* Ink */
-  --text-primary: #e8ecf1;
-  --text-secondary: #8b94a3;
-  --text-faint: #5a6373;
-
-  /* Accents */
-  --accent: #d4a574;       /* sodium-vapor amber */
-  --accent-soft: rgba(212, 165, 116, 0.16);
-  --highlight: #7fb3d5;    /* starlight blue */
-  --highlight-soft: rgba(127, 179, 213, 0.14);
-  --danger: #c97171;
-  --success: #8db58a;
-
-  /* Effects */
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.02), 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 30px rgba(0, 0, 0, 0.55);
-  --inset-1: inset 0 0 0 1px var(--border);
-
-  /* Type scale */
+:root {
+  /* Foundation · typography (12px caption and 14px body floors) */
   --font-sans: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  --size-xs: 0.75rem;
+  --size-sm: 0.75rem;
+  --size-base: 0.875rem;
+  --size-md: 0.9375rem;
+  --size-lg: 1.125rem;
+  --size-xl: 1.375rem;
+  --size-2xl: 1.75rem;
+  --size-3xl: 2.375rem;
+  --size-4xl: 3.5rem;
 
-  --size-xs: 11px;
-  --size-sm: 12px;
-  --size-base: 14px;
-  --size-md: 15px;
-  --size-lg: 18px;
-  --size-xl: 22px;
-  --size-2xl: 28px;
-  --size-3xl: 38px;
-  --size-4xl: 56px;
-
-  /* Spacing scale */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-
-  /* Radii */
+  /* Foundation · the primary 8/12/16/24/32 relationship */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
   --radius-1: 3px;
   --radius-2: 6px;
   --radius-3: 10px;
   --radius-4: 16px;
-
-  /* Easing & timing — slow, deliberate */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-reveal: cubic-bezier(0.65, 0, 0.35, 1);
-  --t-fast: 180ms;
-  --t-base: 320ms;
-  --t-slow: 800ms;
-  --t-reveal: 1200ms;
-
-  /* Layout */
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 800ms;
+  --duration-reveal: 900ms;
+  --t-fast: var(--duration-fast);
+  --t-base: var(--duration-base);
+  --t-slow: var(--duration-slow);
+  --t-reveal: var(--duration-reveal);
   --content-max: 960px;
-  --topbar-h: 56px;
+  --rail-expanded: 248px;
+  --rail-compact: 72px;
+  --page-header-h: 64px;
+
+  /* Semantic layer; theme values remain swappable below. */
+  --bg: var(--theme-bg);
+  --surface: var(--theme-surface);
+  --surface-raised: var(--theme-surface-raised);
+  --border: var(--theme-border);
+  --border-strong: var(--theme-border-strong);
+  --text-primary: var(--theme-text-primary);
+  --text-secondary: var(--theme-text-secondary);
+  --text-faint: var(--theme-text-faint);
+  --accent: var(--theme-accent);
+  --accent-soft: var(--theme-accent-soft);
+  --highlight: var(--theme-highlight);
+  --highlight-soft: var(--theme-highlight-soft);
+  --danger: var(--theme-danger);
+  --success: var(--theme-success);
+  --shadow-1: var(--theme-shadow-1);
+  --shadow-2: var(--theme-shadow-2);
+  --inset-1: inset 0 0 0 1px var(--border);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 5px var(--highlight);
+
+  /* Chamber layer; amber remains the application identity. */
+  --chamber-accent: var(--accent);
+  --chamber-accent-soft: var(--accent-soft);
+  --chamber-line-style: solid;
+  --chamber-motif-opacity: 0.12;
+}
+
+[data-theme='cosmic-dark'] {
+  --theme-bg: #0a0e14;
+  --theme-surface: #141923;
+  --theme-surface-raised: #1a2030;
+  --theme-border: #27303d;
+  --theme-border-strong: #3a4658;
+  --theme-text-primary: #e8ecf1;
+  --theme-text-secondary: #a3adbb;
+  --theme-text-faint: #929dac;
+  --theme-accent: #d4a574;
+  --theme-accent-soft: rgba(212, 165, 116, 0.16);
+  --theme-highlight: #8fc6e8;
+  --theme-highlight-soft: rgba(143, 198, 232, 0.16);
+  --theme-danger: #e08a8a;
+  --theme-success: #9ac696;
+  --theme-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 8px rgba(0, 0, 0, 0.34);
+  --theme-shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 32px rgba(0, 0, 0, 0.48);
 }
 
 [data-theme='cosmic-light'] {
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --surface-raised: #fbfaf6;
-  --border: #e3dfd4;
-  --border-strong: #c8c2b3;
-
-  --text-primary: #1a1d24;
-  --text-secondary: #555c69;
-  --text-faint: #8a909b;
-
-  --accent: #b6863f;
-  --accent-soft: rgba(182, 134, 63, 0.12);
-  --highlight: #3c7aa3;
-  --highlight-soft: rgba(60, 122, 163, 0.10);
-  --danger: #a44545;
-  --success: #5b8055;
-
-  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-2: 0 1px 0 rgba(0, 0, 0, 0.03), 0 8px 30px rgba(0, 0, 0, 0.08);
+  --theme-bg: #f7f5f0;
+  --theme-surface: #ffffff;
+  --theme-surface-raised: #fbfaf6;
+  --theme-border: #d8d3c7;
+  --theme-border-strong: #aaa392;
+  --theme-text-primary: #1a1d24;
+  --theme-text-secondary: #4e5663;
+  --theme-text-faint: #5f6774;
+  --theme-accent: #9b6c28;
+  --theme-accent-soft: rgba(155, 108, 40, 0.13);
+  --theme-highlight: #286f9d;
+  --theme-highlight-soft: rgba(40, 111, 157, 0.12);
+  --theme-danger: #963b3b;
+  --theme-success: #4c7547;
+  --theme-shadow-1: 0 1px 0 rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --theme-shadow-2: 0 1px 0 rgba(0, 0, 0, 0.03), 0 10px 30px rgba(0, 0, 0, 0.10);
 }
 
 [data-theme='high-contrast'] {
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --surface-raised: #141414;
-  --border: #ffffff;
-  --border-strong: #ffffff;
-
-  --text-primary: #ffffff;
-  --text-secondary: #d6d6d6;
-  --text-faint: #a0a0a0;
-
-  --accent: #ff8a1a;
-  --accent-soft: rgba(255, 138, 26, 0.20);
-  --highlight: #ffffff;
-  --highlight-soft: rgba(255, 255, 255, 0.10);
-  --danger: #ff4d4d;
-  --success: #4dff88;
-
-  --shadow-1: 0 0 0 1px #ffffff;
-  --shadow-2: 0 0 0 2px #ffffff;
+  --theme-bg: #000000;
+  --theme-surface: #080808;
+  --theme-surface-raised: #141414;
+  --theme-border: #ffffff;
+  --theme-border-strong: #ffffff;
+  --theme-text-primary: #ffffff;
+  --theme-text-secondary: #e4e4e4;
+  --theme-text-faint: #c2c2c2;
+  --theme-accent: #ff9d3d;
+  --theme-accent-soft: rgba(255, 157, 61, 0.24);
+  --theme-highlight: #ffffff;
+  --theme-highlight-soft: rgba(255, 255, 255, 0.14);
+  --theme-danger: #ff6b6b;
+  --theme-success: #65ff9a;
+  --theme-shadow-1: 0 0 0 1px #ffffff;
+  --theme-shadow-2: 0 0 0 2px #ffffff;
 }
 
+/* Chamber identity combines hue with line, rhythm, and motif treatment. */
+[data-chamber='oracle'] { --chamber-accent: #b8a0e8; --chamber-accent-soft: rgba(184, 160, 232, 0.15); --chamber-line-style: double; }
+[data-chamber='constraint'] { --chamber-accent: #ddbd73; --chamber-accent-soft: rgba(221, 189, 115, 0.15); --chamber-line-style: dashed; }
+[data-chamber='decider'] { --chamber-accent: #7fbad1; --chamber-accent-soft: rgba(127, 186, 209, 0.15); --chamber-line-style: solid; }
+[data-chamber='lottery'] { --chamber-accent: #d6a875; --chamber-accent-soft: rgba(214, 168, 117, 0.15); --chamber-line-style: dotted; }
+[data-chamber='diary'] { --chamber-accent: #b7a27d; --chamber-accent-soft: rgba(183, 162, 125, 0.15); --chamber-line-style: solid; }
+[data-chamber='canvas'] { --chamber-accent: #9e9bdb; --chamber-accent-soft: rgba(158, 155, 219, 0.15); --chamber-line-style: double; }
+[data-chamber='symphony'] { --chamber-accent: #78b9a5; --chamber-accent-soft: rgba(120, 185, 165, 0.15); --chamber-line-style: dashed; }
+[data-chamber='beacon'] { --chamber-accent: #80b8dc; --chamber-accent-soft: rgba(128, 184, 220, 0.15); --chamber-line-style: dotted; }
+[data-chamber='today'] { --chamber-accent: #d4a574; --chamber-accent-soft: rgba(212, 165, 116, 0.16); --chamber-line-style: solid; }
+
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not([data-motion='allow']) {
     --t-fast: 0ms;
     --t-base: 0ms;
     --t-slow: 0ms;
     --t-reveal: 0ms;
+  }
+  :root:not([data-motion='allow']) *,
+  :root:not([data-motion='allow']) *::before,
+  :root:not([data-motion='allow']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion='reduce'] {
+  --t-fast: 0ms;
+  --t-base: 0ms;
+  --t-slow: 0ms;
+  --t-reveal: 0ms;
+}
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --chamber-motif-opacity: 0; }
+  .app-rail, .page-header, .dialog-overlay { backdrop-filter: none !important; }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: var(--text-primary);
+    --border-strong: var(--text-primary);
+    --text-faint: var(--text-secondary);
+    --chamber-motif-opacity: 0.18;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-raised: Canvas;
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-faint: CanvasText;
+    --accent: Highlight;
+    --chamber-accent: Highlight;
+    --highlight: Highlight;
+    --danger: Mark;
+    --success: CanvasText;
+    --shadow-1: none;
+    --shadow-2: none;
+    --focus-ring: 0 0 0 3px Highlight;
   }
 }

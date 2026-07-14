@@ -4,9 +4,9 @@ export const id = 'voronoi';
 export const label = 'Voronoi cells';
 export const description = 'A cosmic-web tessellation derived from N seed points.';
 
-export function generate(bytes, { width = 1600, height = 1000 } = {}) {
+export function generate(bytes, { width = 1600, height = 1000, palette } = {}) {
   const rng = makeRng(bytes);
-  const accent = deriveAccent(bytes);
+  const accent = deriveAccent(bytes, palette);
   const W = width, H = height;
   const n = 50 + rng.int(0, 70);
   const seeds = [];

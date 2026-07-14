@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-write-pack-content"
+description = "Enables the write_pack_content command without any pre-configured scope."
+commands.allow = ["write_pack_content"]
+
+[[permission]]
+identifier = "deny-write-pack-content"
+description = "Denies the write_pack_content command without any pre-configured scope."
+commands.deny = ["write_pack_content"]

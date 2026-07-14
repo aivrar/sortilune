@@ -11,10 +11,17 @@
 
 import { h, svg, clear } from '../../lib/dom.js';
 import { CHAMBER_BY_ID } from '../manifest.js';
-import { fileSafeISO, humanDate, shortHash, hexToBytes } from '../../lib/format.js';
+import { hexToBytes, bytesToHex } from '../../lib/format.js';
 import { sha256Hex } from '../../lib/hash.js';
 import { buildProvenance, toast } from '../lottery/_shared.js';
 import { makeIllustration } from './illustration.js';
+import { selectSpreadIndices, spreadSelectionByteCount } from './selection.js';
+import { ActionBar, Dialog, ResultStage } from '../../ui/primitives.js';
+import {
+  dailyDerivedProvenance,
+  readDailyRouteContext,
+  relationsFromDailyRoute,
+} from '../../features/today/route-context.js';
 
 const meta = CHAMBER_BY_ID['oracle'];
 export const id = 'oracle';
@@ -22,51 +29,13 @@ export const displayName = meta.displayName;
 export const tagline = meta.tagline;
 export const icon = meta.icon;
 
-const DECKS = [
-  {
-    id: 'tarot',
-    label: 'Tarot',
-    count: 78,
-    hint: '78 cards · Major + Minor Arcana',
-    origin: 'Rider–Waite tradition',
-    blurb:
-      'The classic 78-card divination deck. 22 Major Arcana for life’s larger movements, plus four suits (Wands, Cups, Swords, Pentacles) of 14 Minor Arcana each — daily currents, choices, and pressures.',
-  },
-  {
-    id: 'i-ching',
-    label: 'I-Ching',
-    count: 64,
-    hint: '64 hexagrams',
-    origin: 'Wilhelm / Baynes tradition',
-    blurb:
-      'The Chinese Book of Changes. Sixty-four hexagrams — each a stack of six broken or unbroken lines — whose patterns describe the character of a moment. Contemplative, archaic, exact.',
-  },
-  {
-    id: 'runes',
-    label: 'Runes',
-    count: 24,
-    hint: '24 runes · Elder Futhark',
-    origin: 'Germanic Iron Age tradition',
-    blurb:
-      'The Elder Futhark — 24 carved symbols from pre-Christian Germanic culture. Each rune names something material or communal: cattle, journey, ice, hall, gift, the ancestral land.',
-  },
-  {
-    id: 'cosmic',
-    label: 'Cosmic',
-    count: 36,
-    hint: '36 original cards',
-    origin: 'Original to Sortilune',
-    blurb:
-      'An original deck of 36 cards designed for Sortilune. Each card names a concept drawn from astronomy and philosophy — Stillness, Threshold, Penumbra, Catenary, Inflection — across six categories of mind and matter.',
-  },
-];
-
 const SPREADS = {
   single: { label: 'One card',     positions: ['Draw'] },
   three:  { label: 'Three cards',  positions: ['Past', 'Present', 'Future'] },
 };
 
 let _ctx = null;
+let _dailyDraw = false;
 let _deck = 'cosmic';
 let _spread = 'single';
 let _customPositions = ['', '', ''];
@@ -75,26 +44,99 @@ let _drawing = false;
 let _drawingStatus = '';
 let _lastDraw = null;
 let _reflection = '';
+let _revealTimer = null;
+let _illustrationDialog = null;
 let _deckCache = {};
+let _decks = [];
+let _root = null;
+let _unsubscribeContent = null;
+let _route = null;
 
-export async function mount(rootEl, ctx) {
+export async function mount(rootEl, ctx, route) {
   _ctx = ctx;
+  _root = rootEl;
+  _route = route;
+  _decks = ctx.content.oracleDecks();
+  _unsubscribeContent?.();
+  _unsubscribeContent = ctx.content.subscribe(() => {
+    _deckCache = {};
+    _decks = ctx.content.oracleDecks();
+    if (!_decks.some((deck) => deck.id === _deck)) _deck = 'cosmic';
+    if (_ctx === ctx && _root) render(_root);
+  });
   const s = ctx.state?.get?.();
   if (s?.lastUsedDeck) _deck = s.lastUsedDeck;
-  // Preload the chosen deck so the first draw feels instant.
-  loadDeck(_deck).catch(() => {});
+  if (!_decks.some((deck) => deck.id === _deck)) _deck = 'cosmic';
+  const hydrated = await hydrateDailyDraw(route);
+  if (!hydrated) {
+    if (_dailyDraw) {
+      _dailyDraw = false;
+      _lastDraw = null;
+      _reflection = '';
+    }
+    // Preload the chosen deck so the first draw feels instant.
+    loadDeck(_deck).catch(() => {});
+  }
   render(rootEl);
 }
 
 export function unmount() {
+  if (_revealTimer) {
+    clearTimeout(_revealTimer);
+    _revealTimer = null;
+  }
+  _illustrationDialog?.close();
+  _illustrationDialog = null;
+  _unsubscribeContent?.();
+  _unsubscribeContent = null;
+  _root = null;
+  _route = null;
   _ctx = null;
+}
+
+async function hydrateDailyDraw(route) {
+  const daily = readDailyRouteContext(route);
+  if (!daily || daily.params.daily_stream !== 'oracle') return false;
+  const index = Number(daily.params.daily_card_index);
+  const raw = daily.params.daily_seed || '';
+  if (!Number.isSafeInteger(index) || !/^[0-9a-f]{128}$/.test(raw)) {
+    throw new TypeError('Today Oracle handoff is invalid');
+  }
+  const deck = await loadDeck('cosmic');
+  if (index < 0 || index >= deck.length) throw new RangeError('Today Oracle card is outside the built-in deck');
+  const provenance = dailyDerivedProvenance(route, raw, 'Oracle card and illustration');
+  if (!provenance) throw new TypeError('Today Oracle provenance is incomplete');
+  const card = deck[index];
+  const bytes = hexToBytes(raw);
+  _deck = 'cosmic';
+  _spread = 'single';
+  _useCustom = false;
+  _reflection = '';
+  _dailyDraw = true;
+  _lastDraw = {
+    deckId: 'cosmic',
+    spread: 'single',
+    positions: ['Daily signal'],
+    cards: [{
+      position: 'Daily signal',
+      card,
+      provenance,
+      illustration: makeIllustration({ rawBytes: bytes, deck: 'cosmic', card, size: 380 }),
+      raw_hex: raw,
+    }],
+    drawn_at: provenance.fetched_at,
+    id: (await sha256Hex(`${raw}:cosmic:${index}`)).slice(0, 12),
+    archive_relations: relationsFromDailyRoute(route),
+  };
+  return true;
 }
 
 async function loadDeck(deckId) {
   if (_deckCache[deckId]) return _deckCache[deckId];
   try {
-    const mod = await import(`./decks/${deckId}.json`);
-    const arr = mod.default || mod;
+    const definition = _decks.find((deck) => deck.id === deckId);
+    if (!definition) throw new RangeError(`unknown deck: ${deckId}`);
+    const arr = await definition.load();
     _deckCache[deckId] = arr;
     return arr;
   } catch (e) {
@@ -105,7 +147,7 @@ async function loadDeck(deckId) {
 
 function render(rootEl) {
   clear(rootEl);
-  const frame = h('div', { class: 'chamber-frame full-bleed reveal' }, [
+  const frame = h('div', { class: `chamber-frame full-bleed reveal${_lastDraw ? ' oracle-has-result' : ''}` }, [
     h('div', { class: 'oracle-header' }, [
       h('div', null, [
         h('div', { class: 'chamber-id' }, ['Chamber · 01/08']),
@@ -118,10 +160,10 @@ function render(rootEl) {
       ]),
     ]),
 
-    h('section', { class: 'oracle-config-bar' }, [
+    !_lastDraw ? h('section', { class: 'oracle-config-bar' }, [
       buildDeckRow(rootEl),
       buildSpreadRow(rootEl),
-    ]),
+    ]) : null,
 
     !_lastDraw ? buildStage(rootEl) : null,
     _lastDraw ? buildResult(rootEl) : null,
@@ -133,7 +175,7 @@ function buildDeckRow(rootEl) {
   return h('div', { class: 'oracle-row' }, [
     h('span', { class: 'oracle-row-label' }, ['Deck']),
     h('div', { class: 'oracle-deck-pills' },
-      DECKS.map((d) => h('button', {
+      _decks.map((d) => h('button', {
         class: 'oracle-deck-pill',
         'aria-current': d.id === _deck ? 'true' : 'false',
         title: d.hint,
@@ -170,14 +212,17 @@ function buildSpreadRow(rootEl) {
           type: 'text', class: 'input', placeholder: 'Position names, comma separated (e.g. body, mind, spirit)',
           style: { marginLeft: '12px', flex: '1' },
           value: _customPositions.join(', '),
-          oninput: (e) => { _customPositions = e.target.value.split(',').map((s) => s.trim()).filter(Boolean); },
+          oninput: (e) => {
+            _customPositions = e.target.value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 12);
+          },
         })
       : null,
   ]);
 }
 
 function buildStage(rootEl) {
-  const deck = DECKS.find((d) => d.id === _deck) || DECKS[0];
+  const deck = _decks.find((d) => d.id === _deck) || _decks[0];
+  if (!deck) return h('div', { class: 'panel' }, ['No Oracle decks are available.']);
   const positionCount = _useCustom
     ? Math.max(1, _customPositions.length || 1)
     : SPREADS[_spread].positions.length;
@@ -191,7 +236,7 @@ function buildStage(rootEl) {
       h('p', { class: 'oracle-deck-blurb-text' }, [deck.blurb]),
     ]),
     h('div', { class: 'oracle-card-backs' },
-      Array.from({ length: positionCount }, (_, i) => cardBack(_drawing, _deck))
+      Array.from({ length: positionCount }, () => cardBack(_drawing, _deck))
     ),
     h('div', { class: 'oracle-stage-action' }, [
       _drawing
@@ -276,10 +321,20 @@ const DECK_MOTIFS = {
 };
 
 function buildResult(rootEl) {
-  return h('section', { class: 'oracle-result' }, [
-    h('div', { class: 'row center', style: { gap: '12px', marginBottom: '16px' } }, [
-      h('button', { class: 'btn', onclick: () => { _lastDraw = null; _reflection = ''; render(rootEl); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50); } }, ['← Back to deck']),
-      h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Draw again']),
+  const deck = _decks.find((candidate) => candidate.id === _lastDraw.deckId);
+  return ResultStage({
+    className: 'oracle-result',
+    label: 'Oracle draw result',
+    status: 'result',
+    children: [
+    h('div', { class: 'oracle-result-summary spread' }, [
+      h('div', null, [
+        h('div', { class: 'label' }, ['Draw complete']),
+        h('div', { class: 'small muted' }, [
+          `${deck?.label ?? _lastDraw.deckId} · ${_lastDraw.cards.length} ${_lastDraw.cards.length === 1 ? 'card' : 'cards'}`,
+        ]),
+      ]),
+      h('span', { class: 'badge' }, ['Result']),
     ]),
     ..._lastDraw.cards.map((c) => buildCardPanel(c)),
     h('section', { class: 'oracle-reflection panel-flush' }, [
@@ -291,18 +346,38 @@ function buildResult(rootEl) {
         value: _reflection,
       }),
     ]),
-    h('div', { class: 'row center', style: { gap: '12px', marginTop: '20px', marginBottom: '40px' } }, [
-      h('button', { class: 'btn btn-primary', onclick: () => save() }, ['Save to archive']),
-      h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Draw again']),
-    ]),
-  ]);
+    ActionBar({
+      label: 'Oracle result actions',
+      primary: [h('button', { class: 'btn btn-primary', onclick: () => save() }, ['Save'])],
+      secondary: [
+        h('button', { class: 'btn', onclick: () => doDraw(rootEl) }, ['Repeat']),
+        h('button', {
+          class: 'btn btn-ghost',
+          onclick: () => {
+            _lastDraw = null;
+            _reflection = '';
+            render(rootEl);
+            setTimeout(() => document.querySelector('.oracle-config-bar')?.scrollIntoView({ block: 'start' }), 50);
+          },
+        }, ['Back']),
+      ],
+    }),
+  ] });
 }
 
 function buildCardPanel(c) {
   return h('article', { class: 'oracle-card panel reveal' }, [
     h('div', { class: 'oracle-card-position small muted' }, [c.position]),
     h('div', { class: 'oracle-card-body' }, [
-      h('div', { class: 'oracle-card-art' }, [svg(c.illustration)]),
+      h('button', {
+        class: 'oracle-card-art',
+        type: 'button',
+        'aria-label': `Enlarge illustration for ${cardName(c.card, _lastDraw.deckId)}`,
+        onclick: () => openIllustration(c),
+      }, [
+        svg(c.illustration),
+        h('span', { class: 'oracle-art-expand', 'aria-hidden': 'true' }, ['Enlarge']),
+      ]),
       h('div', { class: 'oracle-card-info' }, [
         h('h2', { class: 'oracle-card-name' }, [cardName(c.card, _lastDraw.deckId)]),
         c.card.keywords ? h('div', { class: 'oracle-card-keywords' }, c.card.keywords.map((k) => h('span', { class: 'badge' }, [k]))) : null,
@@ -311,6 +386,25 @@ function buildCardPanel(c) {
       h('div', { class: 'oracle-card-provenance' }, [buildProvenance(c.provenance)]),
     ]),
   ]);
+}
+
+function openIllustration(drawCard) {
+  const name = cardName(drawCard.card, _lastDraw?.deckId);
+  _illustrationDialog?.close();
+  const dialog = Dialog({
+    title: `${name} illustration`,
+    className: 'oracle-art-dialog',
+    closeLabel: 'Close enlarged illustration',
+    content: [h('figure', { class: 'oracle-art-focus' }, [
+      svg(drawCard.illustration),
+      h('figcaption', null, [name]),
+    ])],
+    onClose: () => {
+      if (_illustrationDialog === dialog) _illustrationDialog = null;
+    },
+  });
+  _illustrationDialog = dialog;
+  dialog.open();
 }
 
 function cardName(card, deckId) {
@@ -322,7 +416,7 @@ function cardMeaning(card, deckId) {
   if (deckId === 'i-ching') return card.meaning;
   if (deckId === 'runes') return card.meaning;
   if (deckId === 'cosmic') return card.description;
-  return card.meaning || '';
+  return card.meaning || card.description || '';
 }
 
 async function doDraw(rootEl) {
@@ -354,33 +448,42 @@ async function doDraw(rootEl) {
     : SPREADS[_spread].positions;
 
   const cards = [];
-  const drawnIndices = new Set();
   try {
+    const deckIndices = Array.from({ length: deck.length }, (_, index) => index);
+    const selectionByteCount = spreadSelectionByteCount(deckIndices.length);
+    const illustrationByteCount = positions.length * 64;
+    _drawingStatus = 'querying entropy source for the complete spread…';
+    render(rootEl);
+    const result = await _ctx.entropy.request({
+      kind: 'bytes',
+      count: selectionByteCount + illustrationByteCount,
+      source: 'preferred',
+    });
+    const rawBytes = hexToBytes(result.provenance.raw);
+    const selectedIndices = selectSpreadIndices(rawBytes, deckIndices.length, positions.length);
     for (let i = 0; i < positions.length; i++) {
-      _drawingStatus = `${positions[i]}: querying entropy source…`;
-      render(rootEl);
-      let pickIdx;
-      let attempts = 0;
-      let result;
-      while (true) {
-        attempts++;
-        result = await _ctx.entropy.request({ kind: 'integer', range: [0, deck.length - 1], source: 'preferred' });
-        pickIdx = result.value;
-        if (!drawnIndices.has(pickIdx) || attempts > 20) break;
-      }
-      drawnIndices.add(pickIdx);
+      _drawingStatus = `${positions[i]}: composing illustration…`;
+      const pickIdx = selectedIndices[i];
       const card = deck[pickIdx];
-      const rawBytes = hexToBytes(result.provenance.raw);
-      const illustration = makeIllustration({ rawBytes, deck: _deck, card, size: 380 });
+      const artStart = selectionByteCount + i * 64;
+      const artBytes = rawBytes.subarray(artStart, artStart + 64);
+      const illustration = makeIllustration({ rawBytes: artBytes, deck: _deck, card, size: 380 });
       cards.push({
         position: positions[i],
         card,
         provenance: result.provenance,
         illustration,
-        raw_hex: result.provenance.raw,
+        raw_hex: bytesToHex(artBytes),
       });
     }
-    const drawId = (await sha256Hex(JSON.stringify(cards.map((c) => c.raw_hex)))).slice(0, 12);
+    const drawId = (await sha256Hex(result.provenance.raw)).slice(0, 12);
+    const definition = _decks.find((candidate) => candidate.id === _deck);
+    const packReference = definition?.source.type === 'pack'
+      ? _ctx.content.reference(definition.source, cards.length === 1 ? String(cards[0].card.id) : 'spread', {
+          deck: definition.label,
+          cards: cards.map((entry) => entry.card),
+        })
+      : undefined;
     _lastDraw = {
       deckId: _deck,
       spread: _useCustom ? 'custom' : _spread,
@@ -388,16 +491,20 @@ async function doDraw(rootEl) {
       cards,
       drawn_at: new Date().toISOString(),
       id: drawId,
+      ...(packReference ? { pack_reference: packReference } : {}),
     };
   } catch (e) {
-    toast(`Draw failed: ${e.message || e}`, 'danger');
+    if (_ctx) toast(`Draw failed: ${e.message || e}`, 'danger');
     console.error('oracle draw failed', e);
   }
   _drawing = false;
   _drawingStatus = '';
+  if (!_ctx) return;
   render(rootEl);
   // Smooth-scroll the first card panel into view so the reveal is obvious.
-  setTimeout(() => {
+  _revealTimer = setTimeout(() => {
+    _revealTimer = null;
+    if (!_ctx) return;
     const first = document.querySelector('.oracle-result .oracle-card');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 80);
@@ -405,17 +512,33 @@ async function doDraw(rootEl) {
 
 async function save() {
   if (!_ctx?.archive || !_lastDraw) return;
-  const stamp = fileSafeISO(new Date(_lastDraw.drawn_at));
-  const rel = `archive/oracle/${stamp}__draw_${_lastDraw.id}.json`;
-  const body = {
-    human_summary: `Oracle (${_lastDraw.deckId}) draw: ${_lastDraw.cards.map((c) => `${c.position}=${cardName(c.card, _lastDraw.deckId)}`).join('; ')}`,
-    type: 'oracle-draw',
-    ..._lastDraw,
-    reflection: _reflection,
-  };
   try {
-    await _ctx.archive.writeJSON(rel, body);
-    toast(`Saved → ${rel}`, 'success');
+    const summary = `Oracle (${_lastDraw.deckId}) draw: ${_lastDraw.cards.map((c) => `${c.position}=${cardName(c.card, _lastDraw.deckId)}`).join('; ')}`;
+    const provenance = _lastDraw.cards.map((card) => card.provenance);
+    const { archive_relations: archiveRelations = [], pack_reference: packReference, ...drawPayload } = _lastDraw;
+    const cards = _lastDraw.cards.map(({ illustration: _illustration, provenance: _provenance, ...card }, index) => ({
+      ...card,
+      illustration_asset_role: `card-illustration-${index + 1}`,
+    }));
+    const saved = await _ctx.archive.save({
+      chamber: 'oracle',
+      type: 'oracle-draw',
+      createdAt: _lastDraw.drawn_at,
+      summary,
+      payload: { ...drawPayload, cards, reflection: _reflection },
+      provenance,
+      relations: _ctx.projects.relations(_route, archiveRelations),
+      pack: packReference,
+      assets: _lastDraw.cards.map((card, index) => ({
+        role: `card-illustration-${index + 1}`,
+        mediaType: 'image/svg+xml',
+        extension: 'svg',
+        content: card.illustration,
+        width: 380,
+        height: 380,
+      })),
+    });
+    toast(`Saved → ${saved.path}`, 'success');
   } catch (e) {
     toast(`Save failed: ${e.message || e}`, 'danger');
   }

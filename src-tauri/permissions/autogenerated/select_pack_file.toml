@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-select-pack-file"
+description = "Enables the select_pack_file command without any pre-configured scope."
+commands.allow = ["select_pack_file"]
+
+[[permission]]
+identifier = "deny-select-pack-file"
+description = "Denies the select_pack_file command without any pre-configured scope."
+commands.deny = ["select_pack_file"]

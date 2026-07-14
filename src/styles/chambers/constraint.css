@@ -1,6 +1,34 @@
 /* Constraint chamber */
 
-.constraint-categories { padding: var(--space-5); }
+.constraint-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.constraint-categories {
+  order: 2;
+  padding: var(--space-5);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), padding var(--t-fast) var(--ease);
+}
+
+.constraint-draw-action { order: 3; }
+
+.constraint-frame.has-result .constraint-categories {
+  order: 3;
+  padding: var(--space-3);
+  background: transparent;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.constraint-frame.has-result .constraint-categories > .label {
+  color: var(--text-secondary);
+}
+
+.constraint-frame.has-result .category-pill { padding: var(--space-2) var(--space-3); }
+.constraint-frame.has-result .cat-desc { display: none; }
+.constraint-frame.has-result > .chamber-intro { order: 2; }
+.constraint-frame.has-result .constraint-draw-action { order: 4; display: none; }
 
 .category-grid {
   display: grid;
@@ -42,7 +70,14 @@
   font-size: var(--size-xs);
 }
 
-.constraint-result { padding: var(--space-6); }
+.constraint-result {
+  order: 1;
+  padding: var(--space-6);
+  margin-block: var(--space-4);
+}
+
+.constraint-loading { min-height: 180px; place-content: center; }
+.constraint-error { color: var(--danger); }
 .constraint-text {
   font-size: var(--size-2xl);
   font-weight: 300;

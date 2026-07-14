@@ -1,0 +1,6 @@
+{
+  "schema": "sortilune.pack", "schema_version": 1,
+  "pack_id": "invalid.diary", "version": "1.0.0", "kind": "diary-prompts", "name": "Invalid diary",
+  "author": { "name": "Fixture" }, "attribution": "Fixture", "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "prompts": [], "words": [] }
+}

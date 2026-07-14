@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/practice-store/v1",
+  "title": "PracticeStore v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "updated_at", "plans"],
+  "properties": {
+    "schema": { "const": "sortilune.practice-store" },
+    "schema_version": { "const": 1 },
+    "updated_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+    "plans": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/plan" }
+    }
+  },
+  "$defs": {
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "status", "activities", "eligible_weekdays", "created_at", "updated_at"],
+      "properties": {
+        "id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "enum": ["active", "paused", "stopped"] },
+        "activities": { "type": "array", "minItems": 1, "maxItems": 24, "items": { "$ref": "#/$defs/activity" } },
+        "eligible_weekdays": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0, "maximum": 6 }
+        },
+        "created_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" },
+        "updated_at": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/rfc3339Timestamp" }
+      }
+    }
+  }
+}

@@ -155,6 +155,15 @@
   flex-direction: column;
   gap: var(--space-5);
 }
+.oracle-has-result .oracle-header { padding-bottom: var(--space-2); }
+.oracle-has-result .oracle-result { margin-top: var(--space-2); }
+.oracle-result-summary {
+  position: relative;
+  z-index: 1;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.oracle-result.result-stage { padding: var(--space-5); }
 .oracle-card {
   padding: 0;
   overflow: hidden;
@@ -177,14 +186,34 @@
 }
 
 .oracle-card-art {
+  appearance: none;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-2);
   padding: 12px;
   min-height: 380px;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.oracle-card-art:hover { border-color: var(--chamber-accent); background: var(--surface-raised); }
+.oracle-art-expand {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
 }
 .oracle-illustration {
   width: 100%;
@@ -218,3 +247,9 @@
 .oracle-card-provenance { font-size: var(--size-sm); }
 
 .oracle-reflection { padding: var(--space-5); }
+
+.oracle-art-dialog .dialog-panel { width: min(760px, 100%); }
+.oracle-art-dialog .dialog-content { padding: var(--space-4); }
+.oracle-art-focus { display: grid; justify-items: center; gap: var(--space-3); margin: 0; color: var(--chamber-accent); }
+.oracle-art-focus .oracle-illustration { width: min(62vh, 640px); max-width: 100%; }
+.oracle-art-focus figcaption { color: var(--text-secondary); font-size: var(--size-md); }

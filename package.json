@@ -1,25 +1,74 @@
 {
   "name": "sortilune",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Moon-cast lots: divination by physical randomness from the universe.",
+  "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "test": "node --import tsx --test tests/*.test.js",
+    "fixtures:generate": "node scripts/archive-fixtures.mjs",
+    "fixtures:verify": "node --test tests/fixtures.test.js",
+    "benchmark:archive": "node --import tsx scripts/benchmark-archive.mjs",
+    "quality:licenses": "node scripts/dependency-license-census.mjs",
+    "quality:sizes": "node scripts/report-build-size.mjs",
+    "content:generate": "node scripts/generate-built-in-content.mjs",
+    "content:check": "node scripts/generate-built-in-content.mjs --check",
+    "schemas:generate": "node scripts/generate-validators.mjs",
+    "schemas:check": "node scripts/generate-validators.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test:renderer": "node scripts/run-wdio-browser.mjs",
+    "test:today": "node scripts/run-wdio-browser.mjs wdio.today.conf.mjs",
+    "test:archive": "node scripts/run-wdio-browser.mjs wdio.archive.conf.mjs",
+    "test:packs": "node scripts/run-wdio-browser.mjs wdio.packs.conf.mjs",
+    "test:projects": "node scripts/run-wdio-browser.mjs wdio.projects.conf.mjs",
+    "test:receipts": "node scripts/run-wdio-browser.mjs wdio.receipts.conf.mjs",
+    "test:practices": "node scripts/run-wdio-browser.mjs wdio.practices.conf.mjs",
+    "test:symphony": "node scripts/run-wdio-browser.mjs wdio.symphony.conf.mjs",
+    "test:journal": "node scripts/run-wdio-browser.mjs wdio.journal.conf.mjs",
+    "test:release": "node scripts/run-wdio-browser.mjs wdio.release.conf.mjs",
+    "test:desktop:build": "tauri build --debug --no-bundle --features wdio --config src-tauri/tauri.wdio.conf.json",
+    "test:desktop": "wdio run wdio.native.conf.mjs",
+    "build:wdio": "npm run content:generate && npm run schemas:generate && vite build --mode wdio",
+    "lint": "eslint src tests scripts eslint.config.js vite.config.js",
+    "build": "npm run content:generate && npm run schemas:generate && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build",
-    "tauri:build:portable": "tauri build --no-bundle"
+    "tauri:build:portable": "tauri build --no-bundle",
+    "release:windows": "npm run tauri:build:portable && node scripts/package-windows-release.mjs"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.1.0",
-    "vite": "^5.4.10"
+    "@axe-core/webdriverio": "4.12.1",
+    "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "^2.11.4",
+    "@wdio/cli": "9.29.1",
+    "@wdio/local-runner": "9.29.1",
+    "@wdio/mocha-framework": "9.29.1",
+    "@wdio/spec-reporter": "9.29.1",
+    "@wdio/tauri-plugin": "1.2.0",
+    "@wdio/tauri-service": "1.2.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "eslint": "^10.7.0",
+    "globals": "^17.7.0",
+    "puppeteer-core": "24.43.1",
+    "tsx": "4.23.1",
+    "typescript": "7.0.2",
+    "vite": "^8.1.4"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.1.1",
+    "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-fs": "^2.0.3",
-    "@tauri-apps/plugin-http": "^2.0.4"
+    "@tauri-apps/plugin-http": "^2.0.4",
+    "spdx-expression-parse": "3.0.1"
+  },
+  "overrides": {
+    "@wdio/native-utils": "2.5.0",
+    "serialize-javascript": "7.0.5"
   }
 }

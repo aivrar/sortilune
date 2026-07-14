@@ -41,16 +41,17 @@ Think Voyager Golden Record, mid-century stellar atlases, Pioneer plaque. Not "A
 
 1. Pick a generator (or **Any** to let entropy pick).
 2. Pick an entropy source. **Quantum (if available)** is the default — quantum vacuum fluctuations from ANU. If ANU is down, it falls through the preferred chain.
-3. Click **Generate**.
-4. The artwork renders below in ~1 second.
+3. Click **Generate** for the first artwork.
+4. After a result exists, changing the visualization, source, or palette automatically generates a new artwork. There is no separate Apply Changes step.
 5. Below the artwork:
    - **Title** — auto-generated from generator + date + source short-hash. Example: *"Constellation — May 13, 2026, seeded by NIST pulse 878ad5c"*
    - **Full provenance**
    - Action buttons:
-     - **Save to archive** — writes the SVG *and* a JSON metadata file
-     - **Export PNG (4K)** — renders the SVG to a 3840×2400 PNG and triggers a download
-     - **Set as wallpaper** — calls a platform-native Rust command that writes the PNG to app data and sets it as your desktop wallpaper (Windows/macOS/Linux supported via the `wallpaper` crate)
-     - **Regenerate** — draws new entropy and renders again
+     - **Save** — writes the SVG *and* a JSON metadata file to the archive
+     - **Export** — renders the SVG to a 3840×2400 PNG and triggers a download
+     - **Set as wallpaper** — calls a native Rust command that writes the PNG to app data and applies it as the Windows desktop wallpaper
+     - **Repeat** — draws new entropy using the same visualization, source, and palette
+     - **Clear** — removes the current result and returns to the initial Generate state
 
 ---
 
@@ -60,11 +61,11 @@ A Tauri command in [`src-tauri/src/wallpaper.rs`](https://github.com/aivrar/sort
 
 1. The frontend renders the SVG to a 4K PNG on an offscreen canvas.
 2. The PNG bytes are sent to Rust via `invoke('set_wallpaper', { bytes })`.
-3. Rust writes the bytes to `<app-data>/wallpaper/sortilune-<timestamp>.png`.
+3. Rust validates the PNG and writes it to `<app-data>/wallpaper/sortilune-current.png`, replacing the prior generated wallpaper instead of accumulating files.
 4. Rust calls `wallpaper::set_from_path()` from the `wallpaper` crate.
 5. The OS wallpaper changes.
 
-Cross-platform: Windows uses Win32 `SystemParametersInfo`, macOS uses `NSWorkspace`, Linux uses `gsettings` (GNOME) or `feh`-style methods. The `wallpaper` crate handles the platform differences.
+The supported release path applies wallpaper on Windows. Other operating-system implementations are not part of this release’s certification.
 
 ---
 
@@ -96,7 +97,7 @@ The SVG can be opened in any browser or vector editor. The JSON is metadata.
 - **Use Quantum as the source for the most "mystical" feel** — ANU's quantum vacuum entropy is the most exotic of the six. (Fall-through is graceful.)
 - **For desktop wallpaper**, the **Voronoi cells** and **Wave interference** generators read best at 4K — they're large-scale patterns. **Constellation** is best for actually-pretty backgrounds. **Spectrum** is too horizontal for most monitors but stunning when it works.
 - **The seeded determinism means** you can recreate any saved artwork exactly: open the JSON, read the `raw_hex` in the provenance, replay through the generator. Useful for reproducible art.
-- **Regenerate is the same generator with new entropy.** Use it to explore the parameter space of one generator.
+- **Repeat uses the same generator, source, and palette with new entropy.** Use it to explore the parameter space of one generator.
 - **Particle traces** is the most "alive" generator — every output looks like a different event from a different bubble chamber. Best for variety.
 
 ---

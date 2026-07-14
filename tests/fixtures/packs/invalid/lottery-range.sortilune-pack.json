@@ -1,0 +1,6 @@
+{
+  "schema": "sortilune.pack", "schema_version": 1,
+  "pack_id": "invalid.lottery", "version": "1.0.0", "kind": "lottery-presets", "name": "Invalid lottery",
+  "author": { "name": "Fixture" }, "attribution": "Fixture", "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "presets": [{ "id": "backward", "name": "Backward", "tool": "number", "minimum": 10, "maximum": 1, "integer": true }] }
+}

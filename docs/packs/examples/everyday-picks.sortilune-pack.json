@@ -1,0 +1,20 @@
+{
+  "schema": "sortilune.pack",
+  "schema_version": 1,
+  "pack_id": "example.everyday-picks",
+  "version": "1.0.0",
+  "kind": "lottery-presets",
+  "name": "Everyday Picks",
+  "author": { "name": "Sortilune examples" },
+  "attribution": "Original example content included with Sortilune.",
+  "license": { "type": "spdx", "expression": "CC0-1.0" },
+  "content": {
+    "presets": [
+      { "id": "walk-direction", "name": "Walk direction", "tool": "wheel", "items": ["North", "East", "South", "West"] },
+      { "id": "studio-order", "name": "Studio order", "tool": "shuffle", "items": ["Sketch", "Build", "Review"] },
+      { "id": "small-number", "name": "Small number", "tool": "number", "minimum": 1, "maximum": 12, "integer": true },
+      { "id": "two-dice", "name": "Two six-sided dice", "tool": "dice", "count": 2, "sides": 6 },
+      { "id": "begin-or-wait", "name": "Begin or wait", "tool": "coin", "heads": "Begin", "tails": "Wait" }
+    ]
+  }
+}

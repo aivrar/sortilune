@@ -1,0 +1,17 @@
+{
+  "schema": "sortilune.pack",
+  "schema_version": 1,
+  "pack_id": "example.observatory-palettes",
+  "version": "1.0.0",
+  "kind": "canvas-palettes",
+  "name": "Observatory Palettes",
+  "author": { "name": "Sortilune examples" },
+  "attribution": "Original example content included with Sortilune.",
+  "license": { "type": "spdx", "expression": "CC0-1.0" },
+  "content": {
+    "palettes": [
+      { "id": "dawn-instrument", "name": "Dawn Instrument", "colors": ["#152238", "#D4A574", "#E8D5A8", "#7FB3D5"] },
+      { "id": "red-shift", "name": "Red Shift", "colors": ["#190F1E", "#7A3853", "#C97171", "#F2C4A8"] }
+    ]
+  }
+}

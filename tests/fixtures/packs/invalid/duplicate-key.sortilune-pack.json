@@ -1,0 +1,13 @@
+{
+  "schema": "sortilune.pack",
+  "schema": "sortilune.pack",
+  "schema_version": 1,
+  "pack_id": "invalid.duplicate-key",
+  "version": "1.0.0",
+  "kind": "constraints",
+  "name": "Duplicate key",
+  "author": { "name": "Fixture" },
+  "attribution": "Fixture",
+  "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "items": [{ "id": "one", "text": "One" }] }
+}

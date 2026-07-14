@@ -1,47 +1,43 @@
 # Sortilune
 
-> *Moon-cast lots: divination by physical randomness.*
+> *Moon-cast lots: reflection and creative play with traceable randomness.*
 
-Welcome to the Sortilune wiki. Sortilune is a single 6 MB portable .exe — eight chambers, one entropy engine, real-world randomness sourced from public scientific services. Every result is traceable to where it came from.
-
-This wiki is the long-form reference. The short version is the [README](https://github.com/aivrar/sortilune#readme).
-
----
+Sortilune is a personal Windows desktop app distributed as one portable executable. It has no account, telemetry, cloud service, background process, or auto-updater. Saved work remains in readable local files.
 
 ## Start here
 
-- **[Installation](Installation)** — download and run it. Less than a minute.
-- **[FAQ](FAQ)** — privacy, sources, offline behavior, the meaning of "physical randomness"
-- **[The Entropy Engine](The-Entropy-Engine)** — the heart of the app; how six independent sources feed every chamber
+- **[Installation](Installation)** — download, run, update, and remove the portable app
+- **[FAQ](FAQ)** — privacy, source behavior, offline use, and practical limits
+- **[The Entropy Engine](The-Entropy-Engine)** — how public scientific signals and the labeled local fallback supply randomness
 
-## The eight chambers
+## Daily and creative work
 
-| Chamber | One line |
-|---------|----------|
-| [The Oracle](The-Oracle) | Daily card-style draw from four decks |
-| [The Decider](The-Decider) | Make a decision, optionally cryptographically anchored |
-| [The Diary](The-Diary) | A daily journal whose prompt comes from a NIST pulse |
-| [The Constraint](The-Constraint) | A small discipline drawn at random |
-| [The Canvas](The-Canvas) | Generative scientific artwork from real entropy |
-| [The Symphony](The-Symphony) | Live ambient sound from planetary activity |
-| [The Beacon](The-Beacon) | Cryptographically tamper-evident timestamps |
-| [The Lottery](The-Lottery) | Coins, dice, wheels, name pickers |
+| Feature | Purpose |
+|---|---|
+| [Today](Today) | One replayable daily constellation and evening reflection |
+| [The Oracle](The-Oracle) | Draw from four built-in or installed decks |
+| [The Decider](The-Decider) | Make a weighted choice and save a receipt |
+| [The Diary](The-Diary) | Write locally against a generated prompt |
+| [The Constraint](The-Constraint) | Draw a small creative or observational discipline |
+| [The Canvas](The-Canvas) | Generate and export deterministic artwork |
+| [The Symphony](The-Symphony) | Hear, replay, and export a planetary score |
+| [The Beacon](The-Beacon) | Create a reproducible public-pulse checksum—not a trusted timestamp |
+| [The Lottery](The-Lottery) | Coin, dice, wheel, names, numbers, and shuffles |
+
+## Workspaces and memory
+
+- **[Projects](Projects)** — three guided multi-step creative workflows
+- **[Practices](Practices)** — gentle recurring activities, rest days, skips, and reflections
+- **[Content Packs](Content-Packs)** — validated local additions for decks, prompts, constraints, Canvas palettes, and Lottery presets
+- **[The Archive](The-Archive)** — timeline, calendar, gallery, collections, annotations, and source details
+- **[Journal Export](Journal-Export)** — self-contained HTML and Windows Print-to-PDF from selected memories
+
+The current supported and tested release target is Windows 10/11 with WebView2. The repository may compile elsewhere through Tauri, but macOS and Linux are not release-certified targets.
 
 ## Reference
 
-- **[The Archive](The-Archive)** — the file format for everything Sortilune saves to disk
-- **[Building from source](Building-from-Source)** — Rust + Node + Tauri 2
-
----
-
-## The premise, briefly
-
-Most apps that involve "randomness" use a software pseudo-random number generator. Sortilune treats randomness as raw material, not as an implementation detail. The bytes that determine your tarot card came from a specific NIST beacon pulse, or from the radio noise picked up by an antenna in Dublin, or from a hash of the magnitudes and locations of every earthquake recorded in the last hour. **The provenance is part of the result.** It shows in the chamber, it goes into the archive, and it can be verified later from the source.
-
-This wiki documents each chamber, each source, the file format of the archive, and how to build from source.
-
----
-
-## Want to contribute?
-
-The card libraries, prompt lists, constraint sets, and word lists are all MIT-licensed JSON files in [`src/chambers/`](https://github.com/aivrar/sortilune/tree/main/src/chambers). Pull requests welcome. The build spec is at [`SORTILUNE_APP_SPEC.md`](https://github.com/aivrar/sortilune/blob/main/SORTILUNE_APP_SPEC.md) — read it before suggesting architectural changes.
+- [Building from source](Building-from-Source)
+- [Pack authoring specification](https://github.com/aivrar/sortilune/blob/main/docs/packs/AUTHORING.md)
+- [Privacy and network behavior](https://github.com/aivrar/sortilune/blob/main/docs/release/PRIVACY_AND_NETWORK.md)
+- [Troubleshooting](https://github.com/aivrar/sortilune/blob/main/docs/release/TROUBLESHOOTING.md)
+- [Release notes](https://github.com/aivrar/sortilune/blob/main/docs/release/RELEASE_NOTES.md)

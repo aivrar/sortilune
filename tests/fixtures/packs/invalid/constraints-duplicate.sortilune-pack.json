@@ -1,0 +1,6 @@
+{
+  "schema": "sortilune.pack", "schema_version": 1,
+  "pack_id": "invalid.constraints", "version": "1.0.0", "kind": "constraints", "name": "Invalid constraints",
+  "author": { "name": "Fixture" }, "attribution": "Fixture", "license": { "type": "spdx", "expression": "MIT" },
+  "content": { "items": [{ "id": "same", "text": "One" }, { "id": "same", "text": "Two" }] }
+}

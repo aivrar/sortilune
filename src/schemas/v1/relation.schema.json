@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sortilune.app/schemas/relation/v1",
+  "title": "Archive relation v1",
+  "type": "object",
+  "required": ["kind", "target_id"],
+  "properties": {
+    "kind": {
+      "enum": ["project", "practice", "daily-record", "rerolled-from", "rerolled-to", "source-record", "derived-from", "annotation-for"]
+    },
+    "target_id": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/stableId" },
+    "target_schema": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/identifier" },
+    "metadata": { "$ref": "https://sortilune.app/schemas/common/v1#/$defs/boundedJson" }
+  },
+  "additionalProperties": false
+}

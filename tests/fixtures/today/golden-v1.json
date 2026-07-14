@@ -1,0 +1,42 @@
+[
+  {
+    "name": "spring-new-york",
+    "local_date": "2024-03-10",
+    "time_zone": "America/New_York",
+    "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "generated_at": "2024-03-10T05:00:00.000Z",
+    "expected_id": "55d6a9cd-27f0-51bb-8400-5aba371d4431",
+    "expected_streams_sha256": "82f1e0c987eb1577b5ad962104fba35b57b2a416422f2d7da8523a2e4c60c1ef",
+    "expected_outputs_sha256": "92b3862fd185d069625dffa6a2093b5fbf542b79a8048d2b61dd5bddadec5a52"
+  },
+  {
+    "name": "fall-new-york",
+    "local_date": "2024-11-03",
+    "time_zone": "America/New_York",
+    "seed_hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+    "generated_at": "2024-11-03T04:00:00.000Z",
+    "expected_id": "d70d2f5c-06d4-5cb2-8ae4-a96999f4afe3",
+    "expected_streams_sha256": "78d70ce9eecb01704a11f4a8eeb752c2c0a6a1d61b57327715f1bf6fea239634",
+    "expected_outputs_sha256": "2de65259706478c4f21b5882d4148feffeebcc4dbb20c6524ddb57adbe7b9b18"
+  },
+  {
+    "name": "fall-berlin",
+    "local_date": "2024-10-27",
+    "time_zone": "Europe/Berlin",
+    "seed_hex": "031425364758697a8b9cadbecfe0f102132435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233445566778899aabbccddeeff102132",
+    "generated_at": "2024-10-26T22:00:00.000Z",
+    "expected_id": "c3fa532a-fb4e-5c46-86aa-34ed9a592dca",
+    "expected_streams_sha256": "46b486e04d1e0feccebf4770a7fde0bf708265be617c92be456dea2a1ea18125",
+    "expected_outputs_sha256": "a7ebb0ffffe7324ee825d3bd12a1b3c1f29c3482fc12a99236827e485eceec26"
+  },
+  {
+    "name": "plain-kolkata",
+    "local_date": "2026-07-13",
+    "time_zone": "Asia/Kolkata",
+    "seed_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedddcdbdad9d8d7d6d5d4d3d2d1d0cfcecdcccbcac9c8c7c6c5c4c3c2c1c0",
+    "generated_at": "2026-07-12T18:30:00.000Z",
+    "expected_id": "54ae654d-a5e5-5c84-8dc1-e16cc5766db8",
+    "expected_streams_sha256": "50dff2fb703c45d0970ec1095f5ed951db53f28c925a16d0dabef884b9975fe6",
+    "expected_outputs_sha256": "f509c410d0eac029528d46967270bc9927989e4964f6a200711cdcf465c8504b"
+  }
+]

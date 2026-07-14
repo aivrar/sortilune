@@ -12,8 +12,8 @@ export const flavor = 'seismic';
 
 const FEED_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson';
 
-export async function fetchRaw(byteCount) {
-  const data = await fetchJSON(FEED_URL);
+export async function fetchRaw(byteCount, { signal } = {}) {
+  const data = await fetchJSON(FEED_URL, { signal });
   const features = Array.isArray(data?.features) ? data.features : [];
   if (features.length === 0) throw new Error('USGS feed returned no earthquakes');
 

@@ -10,7 +10,7 @@ html, body, #app {
 
 html {
   font-family: var(--font-sans);
-  font-size: var(--size-base);
+  font-size: 16px;
   font-feature-settings: 'cv11', 'ss01';
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -20,6 +20,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text-primary);
+  font-size: var(--size-base);
   line-height: 1.55;
   overflow: hidden; /* shell controls its own scrolling */
   overflow-x: hidden;   /* belt + suspenders: never let content force horizontal scroll */
@@ -141,3 +142,15 @@ code, pre, .mono {
   border: 2px solid var(--bg);
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+/* Visually hidden but available to assistive technology. */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
