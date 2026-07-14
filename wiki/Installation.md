@@ -4,7 +4,7 @@ Sortilune’s supported release is a portable Windows executable. There is no in
 
 ## Download and run
 
-1. Download `sortilune.exe` from the [latest release](https://github.com/aivrar/sortilune/releases/latest).
+1. Download `Sortilune-0.2.0-windows-x64.exe` from the [latest release](https://github.com/aivrar/sortilune/releases/latest).
 2. Place it in any folder you control.
 3. Double-click it.
 
@@ -34,11 +34,11 @@ The `archive\` folder holds readable JSON, Markdown, and artwork files. Other ve
 
 ## Update
 
-Sortilune has no auto-updater. Close the app, download the new executable, and replace the old one. The local app-data directory remains in place.
+Sortilune has no auto-updater. Close the app, download the new versioned executable, and replace the old one. The local app-data directory remains in place.
 
 ## Remove
 
-Delete `sortilune.exe`. To remove saved data as a separate deliberate step, delete `%APPDATA%\com.sortilune.desktop\` after backing up anything you want to keep.
+Delete the downloaded Sortilune executable. To remove saved data as a separate deliberate step, delete `%APPDATA%\com.sortilune.desktop\` after backing up anything you want to keep.
 
 There are no services, scheduled tasks, autostart entries, or registry-based uninstall records created by the portable build.
 

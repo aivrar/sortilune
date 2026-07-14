@@ -35,7 +35,7 @@ The adaptive navigation rail, command palette (`Ctrl+K`), three themes, compact 
 
 ## Quick start
 
-1. Download `sortilune.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest), or build it from source.
+1. Download `Sortilune-0.2.0-windows-x64.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest), or build it from source.
 2. Double-click the executable. No installer, account, admin rights, Python, Docker, or GPU is required.
 3. Start on **Today**, or use the navigation rail to open another feature.
 

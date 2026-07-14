@@ -92,7 +92,7 @@ In **priority order** for `source: 'preferred'`:
 
 - `crypto.getRandomValues()` — the WebView's built-in cryptographic PRNG.
 - Always works. Always **honestly labeled** in provenance as on-device cryptographic randomness from WebView2 (`crypto.getRandomValues`), with no network or public-provenance claim.
-- Never used silently. If you see "system" in the provenance, no external source was reachable.
+- It can be selected directly, moved to the front of the preferred chain in Settings, or reached as the final fallback when enabled external sources are unavailable. Every result labels it as on-device randomness.
 
 ---
 
@@ -126,7 +126,7 @@ Returns the raw bytes directly (no conversion). Used by the Diary chamber to der
 
 ## Caching & politeness
 
-Per source, the engine maintains:
+For each network source, the engine maintains:
 
 - **A cached byte pool** of at least 64 bytes (the smallest fetch size).
 - **A sliding read offset** — each request consumes the next N bytes from the pool.
@@ -136,13 +136,15 @@ Two requests within 60 s share the same source pulse but get *different* bytes f
 
 The pool is refetched if (a) the requested byte count would exceed the remaining pool, or (b) more than 60 seconds have passed since the last fetch.
 
+On-device randomness is generated immediately for every request. It does not use the network-source byte pool because `crypto.getRandomValues()` has no third-party quota or remote snapshot to preserve.
+
 ### Rate limit
 
-Each source has a soft rate limit of 10 requests per minute, tracked in a sliding 60-second window. If the limit is reached, the engine throws and falls through to the next source. This is a politeness floor for the public services, not a security limit.
+Each network source has a soft rate limit of 10 fetches per minute, tracked in a sliding 60-second window. If the limit is reached, the engine throws and falls through to the next source. This is a politeness floor for the public services, not a security limit. On-device randomness is not rate-limited.
 
 ### Timeout
 
-Each source request is wrapped in a 3-second timeout. If a source doesn't respond in 3 seconds, the engine moves on. With 5 non-system sources, the maximum wait before falling through to system is ~15 seconds.
+Each network request is wrapped in a 3-second timeout. If a source doesn't respond in 3 seconds, the engine moves on. With five network sources, the maximum wait before falling through to on-device randomness is about 15 seconds. On-device randomness is local and does not use this timeout.
 
 ---
 
@@ -155,13 +157,13 @@ const PREFERRED_ORDER = [
   'open-meteo',
   'random-org',
   'anu-quantum',
-  'system',          // never silently primary
+  'system',          // default final fallback
 ];
 ```
 
-For `source: 'preferred'`, the engine tries each enabled source in order, catching errors and continuing. The preferred source can be moved to the front in Settings. An explicit source ID is strict: if that source is disabled or unavailable, the request fails instead of silently switching. Callers must opt into `fallback: true` when their UI explicitly promises “if available.”
+For `source: 'preferred'`, the engine tries each enabled source in order, catching errors and continuing. The preferred source can be moved to the front in Settings, including on-device randomness. An explicit source ID is strict: if that source is disabled or unavailable, the request fails instead of silently switching. Callers must opt into `fallback: true` when their UI explicitly promises “if available.”
 
-The user can disable any source in **Settings → Entropy sources**. Disabled sources are filtered out of the chain before each request. `system` is always at the bottom; if you disable everything else, you get honest local randomness with appropriate labeling.
+The user can disable any source in **Settings → Entropy sources**. Disabled sources are filtered out of the chain before each request. On-device randomness is the default final entry unless it is selected as the preferred source. If all external sources are disabled while on-device randomness remains enabled, results use honest labeled local randomness; disabling every source makes entropy requests fail visibly.
 
 ---
 

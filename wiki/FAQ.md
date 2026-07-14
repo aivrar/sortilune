@@ -44,7 +44,7 @@ No. Sortilune has one normal window and exits when it closes. A Symphony session
 
 ## How do I update or uninstall it?
 
-Close the app and replace `sortilune.exe` to update. Delete the executable to remove the app. Delete `%APPDATA%\com.sortilune.desktop\` separately only if you also want to remove your saved data.
+Close the app and replace the downloaded Sortilune executable to update. Delete that executable to remove the app. Delete `%APPDATA%\com.sortilune.desktop\` separately only if you also want to remove your saved data.
 
 ## Is macOS or Linux supported?
 
