@@ -131,7 +131,7 @@ function render(rootEl) {
             class: 'canvas-type-pill',
             'aria-current': t.id === _type ? 'true' : 'false',
             disabled: busy,
-            onclick: () => { _type = t.id; render(rootEl); },
+            onclick: () => applyCanvasControl(rootEl, () => { _type = t.id; }),
           }, [
             h('div', { class: 'canvas-type-label' }, [t.label]),
             h('div', { class: 'small muted' }, [t.description]),
@@ -145,7 +145,7 @@ function render(rootEl) {
           h('select', {
             class: 'select', style: { width: '220px' },
             disabled: busy,
-            onchange: (e) => { _source = e.target.value; },
+            onchange: (e) => applyCanvasControl(rootEl, () => { _source = e.target.value; }),
           },
             [
               ['quantum', 'Quantum (if available)'],
@@ -162,17 +162,19 @@ function render(rootEl) {
           h('span', { class: 'label', style: { marginBottom: 0 } }, ['Palette']),
           h('select', {
             class: 'select', style: { width: '220px' }, disabled: busy,
-            onchange: (event) => { _paletteId = event.target.value; },
+            onchange: (event) => applyCanvasControl(rootEl, () => { _paletteId = event.target.value; }),
           }, _palettes.map((palette) => h('option', {
             value: palette.id, selected: palette.id === _paletteId ? true : null,
           }, [`${palette.name}${palette.source.type === 'pack' ? ` · ${palette.source.label}` : ''}`]))),
         ]),
         ]),
-        h('button', {
+        !_last && !_error ? h('button', {
           class: 'btn btn-primary btn-big',
           onclick: () => generate(rootEl),
           disabled: busy,
-        }, [_generating ? 'Generating…' : (_last ? 'Apply changes & generate' : 'Generate')]),
+        }, [_generating ? 'Generating…' : 'Generate']) : h('span', {
+          class: 'small muted canvas-auto-status', role: 'status',
+        }, ['Changes regenerate automatically.']),
       ]),
     ]),
     _generating ? ResultStage({
@@ -183,6 +185,13 @@ function render(rootEl) {
     }) : (_error ? buildError(rootEl) : (_last ? buildResult(rootEl, _last) : buildEmptyCanvas())),
   ]);
   rootEl.appendChild(frame);
+}
+
+function applyCanvasControl(rootEl, update) {
+  if (_generating || _busyAction) return;
+  update();
+  if (_last || _error) void generate(rootEl);
+  else render(rootEl);
 }
 
 function buildEmptyCanvas() {
@@ -256,6 +265,7 @@ async function generate(rootEl, repeatRequest = null) {
     };
     if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     _last = result;
+    _dailyResult = false;
   } catch (e) {
     if (_ctx !== ctx || _lifecycle !== lifecycle) return;
     _error = { message: String(e?.message || e), request };
@@ -276,7 +286,7 @@ function titleFor(typeId, provenance) {
     'random-org': 'atmospheric',
     'usgs-seismic': 'seismic',
     'open-meteo': 'weather',
-    'system': 'system',
+    'system': 'on-device',
     'daily-record': 'Today',
   })[provenance.source_id] || provenance.source_id;
   return `${capitalize(GENERATORS[typeId]?.label || typeId)} — ${date}, seeded by ${sourceLabel} ${shortHash(provenance.raw, 6)}`;

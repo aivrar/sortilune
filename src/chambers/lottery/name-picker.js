@@ -74,7 +74,7 @@ export async function mount(rootEl, ctx, opts) {
           class: 'btn btn-primary btn-big',
           onclick: () => doPick(),
           disabled: picking || actions.busy,
-        }, [picking ? 'Picking…' : (last ? 'Apply changes & pick' : 'Pick')]),
+        }, [picking ? 'Picking…' : 'Pick']),
       ]),
       last && !picking ? buildResultPanel(last) : null,
     ]));

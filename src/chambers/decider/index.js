@@ -125,7 +125,7 @@ function render(rootEl) {
         class: 'btn btn-primary btn-big',
         onclick: () => decide(rootEl),
         disabled: _deciding,
-      }, [_deciding ? 'deciding…' : (_last ? 'Apply changes & decide' : 'Decide')]),
+      }, [_deciding ? 'deciding…' : 'Decide']),
     ]),
   ]);
 

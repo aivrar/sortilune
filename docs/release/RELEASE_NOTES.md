@@ -34,4 +34,6 @@ There is no account, telemetry, cloud sync, update check, autostart, tray proces
 
 The final real-world pass corrected the native Today certificate-cache filename, removed an inappropriate network-style rate limit from on-device randomness, made source auto-save and scope explicit, restored Canvas configuration layout after generation errors, made randomness sources visible on every result surface, added a guaranteed Symphony opening phrase, and requested Open-Meteo wind values in the displayed unit.
 
+The Canvas follow-up strengthens Constellation, Spectrum, and Wave interference so their generated structure remains legible at application scale. Once a Canvas result exists, visualization, source, and palette changes regenerate it immediately; Decider and Lottery retain explicit action buttons but no longer describe them as settings-application steps.
+
 See `PRIVACY_AND_NETWORK.md`, `DATA_AND_EXPORT_FORMATS.md`, and `TROUBLESHOOTING.md` for the exact release contract.

@@ -63,7 +63,7 @@ export async function mount(rootEl, ctx, opts) {
           class: 'btn btn-primary btn-big',
           onclick: () => doRoll(),
           disabled: rolling || actions.busy,
-        }, [rolling ? 'Rolling…' : (last ? 'Apply changes & roll' : 'Roll')]),
+        }, [rolling ? 'Rolling…' : 'Roll']),
       ]),
       last && !rolling ? buildResultPanel(last) : null,
     ]));

@@ -17,6 +17,7 @@ User testing exposed paths that the original fixture-heavy release gate did not 
 | Symphony sounded like only a beating pad | The guaranteed opening consisted only of a detuned ambient pad; musical events depended on live feeds or a Today handoff | Every new session records and plays a deterministic D Dorian opening phrase before live data events |
 | Symphony wind label used the wrong unit | Open-Meteo defaults to km/h while the score labeled the number m/s | Request `wind_speed_unit=ms` explicitly |
 | Decider and Diary concealed their randomness source | Their provenance disclosure was nested inside a second closed details panel | Keep full provenance expandable, but place its source badge directly on the result; label every Symphony timeline event with its contributing feed or local source |
+| Three Canvas modes looked empty or indistinct at application scale | Their marks were sub-pixel after SVG scaling and Spectrum lacked a readable continuum profile | Strengthen star figures, spectrum peaks/profile, and interference wavefronts while preserving deterministic replay; Canvas controls now regenerate an existing result immediately |
 
 ## Newly exercised production paths
 
@@ -28,6 +29,7 @@ User testing exposed paths that the original fixture-heavy release gate did not 
 - Canvas failure layout was checked for configuration order and zero clipped visualization controls.
 - Symphony saved an exact score containing the guaranteed session opening phrase.
 - Result-source visibility was checked across Today, Oracle, Constraint, Decider, Lottery, Diary, Canvas, Beacon, and Symphony.
+- Constellation, Spectrum, and Wave interference were rendered in the full Canvas layout and checked at the shipped viewport scale.
 
 ## Audit conclusion
 

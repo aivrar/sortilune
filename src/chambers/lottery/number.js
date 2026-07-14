@@ -65,7 +65,7 @@ export async function mount(rootEl, ctx, opts) {
           class: 'btn btn-primary btn-big',
           onclick: () => doDraw(),
           disabled: drawing || actions.busy,
-        }, [drawing ? 'Drawing…' : (last ? 'Apply changes & draw' : 'Draw')]),
+        }, [drawing ? 'Drawing…' : 'Draw']),
       ]),
       last && !drawing ? buildResultPanel(last) : null,
     ]));

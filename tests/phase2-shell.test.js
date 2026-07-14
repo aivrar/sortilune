@@ -77,3 +77,17 @@ test('every current chamber uses the approved shared result and action architect
     'a stale load must not unmount a newer instance owned by the same picker module',
   );
 });
+
+test('chamber controls never disguise a random action as an apply-settings step', async () => {
+  const files = [
+    'decider/index.js', 'canvas/index.js',
+    'lottery/dice.js', 'lottery/wheel.js', 'lottery/name-picker.js', 'lottery/number.js', 'lottery/shuffle.js',
+  ];
+  for (const file of files) {
+    const source = await readFile(new URL(`../src/chambers/${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /apply (?:changes|settings)/iu, `${file} still exposes a manual apply-settings label`);
+  }
+  const canvas = await readFile(new URL('../src/chambers/canvas/index.js', import.meta.url), 'utf8');
+  assert.match(canvas, /applyCanvasControl/u);
+  assert.match(canvas, /Changes regenerate automatically\./u);
+});

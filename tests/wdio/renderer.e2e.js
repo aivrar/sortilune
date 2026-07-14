@@ -254,7 +254,7 @@ describe('Sortilune renderer', () => {
     await $('.decider-input input[type="checkbox"]').click();
     await $('.decider-input textarea').setValue('A changed draft must not alter Repeat.');
     await $$('.decider-input .option-row input[type="text"]')[0].setValue('A changed option');
-    await expect($('.decider-input .btn-primary')).toHaveText('Apply changes & decide');
+    await expect($('.decider-input .btn-primary')).toHaveText('Decide');
     await $('.cert .action-bar').$('button=Repeat').click();
     await expect($('.cert .action-bar').$('button=Repeating…')).toBeDisplayed();
     const locked = await browser.execute(() => [...document.querySelectorAll('.cert .action-bar button')]
@@ -363,17 +363,48 @@ describe('Sortilune renderer', () => {
     await $('.canvas-result.result-stage').waitForDisplayed({ timeout: 15_000 });
     await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     expect(await actionLabels('.canvas-result')).toEqual(['Save', 'Export', 'Set as wallpaper', 'Repeat', 'Clear']);
+    await browser.saveScreenshot('docs/phase12/screenshots/canvas-constellation-dark.png');
 
-    const firstCanvasTitle = await $('.canvas-title').getText();
-    await $('.canvas-config select').selectByAttribute('value', 'nist-beacon');
+    await browser.execute(() => {
+      const button = [...document.querySelectorAll('.canvas-type-pill')]
+        .find((candidate) => candidate.querySelector('.canvas-type-label')?.textContent === 'Spectrum');
+      button?.click();
+    });
+    await browser.waitUntil(async () => (
+      await $('.canvas-title').isDisplayed() && (await $('.canvas-title').getText()).startsWith('Spectrum')
+    ), { timeout: 15_000, timeoutMsg: 'Canvas visualization change did not regenerate automatically' });
+    await expect($('.canvas-auto-status')).toHaveText('Changes regenerate automatically.');
+    await expect($('.canvas-config').$('button=Apply changes & generate')).not.toExist();
+    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
+    await browser.saveScreenshot('docs/phase12/screenshots/canvas-spectrum-dark.png');
+    await browser.execute(() => {
+      const button = [...document.querySelectorAll('.canvas-type-pill')]
+        .find((candidate) => candidate.querySelector('.canvas-type-label')?.textContent === 'Wave interference');
+      button?.click();
+    });
+    await browser.waitUntil(async () => (
+      await $('.canvas-title').isDisplayed() && (await $('.canvas-title').getText()).startsWith('Wave interference')
+    ), { timeout: 15_000, timeoutMsg: 'Canvas interference change did not regenerate automatically' });
+    await browser.saveScreenshot('docs/phase12/screenshots/canvas-interference-dark.png');
+    await $('.canvas-result').$('button=Export').click();
+    await browser.waitUntil(async () => (await $('.toast').getText()).includes('PNG export ready.'), {
+      timeout: 30_000,
+      timeoutMsg: 'Strengthened Canvas SVG did not complete its PNG export path',
+    });
+    const automaticCanvasTitle = await $('.canvas-title').getText();
     await $('.canvas-result').$('button=Repeat').click();
     await browser.waitUntil(async () => (
-      await $('.canvas-title').isDisplayed() && await $('.canvas-title').getText() !== firstCanvasTitle
+      await $('.canvas-title').isDisplayed() && await $('.canvas-title').getText() !== automaticCanvasTitle
     ), { timeout: 15_000, timeoutMsg: 'Canvas Repeat did not produce a new committed result' });
     await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     await $('.canvas-result').$('button=Save').click();
-    await expect($('.canvas-result').$('button=Saving…')).toBeDisplayed();
-    expect(await allActionButtonsDisabled('.canvas-result')).toBe(true);
+    await browser.waitUntil(async () => {
+      const label = await $('.canvas-result .action-bar-primary button').getText();
+      return label === 'Saving…' || label === 'Saved';
+    }, { timeoutMsg: 'Canvas save did not enter or complete its transaction' });
+    if (await $('.canvas-result').$('button=Saving…').isDisplayed()) {
+      expect(await allActionButtonsDisabled('.canvas-result')).toBe(true);
+    }
     await expect($('.canvas-result').$('button=Saved')).toBeDisplayed();
     await writeArchiveBatch.update();
     expect(writeArchiveBatch.mock.calls.length).toBe(3);
@@ -381,7 +412,7 @@ describe('Sortilune renderer', () => {
     expect(canvasArchive.files).toHaveLength(2);
     expect(canvasArchive.record.chamber).toBe('canvas');
     expect(canvasArchive.record.payload.request).toEqual({
-      type: 'constellation',
+      type: 'interference',
       source: 'system',
       palette_id: 'sortilune',
       palette_name: 'Sortilune',

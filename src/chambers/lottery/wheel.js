@@ -66,7 +66,7 @@ export async function mount(rootEl, ctx, opts) {
       h('div', { class: 'wheel-stage center' }, [wheelEl]),
       h('div', { class: 'center' }, [
         h('button', { class: 'btn btn-primary btn-big', onclick: () => doSpin(), disabled: spinning || actions.busy },
-          [spinning ? 'Spinning…' : (last ? 'Apply changes & spin' : 'Spin')]),
+          [spinning ? 'Spinning…' : 'Spin']),
       ]),
       last && !spinning ? buildResultPanel(last) : null,
     ]));

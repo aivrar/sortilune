@@ -66,7 +66,7 @@ export async function mount(rootEl, ctx, opts) {
           class: 'btn btn-primary btn-big',
           onclick: () => doShuffle(),
           disabled: shuffling || actions.busy,
-        }, [shuffling ? 'Shuffling…' : (last ? 'Apply changes & shuffle' : 'Shuffle')]),
+        }, [shuffling ? 'Shuffling…' : 'Shuffle']),
       ]),
       last && !shuffling ? buildResultPanel(last) : null,
     ]));
