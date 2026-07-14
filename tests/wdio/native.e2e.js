@@ -119,7 +119,7 @@ describe('Sortilune native desktop', () => {
       document.querySelector('.chamber-title-big')?.textContent === 'The Constraint'
     )), { timeout: 15_000, timeoutMsg: 'Constraint did not finish mounting' });
     await $('button=Draw a constraint').click();
-    await $('.constraint-result.result-stage').waitForDisplayed({ timeout: 15_000 });
+    await $('.constraint-text').waitForDisplayed({ timeout: 15_000 });
     const constraintText = await browser.tauri.execute(() => document.querySelector('.constraint-text')?.textContent?.trim());
     if (!constraintText) throw new Error('native Constraint result had no text payload');
     await $('.constraint-result').$('button=Accept & save').click();

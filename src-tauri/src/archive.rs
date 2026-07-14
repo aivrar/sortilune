@@ -140,6 +140,24 @@ fn open_directory(path: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not open Explorer: {e}"))
 }
 
+#[cfg(target_os = "macos")]
+fn open_directory(path: &Path) -> Result<(), String> {
+    Command::new("open")
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("could not open Finder: {e}"))
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn open_directory(path: &Path) -> Result<(), String> {
+    Command::new("xdg-open")
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("could not open the file manager: {e}"))
+}
+
 fn validate_archive_path(rel: &str) -> Result<&Path, String> {
     if rel.len() > MAX_ARCHIVE_PATH_BYTES {
         return Err("archive path is too long".to_string());
@@ -1274,22 +1292,4 @@ mod tests {
         std::fs::create_dir_all(&root).unwrap();
         root
     }
-}
-
-#[cfg(target_os = "macos")]
-fn open_directory(path: &Path) -> Result<(), String> {
-    Command::new("open")
-        .arg(path)
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("could not open Finder: {e}"))
-}
-
-#[cfg(all(unix, not(target_os = "macos")))]
-fn open_directory(path: &Path) -> Result<(), String> {
-    Command::new("xdg-open")
-        .arg(path)
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("could not open the file manager: {e}"))
 }
