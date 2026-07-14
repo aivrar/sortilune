@@ -4,10 +4,11 @@ import process from 'node:process';
 import { inspectBuildDirectory } from './lib/build-artifacts.mjs';
 
 const root = process.cwd();
-// Phase 0 shipped 344,748 bytes. Archive v2 and local packs closed Phase 5 at
-// 672 KiB. Creative Projects now complete the measured Phase 6 surface; ADR
-// 0006 records the rejected validator duplication and bounds the build at 752 KiB.
-const frontendBudget = 752 * 1024;
+// Phase 0 shipped 344,748 bytes and Creative Projects closed Phase 6 at
+// 743,646 bytes. Receipts, Practices, exact Symphony replay/export, and Journal
+// Export close the expansion at 844,363 bytes. ADR 0007 records the audited
+// growth and bounds the complete release at 864 KiB.
+const frontendBudget = 864 * 1024;
 const windowsBinaryBudget = 7 * 1024 * 1024;
 const frontendOnly = process.argv.includes('--frontend-only');
 const binaryOnly = process.argv.includes('--binary-only');

@@ -1,6 +1,6 @@
 # Dependency License Census
 
-Generated: 2026-07-13
+Generated: 2026-07-14
 
 This target-inclusive census is generated from the exact installed npm tree and Cargo.lock-resolved metadata. The lockfiles remain the authority for checksums and dependency graph. Re-run after every lockfile change. OR expressions permit selecting a listed license; this report does not replace review of license texts or distribution notices.
 
@@ -349,7 +349,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `escalade@3.2.0`
 - `escape-string-regexp@2.0.0`
 - `escape-string-regexp@4.0.0`
-- `eslint@10.6.0`
+- `eslint@10.7.0`
 - `event-target-shim@5.0.1`
 - `events@3.3.0`
 - `execa@9.6.1`
@@ -534,7 +534,7 @@ This target-inclusive census is generated from the exact installed npm tree and 
 - `tinyrainbow@1.2.0`
 - `tinyrainbow@3.1.0`
 - `to-regex-range@5.0.1`
-- `tsx@4.23.0`
+- `tsx@4.23.1`
 - `type-check@0.4.0`
 - `typed-query-selector@2.12.2`
 - `undici@6.27.0`

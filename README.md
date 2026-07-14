@@ -1,217 +1,106 @@
 # Sortilune
 
-![Sortilune — Oracle landing](screenshots/00-hero-oracle-intro.png)
+![Sortilune — Today](docs/phase3/review/today-local-cosmic-dark-standard-top.png)
 
-**Desktop divination by physical randomness** — Tarot, I-Ching, Runes, a custom cosmic deck, decision receipts, a daily journal driven by a NIST beacon pulse, a generative artwork studio, a live planetary soundscape, and a public-pulse checksum tool. Every random value carries source provenance: atmospheric noise, quantum vacuum fluctuations, public-beacon values, planetary weather, seismic activity, or the local system fallback. No accounts and no telemetry. **One small desktop app.**
+**A private Windows desktop studio for reflection, decisions, and creative play with traceable randomness.** Sortilune combines daily constellations, card draws, decision receipts, writing prompts, generative artwork, live planetary sound, small practices, multi-step projects, and a searchable local archive in one portable app.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
-![Bundle](https://img.shields.io/badge/bundle-6.1%20MB-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
+![Distribution](https://img.shields.io/badge/distribution-portable%20.exe-brightgreen)
 ![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202-FFC131)
-![No telemetry](https://img.shields.io/badge/telemetry-none-success)
-![No account](https://img.shields.io/badge/signup-not%20required-success)
-![Vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-yellow)
+![Telemetry](https://img.shields.io/badge/telemetry-none-success)
 
-The name *Sortilune* (sortilege + lune) means "moon-cast lots" — divination by lots, but the lots are cast by the universe.
+The name *Sortilune* (sortilege + lune) means “moon-cast lots”: the lots are drawn from public scientific signals when available, with their source recorded beside the result.
 
----
+## What is in the app
 
-## Features
+| Area | Feature | What it does |
+|---|---|---|
+| Home | **Today** | Builds one replayable daily constellation from a verified NIST pulse, with Oracle, Constraint, Diary, Symphony, and practice cues. |
+| Consult | **Oracle** | Draws from Tarot, I-Ching, Runes, or the original Cosmic deck and creates a deterministic illustration. |
+| Consult | **Constraint** | Draws a small creative or observational discipline to accept, pass, or save. |
+| Decide | **Decider** | Chooses between weighted options and creates a portable result receipt. |
+| Decide | **Lottery** | Provides coin, dice, wheel, name, number, and shuffle tools with optional receipts. |
+| Create | **Diary** | Saves locally editable Markdown entries anchored to reflective prompts. |
+| Create | **Canvas** | Produces six kinds of entropy-seeded SVG artwork, PNG exports, and an optional wallpaper action. |
+| Observe | **Symphony** | Turns earthquakes, weather, and beacon pulses into a live score that can be replayed and exported as WAV or MIDI. |
+| Verify | **Beacon** | Creates and rechecks a reproducible checksum bound to a public NIST pulse. It is not a trusted timestamp. |
+| Workspace | **Projects** | Guides three built-in multi-step creative workflows and keeps every saved result connected. |
+| Workspace | **Practices** | Offers gentle recurring activities with pause, rest-day, skip, and private reflection support. |
+| Memory | **Archive** | Searches, filters, annotates, groups, and inspects local records without rewriting their source files. |
+| Memory | **Journal Export** | Turns selected Archive, Today, and Project material into self-contained HTML or Windows Print-to-PDF output. |
+| Settings | **Content packs** | Imports, enables, disables, updates, exports, and removes validated local content packs. |
 
-### Eight chambers, eight uses for physical randomness
+The adaptive navigation rail, command palette (`Ctrl+K`), three themes, compact layouts, keyboard focus states, and reduced-motion support are shared across the app.
 
-| Chamber | What it does | Sources used |
-|---------|-------------|--------------|
-| **The Oracle** | Daily card-style draw from Tarot (78), I-Ching (64), Runes (24), or an original Cosmic deck (36). Each draw renders a unique entropy-seeded SVG illustration. | NIST Beacon, fallback chain |
-| **The Decider** | Make a choice with full provenance. *High-stakes* mode strictly requires NIST and fails rather than falling back. Export a 1600×1000 PNG decision receipt; full data stays in archive JSON. Re-rolls are preserved. | NIST Beacon (high-stakes) or user-pinned |
-| **The Diary** | Daily journal where each day's entry is anchored to a NIST pulse that hands you a *question* (one of 206 reflective prompts), a *word* (one of 658 evocative single words), a *number* 1–100, a *color*, and a *cardinal direction* to write against. Markdown autosave to plain `.md` files. | NIST Beacon |
-| **The Constraint** | A short discipline drawn at random — Oblique-Strategies-style. ~250 items across creative / behavioral / perceptual / linguistic / whimsical categories. Accept, pass, or close — both accepts and passes are archived. | Preferred chain |
-| **The Canvas** | Generative scientific-illustration artwork: constellation, stellar spectrum, particle traces, Lissajous, Voronoi cells, wave interference. Six generators. 4K PNG export. Set as desktop wallpaper. | Quantum (preferred), full chain |
-| **The Symphony** | Live ambient soundscape from planetary activity. Earthquakes trigger sine tones (depth → pitch, magnitude → loudness, longitude → stereo pan). Wind speed modulates a low pad's filter. NIST pulses ring as bell-like chimes. World map shows it all. | USGS, Open-Meteo, NIST (live polling) |
-| **The Beacon** | Creates a reproducible SHA-256 checksum from `(your text + a current NIST pulse value)`. Re-fetching the pulse can confirm internal consistency. It does **not** prove when the text was created and is not an adversarial timestamp. | NIST Beacon (mandatory) |
-| **The Lottery** | Six pickers: coin, dice, wheel, name-picker, random number, list shuffle. Three ceremony levels: Quick / Ritual / Receipt. Recent rolls visible in a session panel. | Preferred chain |
+## Quick start
 
-### The Entropy Engine
+1. Download `sortilune.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest), or build it from source.
+2. Double-click the executable. No installer, account, admin rights, Python, Docker, or GPU is required.
+3. Start on **Today**, or use the navigation rail to open another feature.
 
-A single source of truth for every random value in the app. Tries six independent sources with automatic graceful fallback:
+Requirements: Windows 10 version 1803 or newer, or Windows 11, with Microsoft WebView2 Runtime. The portable executable expects WebView2 to be installed; supported Windows versions normally include it.
 
-| Order | Source | Flavor | Provenance quality |
-|-------|--------|--------|---------------------|
-| 1 | **NIST Randomness Beacon v2.0** | beacon | Cryptographically signed by NIST. Pulse archived publicly forever. The gold standard. |
-| 2 | **USGS earthquakes** | seismic | Derived from the past hour of global quakes via SHA-256. Always available. |
-| 3 | **Open-Meteo weather** | weather | Derived from current weather in 5 rotating world cities. No API key. |
-| 4 | **random.org** | atmospheric | Atmospheric radio noise. ~1000 reqs/day per IP. No API key. |
-| 5 | **ANU Quantum** | quantum | Quantum vacuum fluctuations. Public endpoint; demotes silently on failure. |
-| 6 | **System fallback** | system | `crypto.getRandomValues()` — honestly labeled when used. Never silently primary. |
+## Local data and privacy
 
-Per-source 60-second cache, sliding byte-offset (two requests within a minute share one pulse but get different bytes), 10 req/min rate limit, 3-second timeout, rejection-sampling integer conversion (no modulo bias).
+There are no accounts, analytics, telemetry, crash uploads, background services, autostart hooks, or automatic update checks. Sortilune runs only while its window is open.
 
-### Local archive
+User data stays under `%APPDATA%\com.sortilune.desktop\`:
 
-Everything you save lives forever in plain readable files under your OS's app-data directory:
+- `archive\` contains readable JSON, Markdown, and artwork files;
+- Projects, Practices, pack state, annotations, and derived Archive cache data use versioned local files;
+- deleting or replacing the portable executable does not delete this app-data directory.
 
-- Windows: `%APPDATA%\com.sortilune.desktop\archive\`
-- macOS: `~/Library/Application Support/com.sortilune.desktop/archive/`
-- Linux: `~/.local/share/com.sortilune.desktop/archive/`
+The app contacts only five allowlisted public-service hosts: NIST Beacon, USGS Earthquake, Open-Meteo, random.org, and ANU Quantum. Requests do not contain prompts, decisions, diary text, project notes, or Archive content. Most tools fall back to clearly labeled system randomness when offline; features that explicitly require live NIST or live planetary data fail visibly instead.
 
-Each chamber gets a subfolder. JSON files have a `human_summary` field at the top so you can grok them at a glance. Diary entries are plain Markdown with the day's prompt in YAML frontmatter. **You can uninstall Sortilune and your archive still makes sense in any text editor.**
+See [Privacy and network behavior](docs/release/PRIVACY_AND_NETWORK.md) and [Data and export formats](docs/release/DATA_AND_EXPORT_FORMATS.md) for the exact release contract.
 
-### Other things
+## Sources and provenance
 
-- **Three themes** — Cosmic Dark (default), Cosmic Light, High Contrast — switchable in the topbar, persisted locally.
-- **Subtle starfield background** — canvas-based, ~3 fps, pauses when the window is hidden. <1% CPU at idle.
-- **Built-in source health panel** in Settings — "Test all sources" button reports OK / ERR with latency for each.
-- **No background processes.** No notifications. No daily-prompt nags. Open the app when you want it.
-
----
-
-## Visual tour
-
-| | |
+| Source | Use |
 |---|---|
-| ![Oracle](screenshots/01-oracle-cosmic.png) | ![Decider](screenshots/07-decider.png) |
-| **The Oracle** drawing a Cosmic card. Real NIST pulse metadata in the provenance. | **The Decider** in high-stakes mode. Strictly NIST-sourced and exportable as a PNG receipt. |
-| ![Diary](screenshots/08-diary.png) | ![Constraint](screenshots/09-constraint.png) |
-| **The Diary** with the day's five-part prompt (question/word/number/direction/color). | **The Constraint** drawn from the Whimsical category. |
-| ![Canvas](screenshots/10-canvas-constellation.png) | ![Symphony](screenshots/13-symphony.png) |
-| **The Canvas** — a constellation generated from entropy. 4K PNG export. | **The Symphony** — earthquakes & beacon pulses as tones, live planet map. |
-| ![Beacon](screenshots/14-beacon.png) | ![Settings](screenshots/16-settings.png) |
-| **The Beacon** — composing a sealed prediction. | **Settings** — per-source enable + Test-All button. |
+| NIST Randomness Beacon 2.0 | Verified public pulses for Today, Beacon, strict Decider, and the preferred entropy chain |
+| USGS Earthquake feed | Seismic entropy and Symphony events |
+| Open-Meteo | Weather entropy and Symphony wind state |
+| random.org | Atmospheric-noise entropy |
+| ANU Quantum | Quantum-number entropy when its public endpoint is available |
+| `crypto.getRandomValues()` | Clearly labeled local fallback |
 
----
+Source metadata is part of saved results. A matching Beacon checksum proves internal consistency with the referenced public pulse; it does not prove authorship or creation time.
 
-## Quick Start
+## Build and test
 
-### 1. Download
+The supported release target is the portable Windows executable:
 
-Grab `sortilune.exe` from the [Releases page](https://github.com/aivrar/sortilune/releases/latest), or build a fresh portable executable from source.
-
-### 2. Run
-
-```batch
-sortilune.exe
+```powershell
+npm ci
+npm run tauri:build:portable
 ```
 
-That's it. No install, no admin rights, no system Python, no Docker, no account.
+The artifact is `src-tauri\target\release\sortilune.exe`. Full prerequisites, quality commands, and smoke-test instructions are in [BUILD.md](BUILD.md).
 
-### 3. First-time use
-
-- The Oracle is the default landing chamber. Pick a deck (Tarot / I-Ching / Runes / Cosmic), then click **Draw**.
-- For development inspection, run `npm run tauri:dev`; production builds intentionally disable DevTools.
-- Open **Settings** (gear icon top-right) → **Test all sources** to verify the entropy sources are reachable from your network.
-- Switch themes via the sun/moon/contrast pills in the topbar.
-
----
-
-## Requirements
-
-- **Windows 10 1803+** or **Windows 11** — Microsoft WebView2 runtime ships preinstalled on these.
-- **macOS** and **Linux** also supported (built from the same codebase via `cargo tauri build` — see below).
-- An internet connection for NIST / USGS / Open-Meteo / random.org / ANU. Everything still works offline via the `system` source fallback (with honest provenance labeling).
-- **No NVIDIA GPU required.** No model downloads. The app is text + SVG + Web Audio, end to end.
-
----
+Sortilune uses TypeScript and JavaScript modules in a Vite WebView2 frontend, with a small Rust/Tauri boundary for scoped HTTP, local persistence, native dialogs, filesystem observation, and wallpaper application. Runtime modules are lazy-loaded by route; imported content is data-only and cannot execute code.
 
 ## Documentation
 
-Comprehensive per-chamber documentation lives on the **[wiki](https://github.com/aivrar/sortilune/wiki)**:
+- [Wiki home](https://github.com/aivrar/sortilune/wiki)
+- [Building from source](BUILD.md)
+- [Pack authoring](docs/packs/AUTHORING.md)
+- [Troubleshooting](docs/release/TROUBLESHOOTING.md)
+- [Release notes](docs/release/RELEASE_NOTES.md)
+- [Final quality matrix](docs/release/QUALITY_MATRIX.md)
 
-- [Installation](https://github.com/aivrar/sortilune/wiki/Installation)
-- [The Oracle](https://github.com/aivrar/sortilune/wiki/The-Oracle)
-- [The Decider](https://github.com/aivrar/sortilune/wiki/The-Decider)
-- [The Diary](https://github.com/aivrar/sortilune/wiki/The-Diary)
-- [The Constraint](https://github.com/aivrar/sortilune/wiki/The-Constraint)
-- [The Canvas](https://github.com/aivrar/sortilune/wiki/The-Canvas)
-- [The Symphony](https://github.com/aivrar/sortilune/wiki/The-Symphony)
-- [The Beacon](https://github.com/aivrar/sortilune/wiki/The-Beacon)
-- [The Lottery](https://github.com/aivrar/sortilune/wiki/The-Lottery)
-- [The Entropy Engine](https://github.com/aivrar/sortilune/wiki/The-Entropy-Engine) (technical)
-- [The Archive](https://github.com/aivrar/sortilune/wiki/The-Archive) (file format reference)
-- [Building from source](https://github.com/aivrar/sortilune/wiki/Building-from-Source)
-- [FAQ](https://github.com/aivrar/sortilune/wiki/FAQ)
+The historical [original app specification](SORTILUNE_APP_SPEC.md), [implementation notes](NOTES.md), and [product-expansion research](docs/roadmap/PRODUCT_EXPANSION_RESEARCH.md) remain design records; the README and release documents describe current supported behavior.
 
-The full original [build specification](SORTILUNE_APP_SPEC.md) and [implementation notes](NOTES.md) are also in this repo.
+## Known limits
 
----
+- This release is built and certified as a personal, single-user Windows portable app. macOS and Linux are not release-certified targets.
+- It has no cloud sync, account system, collaboration service, in-app encryption, or auto-updater.
+- Journal PDF output uses the installed Windows print dialog; HTML is the durable self-contained export.
+- Imported packs customize content, not executable code or entropy sources.
 
-## Architecture
+## Credits and license
 
-```
-                       Sortilune (≈6 MB portable .exe)
-                                  │
-              ┌───────────────────┴───────────────────┐
-              │                                       │
-        Tauri 2.x shell                       WebView2 (HTML/CSS/JS)
-        + tauri-plugin-http                          │
-        + tauri-plugin-fs           ┌────────────────┴──────────────────┐
-        + wallpaper crate           │           Chamber Layer            │
-              │                     │  Oracle  Decider  Diary  Beacon    │
-              │                     │  Constraint  Canvas  Symphony      │
-              │                     │  Lottery  Archive  Settings        │
-              │                     └────────────────┬──────────────────┘
-              │                                      │
-              │                     ┌────────────────┴──────────────────┐
-              │                     │       The Entropy Engine          │
-              │                     │  request({kind, range, count,     │
-              │                     │           source, choices})       │
-              │                     │  → { value, provenance }          │
-              │                     │                                   │
-              │                     │  rejection-sampling conversion    │
-              │                     │  60s cache + sliding byte offset  │
-              │                     │  10 req/min rate limit            │
-              │                     │  3s per-source timeout + fallback │
-              │                     └────────────────┬──────────────────┘
-              │                                      │
-              │                     ┌────────────────┴──────────────────┐
-              │                     │   Six source adapters             │
-              │   (HTTP/HTTPS)      │   nist-beacon.js                   │
-              │◄────────────────────┤   usgs-seismic.js                  │
-              │                     │   open-meteo.js                    │
-              │                     │   random-org.js                    │
-              │                     │   anu-quantum.js                   │
-              │                     │   system.js                        │
-              │                     └───────────────────────────────────┘
-              │
-              ▼
-        OS app-data dir
-        archive/<chamber>/<timestamp>__<type>_<id>.{json,md,svg,png}
-```
-
-Vanilla JS frontend, no framework. CSS custom-property design tokens. Entropy engine is one file. Each chamber is a lazily-imported ES module that receives a shared `ctx = { entropy, archive, state, settings, navigate }`. The whole frontend gzips to ~88 KB across 80 lazy-loaded chunks.
-
----
-
-## Credits
-
-Sortilune's premise depends entirely on these public services existing. They are credited prominently in the app's About panel and in every archived item that drew from them. **Use Sortilune as an excuse to remember they exist.**
-
-- **NIST** — [Randomness Beacon v2.0](https://csrc.nist.gov/projects/interoperable-randomness-beacons). Cryptographically signed 512-bit values, every 60 seconds, archived forever.
-- **ANU (Australian National University)** — [Quantum Random Numbers Server](https://qrng.anu.edu.au). Vacuum-fluctuation entropy from a live photodetector stream.
-- **random.org** — [Atmospheric radio noise](https://www.random.org). Operating from Dublin since 1998.
-- **USGS** — [Earthquake feed](https://earthquake.usgs.gov/earthquakes/feed/). Global seismic activity, updated every minute.
-- **NOAA / Open-Meteo** — [Open-Meteo forecast API](https://open-meteo.com). Free, no API key, global weather data.
-
-### Code & tooling
-
-- Built with [**Tauri 2.x**](https://v2.tauri.app) — Rust + WebView2/WebKitGTK/WKWebView. The reason this is 6 MB and not 200 MB.
-- Continent outlines: [**Natural Earth**](https://www.naturalearthdata.com) 110 m land — simplified via Ramer-Douglas-Peucker.
-- Wallpaper-setting: the [`wallpaper`](https://crates.io/crates/wallpaper) Rust crate.
-- Built primarily with [**Claude Code**](https://claude.ai/claude-code).
-
-### Inspiration
-
-- **Brian Eno & Peter Schmidt** — *Oblique Strategies* (1975), the deck of cards that became The Constraint chamber.
-- The **Wilhelm/Baynes** I-Ching translation tradition and the **Rider-Waite-Smith** Tarot tradition — read for tone, not copied for content.
-- The **Voyager Golden Record**, the **Pioneer plaque**, and **Edward Tufte** — the visual reference for "cosmic-scientific instrument that happens to be beautiful."
-
-See [CREDITS.md](CREDITS.md) for the full list including every dependency, dataset, and inspiration.
-
----
-
-## License
+Sortilune depends on public services and datasets from NIST, USGS, Open-Meteo, random.org, ANU, and Natural Earth. Full attributions and third-party notices are in [CREDITS.md](CREDITS.md).
 
 [MIT](LICENSE) — copyright (c) 2026 aivrar.
-
-The card libraries (Tarot, I-Ching, Runes, Cosmic deck), the diary prompts and word list, and the constraint libraries are also MIT-licensed and free to remix.
-
-Naturally, the *data* served by NIST, USGS, NOAA/Open-Meteo, random.org, and ANU is governed by their respective public-data terms — see each provider's site for details. Sortilune fetches and reports their data; it does not relicense it.

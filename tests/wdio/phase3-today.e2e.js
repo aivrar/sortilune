@@ -2,7 +2,6 @@ import { AxeBuilder } from '@axe-core/webdriverio';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const PROJECT_ID = '22222222-2222-4222-8222-222222222222';
 const REVIEW_OUTPUT = path.resolve('docs/phase3/review');
 
 describe('Phase 3 Today constellation', () => {
@@ -54,6 +53,7 @@ describe('Phase 3 Today constellation', () => {
       isDirectory: false,
       isSymlink: false,
     }]);
+    await mocks.exists.mockResolvedValue(true);
     await mocks.readText.mockResolvedValue(dailyFile.bytes);
 
     await exerciseTodayAccessibility(daily.id);
@@ -226,16 +226,16 @@ async function freezeVisualReview() {
 }
 
 async function installTodaySettings() {
-  await browser.execute((projectId) => localStorage.setItem('sortilune.settings.v2', JSON.stringify({
+  await browser.execute(() => localStorage.setItem('sortilune.settings.v2', JSON.stringify({
     schema: 'sortilune.settings',
     schema_version: 2,
-    route: { destination: 'today', params: { project_id: projectId } },
+    route: { destination: 'today', params: {} },
     navigation: { rail_mode: 'expanded' },
     theme: 'cosmic-dark',
     entropy: { preferred_source: 'system', enabled_sources: { system: true } },
     visual: { starfield: false, reduce_motion: 'reduce' },
     chambers: { last_used_deck: 'cosmic' },
-  })), PROJECT_ID);
+  })));
 }
 
 async function installDeterministicLocalRoot() {
@@ -259,6 +259,8 @@ async function installOfflineArchiveMocks() {
   await readDirectory.mockResolvedValue([]);
   const readText = await browser.tauri.mock('plugin:fs|read_text_file');
   await readText.mockResolvedValue([]);
+  const exists = await browser.tauri.mock('plugin:fs|exists');
+  await exists.mockResolvedValue(false);
   const writeBatch = await browser.tauri.mock('write_archive_batch');
   await writeBatch.mockImplementation(async (args) => args.files.map((file) => file.rel));
   const writeRecord = await browser.tauri.mock('write_archive');
@@ -270,7 +272,7 @@ async function installOfflineArchiveMocks() {
   await sendRequest.mockImplementation(async () => { throw new Error('intentional offline fixture'); });
   const readBody = await browser.tauri.mock('plugin:http|fetch_read_body');
   await readBody.mockResolvedValue([]);
-  return { readDirectory, readText, writeBatch, writeRecord };
+  return { readDirectory, readText, exists, writeBatch, writeRecord };
 }
 
 async function exerciseTodayAccessibility(dailyId) {
@@ -297,18 +299,34 @@ async function exerciseTodayAccessibility(dailyId) {
 }
 
 async function openToday() {
-  await browser.execute(async (projectId) => {
+  await browser.execute(async () => {
     const navigation = await import('/lib/nav.ts');
-    await navigation.go('today', { project_id: projectId });
-  }, PROJECT_ID);
-  await $('.today-constellation').waitForDisplayed({ timeout: 15_000 });
+    await navigation.go('today');
+  });
+  try {
+    await $('.today-constellation').waitForDisplayed({ timeout: 15_000 });
+  } catch (error) {
+    await browser.execute(() => {
+      const button = [...document.querySelectorAll('button')]
+        .find((candidate) => candidate.textContent?.trim() === 'Inspect details');
+      button?.click();
+    });
+    await browser.pause(100);
+    const snapshot = await browser.execute(() => ({
+      route: localStorage.getItem('sortilune.settings.v2'),
+      title: document.querySelector('.chamber-title-big')?.textContent,
+      content: document.querySelector('#chamber-root')?.textContent?.slice(0, 3_000),
+      html: document.querySelector('#chamber-root')?.innerHTML.slice(0, 3_000),
+      details: document.querySelector('.dialog-panel')?.textContent?.slice(0, 3_000),
+    }));
+    throw new Error(`Today did not reopen: ${JSON.stringify(snapshot)}`, { cause: error });
+  }
 }
 
 function assertRelations(record, dailyId) {
-  expect(record.relations).toEqual(expect.arrayContaining([
+  expect(record.relations).toEqual([
     expect.objectContaining({ kind: 'daily-record', target_id: dailyId }),
-    expect.objectContaining({ kind: 'project', target_id: PROJECT_ID }),
-  ]));
+  ]);
 }
 
 async function waitForMockCalls(mock, count, message) {

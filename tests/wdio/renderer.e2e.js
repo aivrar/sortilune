@@ -13,8 +13,11 @@ describe('Sortilune renderer', () => {
   });
 
   it('renders the grouped rail, navigates, and switches themes', async () => {
-    const destinations = await $$('.rail-item[data-destination]');
-    expect(destinations).toBeElementsArrayOfSize(11);
+    expect(await browser.execute(() => [...document.querySelectorAll('.rail-item[data-destination]')]
+      .map((item) => item.getAttribute('data-destination')))).toEqual([
+      'today', 'oracle', 'constraint', 'decider', 'lottery', 'diary', 'canvas',
+      'symphony', 'beacon', 'projects', 'practices', 'archive', 'journal',
+    ]);
     expect(await $$('.tab')).toBeElementsArrayOfSize(0);
     await $('[aria-label="Light theme"]').click();
     await expect($('html')).toHaveAttribute('data-theme', 'cosmic-light');

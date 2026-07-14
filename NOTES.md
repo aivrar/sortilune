@@ -1,5 +1,7 @@
 # Sortilune — Implementation Notes
 
+> **Historical record:** These notes describe the original eight-chamber build and contain superseded scope and size statements. Current supported behavior is defined by `README.md`, `BUILD.md`, and `docs/release/`.
+
 ## Stack deviations from spec
 
 None. The stack matches §2 of the spec exactly: Tauri 2.x backend with `tauri-plugin-http` + `tauri-plugin-fs`, vanilla JS frontend (no framework), no external CSS framework, `crypto.subtle` for hashing. The one runtime crate beyond the Tauri plugins is `wallpaper` (used by the Canvas chamber to set the desktop wallpaper).

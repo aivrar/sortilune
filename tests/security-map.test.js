@@ -10,6 +10,7 @@ const CUSTOM_COMMANDS = [
   'list_projects',
   'read_pack_content',
   'read_pack_registry',
+  'read_practice_store',
   'read_project',
   'reveal_archive',
   'select_pack_file',
@@ -20,6 +21,7 @@ const CUSTOM_COMMANDS = [
   'write_archive_cache',
   'write_pack_content',
   'write_pack_registry',
+  'write_practice_store',
   'write_project',
 ];
 
@@ -28,12 +30,35 @@ test('renderer IPC calls are registered by the native application', async () => 
     await readFile(new URL('../src/lib/fs.ts', import.meta.url), 'utf8'),
     await readFile(new URL('../src/chambers/canvas/index.js', import.meta.url), 'utf8'),
     await readFile(new URL('../src/packs/repository.ts', import.meta.url), 'utf8'),
+    await readFile(new URL('../src/practices/repository.ts', import.meta.url), 'utf8'),
     await readFile(new URL('../src/projects/repository.ts', import.meta.url), 'utf8'),
   ];
   const native = await readFile(new URL('../src-tauri/src/lib.rs', import.meta.url), 'utf8');
   const calls = rendererFiles.flatMap((source) => [...source.matchAll(/invoke(?:<[^>]+>)?\('([a-z_]+)'/g)].map((match) => match[1]));
   assert.deepEqual([...new Set(calls)].sort(), CUSTOM_COMMANDS);
-  for (const command of calls) assert.match(native, new RegExp(`(?:archive|packs|projects|wallpaper)::${command}\\b`));
+  for (const command of calls) assert.match(native, new RegExp(`(?:archive|packs|practices|projects|wallpaper)::${command}\\b`));
+});
+
+test('Tauri APIs remain behind the approved renderer boundary modules', async () => {
+  const root = new URL('../src/', import.meta.url);
+  const allowed = new Set([
+    'chambers/canvas/index.js',
+    'lib/fs.ts',
+    'lib/http.js',
+    'packs/repository.ts',
+    'practices/repository.ts',
+    'projects/repository.ts',
+  ]);
+  const files = (await readdir(root, { recursive: true }))
+    .filter((path) => /\.(?:js|ts)$/u.test(path));
+  for (const relative of files) {
+    const normalized = relative.replaceAll('\\', '/');
+    const source = await readFile(new URL(normalized, root), 'utf8');
+    if (/@tauri-apps\//u.test(source)) {
+      assert.equal(allowed.has(normalized), true, `${normalized} imports a Tauri API outside the approved boundary`);
+    }
+    assert.doesNotMatch(source, /src-tauri/u, `${normalized} couples renderer code to a native source path`);
+  }
 });
 
 test('custom commands use generated allow and deny permissions and only required allows reach main', async () => {

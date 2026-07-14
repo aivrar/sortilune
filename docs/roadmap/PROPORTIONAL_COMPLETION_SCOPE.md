@@ -89,11 +89,11 @@ Authoritative checklist:
 
 Authoritative checklist:
 
-- [ ] P12-S1 Cleanup and architecture review.
-- [ ] P12-S2 One app-wide quality gate.
-- [ ] P12-S3 Windows portable build and startup.
-- [ ] P12-S4 Exact documentation, release notes, and quality matrix.
-- [ ] P12-S5 Final independent completion audit.
+- [x] P12-S1 Cleanup and architecture review.
+- [x] P12-S2 One app-wide quality gate.
+- [x] P12-S3 Windows portable build and startup.
+- [x] P12-S4 Exact documentation, release notes, and quality matrix.
+- [x] P12-S5 Final independent completion audit.
 
 ## Research basis
 

@@ -4,7 +4,7 @@
 
 ![The Oracle showing a Cosmic deck draw](https://raw.githubusercontent.com/aivrar/sortilune/main/screenshots/01-oracle-cosmic.png)
 
-The Oracle is the default chamber. Pick a deck, click **Draw**, the universe picks a card. Every draw renders a unique entropy-seeded SVG illustration — the same bytes that drew the card also drew the picture.
+The Oracle is available from the Consult section of the navigation rail. Pick a deck, click **Draw**, and the selected entropy source chooses a card. Every draw renders a deterministic entropy-seeded SVG illustration from the same result material.
 
 ---
 

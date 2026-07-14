@@ -49,7 +49,7 @@ Think Voyager Golden Record, mid-century stellar atlases, Pioneer plaque. Not "A
    - Action buttons:
      - **Save to archive** — writes the SVG *and* a JSON metadata file
      - **Export PNG (4K)** — renders the SVG to a 3840×2400 PNG and triggers a download
-     - **Set as wallpaper** — calls a platform-native Rust command that writes the PNG to app data and sets it as your desktop wallpaper (Windows/macOS/Linux supported via the `wallpaper` crate)
+     - **Set as wallpaper** — calls a native Rust command that writes the PNG to app data and applies it as the Windows desktop wallpaper
      - **Regenerate** — draws new entropy and renders again
 
 ---
@@ -64,7 +64,7 @@ A Tauri command in [`src-tauri/src/wallpaper.rs`](https://github.com/aivrar/sort
 4. Rust calls `wallpaper::set_from_path()` from the `wallpaper` crate.
 5. The OS wallpaper changes.
 
-Cross-platform: Windows uses Win32 `SystemParametersInfo`, macOS uses `NSWorkspace`, Linux uses `gsettings` (GNOME) or `feh`-style methods. The `wallpaper` crate handles the platform differences.
+The supported release path applies wallpaper on Windows. Other operating-system implementations are not part of this release’s certification.
 
 ---
 

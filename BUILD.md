@@ -1,84 +1,112 @@
-# Building Sortilune
+# Building Sortilune for Windows
 
-Sortilune is a Tauri 2.x desktop app. The release output is a **single portable .exe** on Windows; .app/.dmg on macOS; .AppImage/.deb on Linux. No installer is required to run the .exe — copy it anywhere.
+Sortilune’s supported release artifact is one portable Windows executable. The release gate in this repository does not certify macOS, Linux, MSI, or NSIS outputs.
 
 ## Prerequisites
 
-| | Windows | macOS | Linux |
-|---|---|---|---|
-| Rust | 1.75+ via [rustup](https://rustup.rs) | same | same |
-| Node | 20.19+ or 22.12+ | same | same |
-| C toolchain | [Microsoft C++ Build Tools](https://aka.ms/vs/17/release/vs_BuildTools.exe) | Xcode CLT (`xcode-select --install`) | `build-essential`, `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `libssl-dev` |
-| WebView | **Microsoft WebView2** (preinstalled on Windows 10 1803+ / Windows 11) | WKWebView (system) | WebKitGTK (provided by libwebkit2gtk-4.1-dev) |
+- Windows 10 version 1803 or newer, or Windows 11
+- Node.js 20.19+ or 22.12+
+- npm matching the selected Node installation
+- stable Rust with the `x86_64-pc-windows-msvc` target
+- Microsoft C++ Build Tools
+- Microsoft WebView2 Runtime
 
-## Install
+The exact frontend and Rust dependency graphs are locked by `package-lock.json` and `src-tauri/Cargo.lock`.
 
-```bash
-cd sortilune     # the project root containing package.json
-npm install
-```
+## Install and develop
 
-## Develop
-
-```bash
+```powershell
+git clone https://github.com/aivrar/sortilune.git
+Set-Location sortilune
+npm ci
 npm run tauri:dev
 ```
 
-The dev server boots Vite on `localhost:1420`, then launches the Tauri window. Hot reload works for the JS/CSS frontend; Rust changes require a re-run.
+Vite serves the renderer on `127.0.0.1:1420` during development. Rust or Tauri-configuration changes require the desktop process to restart.
 
-## Build
+## Build the portable executable
 
-### Single portable .exe (the goal)
-
-```bash
+```powershell
 npm run tauri:build:portable
 ```
 
-This invokes `tauri build --no-bundle`, which skips the .msi/.nsis bundlers and produces only the raw release binary:
+This runs `tauri build --no-bundle` and produces:
 
-```
-src-tauri/target/release/sortilune.exe
-```
-
-That .exe is **portable**: copy it to any folder, USB stick, or another Windows machine and double-click. All frontend assets are embedded inside the binary via Tauri's `generate_context!` macro.
-
-### What it depends on at runtime
-
-- **WebView2 Runtime** — preinstalled on Windows 10 1803+ and Windows 11. The raw portable `.exe` requires it to already be present; it cannot run an installer bootstrapper before its own UI starts. Distribute one of the generated installers when automatic WebView2 installation is required. For offline installer distribution, configure Tauri's `webviewInstallMode` on the installer bundle.
-
-### With installers
-
-```bash
-npm run tauri:build
-```
-
-On Windows this produces, in addition to the portable `.exe`:
-
-- `src-tauri/target/release/bundle/nsis/Sortilune_0.1.0_x64-setup.exe` — NSIS installer
-- `src-tauri/target/release/bundle/msi/Sortilune_0.1.0_x64_en-US.msi` — MSI installer
-
-### Cross-platform notes
-
-- **macOS**: `npm run tauri:build` produces `src-tauri/target/release/bundle/macos/Sortilune.app` and a `.dmg`. The .app is the portable form.
-- **Linux**: `npm run tauri:build` produces `src-tauri/target/release/sortilune` (the portable binary) and a `.AppImage` / `.deb` if configured.
-
-## Verifying the build
-
-```bash
-# After tauri:build, confirm the portable artifact exists and runs.
+```text
 src-tauri\target\release\sortilune.exe
 ```
 
-The window should open within ~2 seconds, show the **Sortilune** brand at top-left, eight chamber tabs in the center pill, and the theme switcher at the right. Clicking any chamber tab should swap the placeholder content. Switching themes should restyle everything in place.
+All frontend assets are embedded. The executable can be copied to another folder or Windows machine, but the destination must have WebView2 Runtime. User data remains in `%APPDATA%\com.sortilune.desktop\`, beside neither the executable nor the source tree.
 
-## Wallpaper-setting
+## Quality gate
 
-The Canvas chamber exports a validated PNG to the app-data directory and asks the cross-platform `wallpaper` Rust crate to apply it. Desktop-environment support depends on that crate and the host OS.
+Run from the repository root:
 
-## App icon
+```powershell
+npm ci
+npm run content:check
+npm run schemas:check
+npm test
+npm run typecheck
+npm run lint
+npm run test:renderer
+npm run build
+npm audit
 
-Source: `src-tauri/icons/app-icon.png` (1024×1024). Generate the full icon set with:
-
-```bash
-npx @tauri-apps/cli icon src-tauri/icons/app-icon.png --output src-tauri/icons
+Set-Location src-tauri
+cargo fmt --all -- --check
+cargo check --all-targets
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+Set-Location ..
 ```
+
+The phase-specific WebDriver suites exercise Today, Archive, Packs, Projects, receipt verification, Practices, Symphony replay/export, and Journal Export. The final release record lists the exact commands run instead of implying that a narrower smoke covers the whole product.
+
+## Native WebView2 smoke
+
+Build the test-only desktop driver and run its real Tauri/WebView2 workflow:
+
+```powershell
+npm run test:desktop:build
+npm run test:desktop
+```
+
+The native suite opens the embedded app, navigates the rail, saves and restores a real Archive record, exercises annotations and watcher refresh, and persists/reloads a Project through native IPC. Its test-only WebDriver capability is defined in `src-tauri/tauri.wdio.conf.json` and is not present in the production executable.
+
+## Production startup smoke
+
+After the optimized build:
+
+```powershell
+$process = Start-Process .\src-tauri\target\release\sortilune.exe -PassThru
+Start-Sleep -Seconds 5
+if ($process.HasExited) { throw "Sortilune exited during startup smoke" }
+Stop-Process -Id $process.Id
+```
+
+For manual inspection, launch the same executable without `-PassThru` handling and verify that Today appears, the navigation rail scrolls, `Ctrl+K` opens the command palette, themes switch, Settings opens, and normal window close exits the process.
+
+## Generated content and schemas
+
+- `npm run content:check` proves committed compact deck modules match their source data.
+- `npm run schemas:check` proves committed standalone validators match their schemas.
+- `npm run build` regenerates both before the Vite production build.
+
+If a check fails after an intentional source/schema change, run the matching `*:generate` command and review the generated diff before committing.
+
+## Size and dependency reports
+
+After `npm run build` and the portable build:
+
+```powershell
+npm run quality:sizes
+npm run baseline:licenses
+npm audit
+```
+
+The size report enforces the committed frontend and executable budgets. The license census and npm audit are review evidence; neither replaces source-level dependency-necessity review.
+
+## Troubleshooting
+
+See [docs/release/TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md) for WebView2, source availability, local data, audio, printing, pack import, and build failures.

@@ -80,7 +80,7 @@ export const CHAMBERS = [
     id: 'symphony',
     displayName: 'The Symphony',
     tagline: 'Live sound from a living planet.',
-    description: 'Earthquakes, weather, and beacon pulses interpreted as tones in D Dorian. The planet is the orchestra. Save a readable session event log; exact audio replay is not yet implemented.',
+    description: 'Earthquakes, weather, and beacon pulses interpreted as tones in D Dorian. Save, replay, and export complete session scores.',
     phase: 7,
     icon: `<svg viewBox="0 0 24 24" ${stroke}>
       <path d="M4 12 A8 8 0 0 1 20 12"/>

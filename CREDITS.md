@@ -27,7 +27,8 @@ Each chamber that uses these sources displays the source name and a `verify` lin
 | [tauri](https://crates.io/crates/tauri) | The desktop application framework | Apache-2.0 / MIT |
 | [tauri-plugin-http](https://crates.io/crates/tauri-plugin-http) | CORS-bypassed HTTP requests from the WebView | Apache-2.0 / MIT |
 | [tauri-plugin-fs](https://crates.io/crates/tauri-plugin-fs) | Filesystem access for the local archive | Apache-2.0 / MIT |
-| [wallpaper](https://crates.io/crates/wallpaper) | Cross-platform desktop wallpaper setting (Canvas chamber) | Apache-2.0 / MIT |
+| [wallpaper](https://crates.io/crates/wallpaper) | Windows desktop wallpaper setting (Canvas chamber) | MIT |
+| [tauri-plugin-dialog](https://crates.io/crates/tauri-plugin-dialog) | Native open/save dialogs for local pack workflows | Apache-2.0 / MIT |
 | [serde](https://crates.io/crates/serde) | Serialization | Apache-2.0 / MIT |
 | [serde_json](https://crates.io/crates/serde_json) | JSON serialization | Apache-2.0 / MIT |
 
