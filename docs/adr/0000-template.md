@@ -50,7 +50,7 @@ State the chosen option precisely, including versioned contracts, limits, fallba
 
 ## Verification
 
-List the automated tests, fixtures, manual smoke cases, performance thresholds, accessibility checks, and phase exit gate that demonstrate this decision works.
+List the automated tests, fixtures, manual smoke cases, performance thresholds, accessibility checks, and acceptance gate that demonstrate this decision works.
 
 ## Reversal plan
 

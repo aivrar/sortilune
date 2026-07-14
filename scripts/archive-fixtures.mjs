@@ -51,7 +51,7 @@ export function syntheticRecord(index) {
       fixture_index: index,
       provenance: {
         source_id: 'fixture-v1',
-        source_name: 'Deterministic Phase 0 fixture generator',
+        source_name: 'Deterministic archive fixture generator',
         fetched_at: drawnAt,
         raw: stableId(index + 100_000),
       },

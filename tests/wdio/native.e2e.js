@@ -170,11 +170,11 @@ describe('Sortilune native desktop', () => {
     await expect($('.chamber-title-big')).toHaveText('Archive');
     await browser.tauri.execute(async () => {
       const id = crypto.randomUUID();
-      const path = `archive/beacon/2026-07-13T18-00-00-000Z__phase4-watcher-fixture_${id}.json`;
-      window.__phase4NativeFixture = { id, path };
+      const path = `archive/beacon/2026-07-13T18-00-00-000Z__watcher-fixture_${id}.json`;
+      window.__nativeWatcherFixture = { id, path };
       const record = {
         schema: 'sortilune.archive-record', schema_version: 1,
-        id, chamber: 'beacon', type: 'phase4-watcher-fixture',
+        id, chamber: 'beacon', type: 'watcher-fixture',
         created_at: '2026-07-13T18:00:00.000Z', summary: 'Native watcher original',
         payload: { title: 'Watcher fixture', result: 'original' }, provenance: [], relations: [], assets: [],
       };
@@ -186,10 +186,10 @@ describe('Sortilune native desktop', () => {
     )), { timeout: 15_000, timeoutMsg: 'native archive watcher did not add the record' });
 
     await browser.tauri.execute(async () => {
-      const { id, path } = window.__phase4NativeFixture;
+      const { id, path } = window.__nativeWatcherFixture;
       const record = {
         schema: 'sortilune.archive-record', schema_version: 1,
-        id, chamber: 'beacon', type: 'phase4-watcher-fixture',
+        id, chamber: 'beacon', type: 'watcher-fixture',
         created_at: '2026-07-13T18:00:00.000Z', summary: 'Native watcher changed',
         payload: { title: 'Watcher fixture', result: 'changed' }, provenance: [], relations: [], assets: [],
       };
@@ -213,7 +213,7 @@ describe('Sortilune native desktop', () => {
     await expect($('.archive-detail h2')).toHaveText('Native annotated title');
 
     const sourceText = await browser.tauri.execute(async () => {
-      const { path } = window.__phase4NativeFixture;
+      const { path } = window.__nativeWatcherFixture;
       const value = await window.__TAURI_INTERNALS__.invoke('plugin:fs|read_text_file', {
         path, options: { baseDir: 14 },
       });

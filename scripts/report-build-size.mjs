@@ -4,10 +4,8 @@ import process from 'node:process';
 import { inspectBuildDirectory } from './lib/build-artifacts.mjs';
 
 const root = process.cwd();
-// Phase 0 shipped 344,748 bytes and Creative Projects closed Phase 6 at
-// 743,646 bytes. Receipts, Practices, exact Symphony replay/export, and Journal
-// Export plus the real-world follow-up fixes close the expansion at 850,357 bytes. ADR 0007 records the audited
-// growth and bounds the complete release at 864 KiB.
+// The release frontend is bounded at 864 KiB and the portable Windows binary
+// at 7 MiB. These budgets catch accidental dependency or asset growth.
 const frontendBudget = 864 * 1024;
 const windowsBinaryBudget = 7 * 1024 * 1024;
 const frontendOnly = process.argv.includes('--frontend-only');

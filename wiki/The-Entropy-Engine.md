@@ -244,9 +244,9 @@ Writing a new source is six fields and one function. See [`src/lib/entropy/sourc
 
 ---
 
-## Dev test page
+## Developer verification
 
-`src/test-entropy.html` is a developer-only page that lets you exercise the engine directly: test all sources, draw integers in arbitrary ranges, and run the conversion suite. It is available from the Vite development server and is not included in the production entry bundle.
+Entropy selection, conversion, fallback, provenance, and source-specific behavior are covered by the automated tests under `tests/`. Run `npm test` from the repository root.
 
 ---
 

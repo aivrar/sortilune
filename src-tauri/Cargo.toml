@@ -1,6 +1,6 @@
 [package]
 name = "sortilune"
-version = "0.1.0"
+version = "0.2.0"
 description = "Moon-cast lots: divination by physical randomness."
 authors = ["Sortilune"]
 license = "MIT"

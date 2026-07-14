@@ -38,6 +38,14 @@ src-tauri\target\release\sortilune.exe
 
 All frontend assets are embedded. The executable can be copied to another folder or Windows machine, but the destination must have WebView2 Runtime. User data remains in `%APPDATA%\com.sortilune.desktop\`, beside neither the executable nor the source tree.
 
+To build and stage a versioned GitHub Release asset with its SHA-256 checksum and manifest:
+
+```powershell
+npm run release:windows
+```
+
+The files are written to the ignored `artifacts\release\` directory, so binaries and generated reports cannot accidentally enter the source commit.
+
 ## Quality gate
 
 Run from the repository root:
@@ -61,7 +69,7 @@ cargo test --all-targets
 Set-Location ..
 ```
 
-The phase-specific WebDriver suites exercise Today, Archive, Packs, Projects, receipt verification, Practices, Symphony replay/export, and Journal Export. The final release record lists the exact commands run instead of implying that a narrower smoke covers the whole product.
+The feature-specific WebDriver suites exercise Today, Archive, Packs, Projects, receipt verification, Practices, Symphony replay/export, Journal Export, and release behavior. Run them with `npm run test:today`, `test:archive`, `test:packs`, `test:projects`, `test:receipts`, `test:practices`, `test:symphony`, `test:journal`, and `test:release`.
 
 ## Native WebView2 smoke
 
@@ -101,7 +109,7 @@ After `npm run build` and the portable build:
 
 ```powershell
 npm run quality:sizes
-npm run baseline:licenses
+npm run quality:licenses
 npm audit
 ```
 

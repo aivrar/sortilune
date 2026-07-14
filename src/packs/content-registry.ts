@@ -86,13 +86,11 @@ const BUILTIN_CONSTRAINTS: ConstraintLibraryDefinition[] = ([
 }));
 
 export class ContentRegistry {
-  readonly #repository: PackRepository;
   #versions: PackVersionView[] = [];
   #listeners = new Set<() => void>();
   #unsubscribe: (() => void) | null = null;
 
   constructor(repository: PackRepository = packRepository) {
-    this.#repository = repository;
     this.#versions = repository.snapshot.versions.filter((version) => version.effective);
     this.#unsubscribe = repository.subscribe((snapshot) => {
       this.#versions = snapshot.versions.filter((version) => version.effective);

@@ -1,4 +1,4 @@
-/* Shared Phase 2 primitives and adaptive-shell surfaces. */
+/* Shared interface primitives and adaptive-shell surfaces. */
 
 :where(button, [href], input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
   outline: none;

@@ -277,7 +277,6 @@
 .placeholder-meta .meta-row { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--size-sm); }
 .placeholder-meta .meta-row .meta-key { width: 110px; color: var(--text-faint); font-size: var(--size-xs); letter-spacing: .08em; text-transform: uppercase; }
 .placeholder-blurb { max-width: 600px; margin: 0 auto; color: var(--text-secondary); text-align: center; }
-.phase-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: var(--size-xs); letter-spacing: .18em; text-transform: uppercase; }
 
 .loading-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 200% 100%; animation: scan 1.6s linear infinite; }
 @keyframes scan { from { background-position: 200% 0; } to { background-position: -200% 0; } }

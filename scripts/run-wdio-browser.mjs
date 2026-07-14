@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +7,7 @@ const root = process.cwd();
 const viteEntry = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
 const wdioEntry = fileURLToPath(new URL('../node_modules/@wdio/cli/bin/wdio.js', import.meta.url));
 const children = new Set();
+mkdirSync('artifacts/screenshots', { recursive: true });
 
 function launch(args) {
   const child = spawn(process.execPath, args, {

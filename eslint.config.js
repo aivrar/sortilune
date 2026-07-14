@@ -32,14 +32,6 @@ export default [
     },
   },
   {
-    files: ['scripts/phase0-baseline.mjs'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: { ...globals.node, ...globals.browser },
-    },
-  },
-  {
     files: ['tests/wdio/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',

@@ -121,28 +121,28 @@ describe('Sortilune renderer', () => {
         label: 'Review menu',
         items: [{ label: 'First', action() {} }, { label: 'Second', action() {} }],
       });
-      menu.id = 'phase2-review-menu';
+      menu.id = 'keyboard-test-menu';
       const first = document.createElement('button');
       first.textContent = 'One';
       const second = document.createElement('button');
       second.textContent = 'Two';
       const toolbar = Toolbar('Review toolbar', [first, second]);
-      toolbar.id = 'phase2-review-toolbar';
+      toolbar.id = 'keyboard-test-toolbar';
       document.body.append(menu, toolbar);
     });
-    await browser.execute(() => document.querySelector('#phase2-review-menu > button')?.focus());
+    await browser.execute(() => document.querySelector('#keyboard-test-menu > button')?.focus());
     await browser.keys(['ArrowDown']);
-    await expect($('#phase2-review-menu [role="menuitem"]')).toBeFocused();
+    await expect($('#keyboard-test-menu [role="menuitem"]')).toBeFocused();
     await browser.keys(['End']);
-    await expect($$('#phase2-review-menu [role="menuitem"]')[1]).toBeFocused();
+    await expect($$('#keyboard-test-menu [role="menuitem"]')[1]).toBeFocused();
     await browser.keys(['Escape']);
-    await expect($('#phase2-review-menu > button')).toBeFocused();
-    await browser.execute(() => document.querySelector('#phase2-review-toolbar button')?.focus());
+    await expect($('#keyboard-test-menu > button')).toBeFocused();
+    await browser.execute(() => document.querySelector('#keyboard-test-toolbar button')?.focus());
     await browser.keys(['ArrowRight']);
-    await expect($$('#phase2-review-toolbar button')[1]).toBeFocused();
+    await expect($$('#keyboard-test-toolbar button')[1]).toBeFocused();
     await browser.execute(() => {
-      document.querySelector('#phase2-review-menu')?.remove();
-      document.querySelector('#phase2-review-toolbar')?.remove();
+      document.querySelector('#keyboard-test-menu')?.remove();
+      document.querySelector('#keyboard-test-toolbar')?.remove();
     });
   });
 
@@ -363,7 +363,7 @@ describe('Sortilune renderer', () => {
     await $('.canvas-result.result-stage').waitForDisplayed({ timeout: 15_000 });
     await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     expect(await actionLabels('.canvas-result')).toEqual(['Save', 'Export', 'Set as wallpaper', 'Repeat', 'Clear']);
-    await browser.saveScreenshot('docs/phase12/screenshots/canvas-constellation-dark.png');
+    await browser.saveScreenshot('artifacts/screenshots/canvas-constellation-dark.png');
 
     await browser.execute(() => {
       const button = [...document.querySelectorAll('.canvas-type-pill')]
@@ -376,7 +376,7 @@ describe('Sortilune renderer', () => {
     await expect($('.canvas-auto-status')).toHaveText('Changes regenerate automatically.');
     await expect($('.canvas-config').$('button=Apply changes & generate')).not.toExist();
     await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
-    await browser.saveScreenshot('docs/phase12/screenshots/canvas-spectrum-dark.png');
+    await browser.saveScreenshot('artifacts/screenshots/canvas-spectrum-dark.png');
     await browser.execute(() => {
       const button = [...document.querySelectorAll('.canvas-type-pill')]
         .find((candidate) => candidate.querySelector('.canvas-type-label')?.textContent === 'Wave interference');
@@ -385,7 +385,7 @@ describe('Sortilune renderer', () => {
     await browser.waitUntil(async () => (
       await $('.canvas-title').isDisplayed() && (await $('.canvas-title').getText()).startsWith('Wave interference')
     ), { timeout: 15_000, timeoutMsg: 'Canvas interference change did not regenerate automatically' });
-    await browser.saveScreenshot('docs/phase12/screenshots/canvas-interference-dark.png');
+    await browser.saveScreenshot('artifacts/screenshots/canvas-interference-dark.png');
     await $('.canvas-result').$('button=Export').click();
     await browser.waitUntil(async () => (await $('.toast').getText()).includes('PNG export ready.'), {
       timeout: 30_000,
@@ -467,7 +467,7 @@ describe('Sortilune renderer', () => {
         outputValue: 'ab'.repeat(64),
         signatureValue: 'cd'.repeat(64),
       };
-      window.__phase2TauriInternals = window.__TAURI_INTERNALS__;
+      window.__testTauriInternals = window.__TAURI_INTERNALS__;
       window.__TAURI_INTERNALS__ = undefined;
       window.fetch = async () => new Response(JSON.stringify({ pulse }), {
         status: 200,
@@ -485,7 +485,7 @@ describe('Sortilune renderer', () => {
     await expect($('.sealed-pulse-id')).toHaveText('#42');
     await expect($('.sealed-view .source-badge')).toHaveText(expect.stringContaining('NIST Randomness Beacon'));
     expect(await actionLabels('.sealed-view')).toEqual(['Save', 'Clear']);
-    await browser.execute(() => { window.__TAURI_INTERNALS__ = window.__phase2TauriInternals; });
+    await browser.execute(() => { window.__TAURI_INTERNALS__ = window.__testTauriInternals; });
 
     const writeArchiveBatch = await browser.tauri.mock('write_archive_batch');
     await writeArchiveBatch.mockImplementation(async (args) => {

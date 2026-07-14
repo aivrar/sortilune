@@ -1,12 +1,12 @@
-/** Generate the Phase 0 npm and Cargo dependency license census. */
+/** Generate an npm and Cargo dependency license census for quality review. */
 
 import { execFileSync } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
 const root = process.cwd();
-const outputPath = path.join(root, 'docs', 'baseline', 'DEPENDENCY_LICENSE_CENSUS.md');
+const outputPath = path.join(root, 'artifacts', 'quality', 'dependency-license-census.md');
 const maxBuffer = 64 * 1024 * 1024;
 
 function run(command, args) {
@@ -55,7 +55,7 @@ function renderGroups(packages) {
 
 const cargoCommand = process.platform === 'win32' ? 'cargo.exe' : 'cargo';
 const npmCli = process.env.npm_execpath;
-if (!npmCli) throw new Error('npm_execpath is unavailable; run this generator through npm run baseline:licenses.');
+if (!npmCli) throw new Error('npm_execpath is unavailable; run this generator through npm run quality:licenses.');
 const npmPackages = uniquePackages(JSON.parse(run(process.execPath, [npmCli, 'query', '*', '--json'])));
 const cargoMetadata = JSON.parse(run(cargoCommand, [
   'metadata',
@@ -100,5 +100,6 @@ const markdown = [
   '',
 ].join('\n');
 
+await mkdir(path.dirname(outputPath), { recursive: true });
 await writeFile(outputPath, markdown, 'utf8');
 console.log(`Wrote ${npmPackages.length} npm and ${cargoPackages.length} Cargo packages to ${outputPath}`);

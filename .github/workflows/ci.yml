@@ -15,6 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run content:check
       - run: npm run schemas:check
       - run: npm run typecheck
       - run: npm test
@@ -22,14 +23,14 @@ jobs:
       - run: npm run test:renderer
       - run: npm run build
       - run: npm run quality:sizes -- --frontend-only
-      - run: npm run baseline:licenses
+      - run: npm run quality:licenses
       - run: npm audit
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-quality-reports
           path: |
             artifacts/quality/size-report-frontend.json
-            docs/baseline/DEPENDENCY_LICENSE_CENSUS.md
+            artifacts/quality/dependency-license-census.md
 
   rust:
     strategy:

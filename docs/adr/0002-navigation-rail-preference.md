@@ -3,15 +3,14 @@
 - Status: accepted
 - Date: 2026-07-12
 - Owners: Sortilune maintainers
-- Roadmap task: P2-03
 
 ## Context
 
-Phase 2 replaces the fixed top tabs with an adaptive left navigation rail. A user can explicitly choose automatic, expanded, or compact presentation, and that choice must survive restart. Settings v2 already exists in user profiles, so adding the preference must not invalidate previously valid files or require destructive rewriting.
+Sortilune uses an adaptive left navigation rail. A user can explicitly choose automatic, expanded, or compact presentation, and that choice must survive restart. Settings v2 already exists in user profiles, so adding the preference must not invalidate previously valid files or require destructive rewriting.
 
 ## Decision drivers
 
-- Preserve every valid Phase 1 settings file.
+- Preserve every valid settings v2 file created before the navigation preference existed.
 - Keep one authoritative persisted preference rather than viewport-derived state.
 - Allow Windows/WebView2 to adapt automatically at the 1008 px navigation breakpoint.
 - Keep every destination discoverable in shorter laptop windows without requiring a permanently compact preference.

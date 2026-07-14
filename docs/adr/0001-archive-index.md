@@ -2,7 +2,6 @@
 
 - Status: accepted
 - Date: 2026-07-10
-- Phase: 1
 
 ## Context
 
@@ -24,12 +23,12 @@ The Windows x64 reference run on Node 24.11.1 measured:
 | Search p95 across 200 mixed queries | 1.75 ms | 100 ms |
 | Single-record incremental update | 0.21 ms | 100 ms |
 
-The compact snapshot was 2,478,891 bytes. Source digests before and after corrupt-cache deletion were identical. The immutable Phase 1 evidence is committed at `docs/benchmarks/phase1-archive-index.json`. `npm run benchmark:archive` exercises the current implementation and writes its current-phase result separately; Phase 4 evidence is at `docs/benchmarks/phase4-archive-index.json`.
+The compact snapshot was 2,478,891 bytes. Source digests before and after corrupt-cache deletion were identical. `npm run benchmark:archive` exercises the current implementation and writes a disposable report to `artifacts/quality/archive-index-benchmark.json`.
 
 ## Consequences
 
-- Phase 4 will persist only disposable index data under `archive/_sortilune/cache`; deleting it must always be safe.
+- The app persists only disposable index data under `archive/_sortilune/cache`; deleting it must always be safe.
 - Archive files and annotations remain authoritative and outside the disposable cache.
 - The in-memory index exposes bounded record metadata only. Diary body indexing remains an explicit later privacy choice.
-- Phase 4 must add filesystem invalidation, manual rebuild, health reporting, and cross-platform CI measurements.
+- Filesystem invalidation, manual rebuild, and health reporting keep the disposable cache current and recoverable.
 - If a supported reference runner later misses a gate consistently, reopen this ADR and evaluate a Rust-owned SQLite FTS5 cache without granting generic SQL execution to the webview.

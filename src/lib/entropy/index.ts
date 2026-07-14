@@ -37,13 +37,6 @@ interface EntropyAdapter {
   describe(extra?: Record<string, unknown>): string;
 }
 
-interface CacheEntry {
-  bytes: Uint8Array;
-  extra?: Record<string, unknown>;
-  fetchedAt: number;
-  offset: number;
-}
-
 interface SourceStatus {
   lastSuccess: string | null;
   lastError: string | null;

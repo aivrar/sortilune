@@ -1,6 +1,6 @@
-# Sortilune 0.1.0 release notes
+# Sortilune 0.2.0 release notes
 
-Sortilune 0.1.0 is the completed personal Windows portable release: a local-first creative ritual workspace built around Today, eight distinct chambers, Projects, Practices, Archive, and printable Journal export.
+Sortilune 0.2.0 is the expanded personal Windows portable release: a local-first creative ritual workspace built around Today, eight distinct chambers, Projects, Practices, Archive, and printable Journal export.
 
 ## Highlights
 

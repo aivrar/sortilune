@@ -9,7 +9,7 @@ import { generateArchive } from './archive-fixtures.mjs';
 
 const root = resolve('.tmp', 'archive-fixtures', 'benchmark-10000');
 const archiveRoot = join(root, 'archive');
-const output = resolve('docs', 'benchmarks', 'phase4-archive-index.json');
+const output = resolve('artifacts', 'quality', 'archive-index-benchmark.json');
 const gates = { cold_ms: 2_000, warm_ms: 300, search_p95_ms: 100, incremental_ms: 100 };
 
 class DiskTransport {
@@ -106,7 +106,7 @@ console.log(JSON.stringify(measurements, null, 2));
 if (items.length !== 10_000 || index.size !== 10_000 || warmIndex.size !== 10_000) throw new Error('benchmark index lost records');
 if (!measurements.source_unchanged_after_cache_deletion) throw new Error('deleting the cache altered source records');
 if (coldMs > gates.cold_ms || warmMs > gates.warm_ms || searchP95Ms > gates.search_p95_ms || incrementalMs > gates.incremental_ms) {
-  throw new Error('compact index missed a Phase 1 performance gate; evaluate Rust-owned SQLite FTS5');
+  throw new Error('compact index missed a performance gate; evaluate Rust-owned SQLite FTS5');
 }
 
 async function treeDigest(directory) {

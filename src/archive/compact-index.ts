@@ -186,16 +186,6 @@ function freezeRecord(record: CompactArchiveRecord): CompactArchiveRecord {
   });
 }
 
-function cloneRecord(record: CompactArchiveRecord): CompactArchiveRecord {
-  return {
-    ...record,
-    ...(record.tags ? { tags: [...record.tags] } : {}),
-    ...(record.collections ? { collections: [...record.collections] } : {}),
-    ...(record.relation_ids ? { relation_ids: [...record.relation_ids] } : {}),
-    ...(record.relation_kinds ? { relation_kinds: [...record.relation_kinds] } : {}),
-  };
-}
-
 function compactSnapshotRecord(record: CompactArchiveRecord): CompactArchiveRecord {
   const snapshot: CompactArchiveRecord = {
     id: record.id,

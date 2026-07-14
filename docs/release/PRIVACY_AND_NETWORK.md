@@ -1,6 +1,6 @@
 # Privacy and network behavior
 
-Status: release contract for Sortilune 0.1.0 on Windows
+Status: release contract for Sortilune 0.2.0 on Windows
 
 ## Local-first behavior
 

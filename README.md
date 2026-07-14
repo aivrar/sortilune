@@ -1,6 +1,6 @@
 # Sortilune
 
-![Sortilune — Today](docs/phase3/review/today-local-cosmic-dark-standard-top.png)
+![Sortilune — Oracle](screenshots/01-oracle-cosmic.png)
 
 **A private Windows desktop studio for reflection, decisions, and creative play with traceable randomness.** Sortilune combines daily constellations, card draws, decision receipts, writing prompts, generative artwork, live planetary sound, small practices, multi-step projects, and a searchable local archive in one portable app.
 
@@ -89,8 +89,6 @@ Sortilune uses TypeScript and JavaScript modules in a Vite WebView2 frontend, wi
 - [Troubleshooting](docs/release/TROUBLESHOOTING.md)
 - [Release notes](docs/release/RELEASE_NOTES.md)
 - [Final quality matrix](docs/release/QUALITY_MATRIX.md)
-
-The historical [original app specification](SORTILUNE_APP_SPEC.md), [implementation notes](NOTES.md), and [product-expansion research](docs/roadmap/PRODUCT_EXPANSION_RESEARCH.md) remain design records; the README and release documents describe current supported behavior.
 
 ## Known limits
 
