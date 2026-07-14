@@ -30,4 +30,8 @@ There is no account, telemetry, cloud sync, update check, autostart, tray proces
 - There is no cloud synchronization, automatic update mechanism, or multi-device merge.
 - Live network-backed actions depend on their public providers; saved local material remains available offline.
 
+## Post-audit corrections
+
+The final real-world pass corrected the native Today certificate-cache filename, removed an inappropriate network-style rate limit from on-device randomness, made source auto-save and scope explicit, restored Canvas configuration layout after generation errors, added a guaranteed Symphony opening phrase, and requested Open-Meteo wind values in the displayed unit.
+
 See `PRIVACY_AND_NETWORK.md`, `DATA_AND_EXPORT_FORMATS.md`, and `TROUBLESHOOTING.md` for the exact release contract.

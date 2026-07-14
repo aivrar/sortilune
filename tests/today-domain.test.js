@@ -20,7 +20,7 @@ import { AlgorithmRegistry } from '../src/domain/algorithm-registry.ts';
 import { validateDailyRecord } from '../src/schemas/validate.ts';
 import { ArchiveRepository } from '../src/archive/repository.ts';
 import { DailyRecordRepository } from '../src/features/today/repository.ts';
-import { PersistentNistCertificateCache } from '../src/features/today/certificate-cache.ts';
+import { certificateStoragePath, PersistentNistCertificateCache } from '../src/features/today/certificate-cache.ts';
 import { sha256Hex } from '../src/lib/hash.js';
 import {
   dailyDerivedProvenance,
@@ -271,6 +271,9 @@ test('persistent certificate cache survives a fresh cache instance', async () =>
   const pem = await fixture('certificate-5501e3d7.pem');
   await new PersistentNistCertificateCache().put(pulse.certificateId, pem);
   assert.equal(await new PersistentNistCertificateCache().get(pulse.certificateId), pem);
+  const path = certificateStoragePath(pulse.certificateId);
+  assert.equal(path, `archive/today/certificates/sha512-${pulse.certificateId.slice(0, 64)}.json`);
+  assert.ok(path.split('/').every((component) => component.length <= 128));
 });
 
 test('DailyRecord repository archives one immutable envelope and reopens without rewriting', async () => {

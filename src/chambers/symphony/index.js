@@ -331,6 +331,17 @@ function start() {
   pollBeacon();
   pollWeather();
   recordEvent(markerScoreEvent({ atMs: 0, sourceId: `session-${symphonyState.sessionId}`, label: 'session opened.' }));
+  const opening = motifScoreEvent({
+    atMs: 350,
+    sourceId: `opening-${symphonyState.sessionId}`,
+    source: 'session',
+    label: 'opening phrase · D Dorian.',
+    tempo: 72,
+    notes: [62, 65, 69, 72, 69, 65, 64, 62],
+    durations: [1, 1, 1, 2, 1, 1, 1, 2],
+  });
+  symphonyState.engine.playScoreEvent(opening);
+  recordEvent(opening);
 }
 
 function playDailyMotif(rootEl) {
@@ -490,7 +501,7 @@ async function pollWeather() {
     let totalSpeed = 0; let count = 0;
     await Promise.all(PLANET_CITIES.map(async (c) => {
       try {
-        const data = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=wind_speed_10m`);
+        const data = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=wind_speed_10m&wind_speed_unit=ms`);
         const w = data?.current?.wind_speed_10m;
         if (typeof w === 'number') { winds[c.name] = w; totalSpeed += w; count++; }
       } catch { /* one unavailable city should not fail the global average */ }

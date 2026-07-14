@@ -21,7 +21,7 @@ export class PersistentNistCertificateCache implements NistCertificateCache {
     if (memory) return memory;
 
     const desktopText = typeof window !== 'undefined'
-      ? await storage.readText(`archive/today/certificates/${id}.json`).catch(() => null)
+      ? await storage.readText(certificateStoragePath(id)).catch(() => null)
       : null;
     const localText = desktopText ?? readLocal(`${STORAGE_PREFIX}${id}`);
     if (!localText) return null;
@@ -50,11 +50,24 @@ export class PersistentNistCertificateCache implements NistCertificateCache {
     const text = `${JSON.stringify(value, null, 2)}\n`;
     this.#memory.set(id, pem);
     if (typeof window !== 'undefined' && await storage.isAvailable().catch(() => false)) {
-      await storage.writeText(`archive/today/certificates/${id}.json`, text);
-      return;
+      try {
+        await storage.writeText(certificateStoragePath(id), text);
+        return;
+      } catch {
+        // A verified certificate remains usable even when the optional disk
+        // cache cannot be written. Keep the browser fallback for later loads.
+      }
     }
     writeLocal(`${STORAGE_PREFIX}${id}`, text);
   }
+}
+
+export function certificateStoragePath(certificateId: string): string {
+  const id = normalizeId(certificateId);
+  // The full SHA-512 value plus `.json` exceeds the native portable-component
+  // limit. A 256-bit prefix is ample for the filename; the stored envelope
+  // still verifies the complete certificate ID before it is accepted.
+  return `archive/today/certificates/sha512-${id.slice(0, 64)}.json`;
 }
 
 function normalizeId(value: string): string {

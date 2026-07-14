@@ -18,7 +18,7 @@ Sortilune does not encrypt local files. Use Windows device encryption or BitLock
 
 ## Does it work offline?
 
-The app and all saved local material open offline. Oracle, casual Decider, Constraint, Canvas, Lottery, Projects, Practices, Archive, Packs, receipts, and Journal Export continue to work where they do not need fresh public data; entropy-driven actions can use clearly labeled system randomness.
+The app and all saved local material open offline. Oracle, casual Decider, Constraint, Canvas, Lottery, Projects, Practices, Archive, Packs, receipts, and Journal Export continue to work where they do not need fresh public data; entropy-driven actions can use clearly labeled on-device cryptographic randomness.
 
 Today and Beacon require NIST for new verified output. High-stakes Decider fails without NIST. Symphony needs live USGS/Open-Meteo/NIST data to create a new live score, but saved exact scores can be replayed and exported offline.
 

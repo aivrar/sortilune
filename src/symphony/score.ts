@@ -113,6 +113,7 @@ export function motifScoreEvent(input: BaseEventInput & {
   tempo: number;
   notes: number[];
   durations: number[];
+  source?: 'today' | 'session';
 }): SymphonyScoreEvent {
   assertMotif(input.tempo, input.notes, input.durations);
   const beatMs = 60_000 / input.tempo;
@@ -133,7 +134,7 @@ export function motifScoreEvent(input: BaseEventInput & {
     cursor += duration;
     return voice;
   });
-  return baseEvent(input, 'motif', 'today', voices);
+  return baseEvent(input, 'motif', input.source ?? 'today', voices);
 }
 
 export function windScoreEvent(input: BaseEventInput & { windMps: number }): SymphonyScoreEvent {

@@ -114,7 +114,7 @@ function render(rootEl) {
             ['random-org', 'random.org (atmospheric)'],
             ['usgs-seismic', 'USGS earthquakes'],
             ['open-meteo', 'Open-Meteo weather'],
-            ['system', 'System fallback'],
+            ['system', 'On-device randomness'],
           ].map(([v, l]) => h('option', { value: v, selected: v === _source ? true : null }, [l]))
         ),
       ]),

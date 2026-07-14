@@ -220,6 +220,19 @@ async function drawFrom(
   byteCount: number,
   { forceFresh = false }: { forceFresh?: boolean } = {},
 ): Promise<{ bytes: Uint8Array; extra?: Record<string, unknown> }> {
+  if (adapter.id === system.id) {
+    // crypto.getRandomValues() is local, immediate, and does not consume a
+    // third-party quota. Caching and a network-style requests-per-minute limit
+    // only make normal repeated local use fail after a handful of drawings.
+    const result = await adapter.fetchRaw(byteCount, { signal: new AbortController().signal });
+    if (!(result.bytes instanceof Uint8Array) || result.bytes.length < byteCount) {
+      throw new Error(`${adapter.id} returned only ${result.bytes?.length ?? 0} of ${byteCount} bytes`);
+    }
+    return {
+      bytes: new Uint8Array(result.bytes.subarray(0, byteCount)),
+      ...(result.extra ? { extra: result.extra } : {}),
+    };
+  }
   enforceRateLimit(adapter.id);
 
   let entry = cache.get(adapter.id);
@@ -250,7 +263,7 @@ function enforceRateLimit(id: string): void {
   if (!log) { log = []; requestLog.set(id, log); }
   while (log.length && now - log[0] > 60_000) log.shift();
   if (log.length >= RATE_LIMIT_PER_MIN) {
-    throw new Error(`${id}: local rate limit reached (${RATE_LIMIT_PER_MIN}/min)`);
+    throw new Error(`local rate limit reached (${RATE_LIMIT_PER_MIN}/min)`);
   }
 }
 

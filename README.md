@@ -51,7 +51,7 @@ User data stays under `%APPDATA%\com.sortilune.desktop\`:
 - Projects, Practices, pack state, annotations, and derived Archive cache data use versioned local files;
 - deleting or replacing the portable executable does not delete this app-data directory.
 
-The app contacts only five allowlisted public-service hosts: NIST Beacon, USGS Earthquake, Open-Meteo, random.org, and ANU Quantum. Requests do not contain prompts, decisions, diary text, project notes, or Archive content. Most tools fall back to clearly labeled system randomness when offline; features that explicitly require live NIST or live planetary data fail visibly instead.
+The app contacts only five allowlisted public-service hosts: NIST Beacon, USGS Earthquake, Open-Meteo, random.org, and ANU Quantum. Requests do not contain prompts, decisions, diary text, project notes, or Archive content. Most tools fall back to clearly labeled on-device cryptographic randomness when offline; features that explicitly require live NIST or live planetary data fail visibly instead.
 
 See [Privacy and network behavior](docs/release/PRIVACY_AND_NETWORK.md) and [Data and export formats](docs/release/DATA_AND_EXPORT_FORMATS.md) for the exact release contract.
 

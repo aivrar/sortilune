@@ -66,3 +66,15 @@ test('unsafe integer ranges and oversized counts are rejected', async () => {
     /do not accept count/,
   );
 });
+
+test('local system randomness remains available during repeated personal use', async () => {
+  globalThis.window = { fetch: globalThis.fetch };
+  const entropy = await import('../src/lib/entropy/index.js');
+  entropy.reset();
+  const draws = await Promise.all(Array.from({ length: 40 }, () => (
+    entropy.request({ kind: 'bytes', count: 64, source: 'system' })
+  )));
+  assert.equal(draws.length, 40);
+  assert.ok(draws.every((draw) => draw.provenance.source_id === 'system'));
+  assert.equal(new Set(draws.map((draw) => draw.provenance.raw)).size, draws.length);
+});

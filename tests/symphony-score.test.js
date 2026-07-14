@@ -66,6 +66,16 @@ test('Symphony v1 maps source events to a stable complete score', () => {
   assert.equal(score.duration_ms, 8500);
 });
 
+test('session opening motif is recordable without pretending to come from Today', () => {
+  const event = motifScoreEvent({
+    atMs: 350, sourceId: 'opening-1', source: 'session', label: 'opening phrase',
+    tempo: 72, notes: [62, 65, 69, 72, 69, 65, 64, 62], durations: [1, 1, 1, 2, 1, 1, 1, 2],
+  });
+  assert.equal(event.kind, 'motif');
+  assert.equal(event.source, 'session');
+  assert.equal(event.voices.length, 8);
+});
+
 test('bounded WAV and MIDI encoders emit deterministic standard headers', () => {
   const score = goldenScore();
   const wav = encodeSymphonyWav(score);

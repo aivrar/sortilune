@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 describe('Sortilune native desktop', () => {
   it('loads the shell through the embedded desktop driver', async () => {
     await $('.shell').waitForDisplayed();
@@ -13,6 +15,98 @@ describe('Sortilune native desktop', () => {
     await browser.waitUntil(async () => browser.tauri.execute(() => (
       document.querySelector('.chamber-title-big')?.textContent === 'Archive'
     )), { timeout: 15_000, timeoutMsg: 'Archive did not finish mounting' });
+  });
+
+  it('auto-saves source settings across a real WebView reload', async () => {
+    await $('.rail-settings').click();
+    await $('.settings-dialog').waitForDisplayed();
+    const changed = await browser.tauri.execute(() => {
+      const select = document.querySelector('#settings-sources select');
+      select.value = 'nist-beacon';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      return {
+        stored: JSON.parse(localStorage.getItem('sortilune.settings.v2'))?.entropy?.preferred_source,
+        status: document.querySelector('.settings-save-status')?.textContent,
+      };
+    });
+    expect(changed).toEqual({ stored: 'nist-beacon', status: 'Saved automatically.' });
+    await browser.keys(['Escape']);
+    await browser.refresh();
+    await $('.shell').waitForDisplayed({ timeout: 30_000 });
+    await $('.rail-settings').click();
+    await $('.settings-dialog').waitForDisplayed();
+    await expect($('#settings-sources select')).toHaveValue('nist-beacon');
+    await $('#settings-sources select').selectByAttribute('value', 'system');
+    await browser.keys(['Escape']);
+  });
+
+  it('persists the full NIST certificate through the native cache path', async () => {
+    const pem = await readFile('tests/fixtures/nist/certificate-5501e3d7.pem', 'utf8');
+    const certificateId = '5501e3d72bc42f3b96e16de4dcadcb16768e109662bd16d667d5fd9aee585af31bbdc5dd4f53592276064b53dddd76c8f3604b2a41db6e09f78f82bb5d6569e7';
+    const path = `archive/today/certificates/sha512-${certificateId.slice(0, 64)}.json`;
+    const result = await browser.executeAsync(async (id, source, rel, done) => {
+      try {
+        const envelope = `${JSON.stringify({
+          schema: 'sortilune.nist-certificate-cache', schema_version: 1,
+          certificate_id: id, pem: source, cached_at: new Date().toISOString(),
+        }, null, 2)}\n`;
+        await window.__TAURI_INTERNALS__.invoke('write_archive', {
+          rel, bytes: Array.from(new TextEncoder().encode(envelope)),
+        });
+        const bytes = await window.__TAURI_INTERNALS__.invoke('plugin:fs|read_text_file', {
+          path: rel, options: { baseDir: 14 },
+        });
+        const restored = new TextDecoder().decode(bytes instanceof ArrayBuffer ? bytes : Uint8Array.from(bytes));
+        done({ restored });
+      } catch (error) {
+        done({ error: error?.message || String(error) });
+      }
+    }, certificateId, pem, path);
+    if (result.error) throw new Error(`native NIST certificate cache failed: ${result.error}`);
+    expect(JSON.parse(result.restored).pem).toBe(pem);
+  });
+
+  it('reaches NIST through the production native HTTP capability', async () => {
+    const result = await browser.executeAsync(async (done) => {
+      try {
+        const invoke = window.__TAURI_INTERNALS__.invoke;
+        const rid = await invoke('plugin:http|fetch', { clientConfig: {
+          method: 'GET', url: 'https://beacon.nist.gov/beacon/2.0/pulse/last',
+          headers: [['accept', 'application/json']], data: null,
+        } });
+        const response = await invoke('plugin:http|fetch_send', { rid });
+        await invoke('plugin:http|fetch_cancel_body', { rid: response.rid });
+        done({ status: response.status, statusText: response.statusText });
+      } catch (error) {
+        done({ error: error?.message || String(error) });
+      }
+    });
+    if (result.error) throw new Error(`native NIST HTTP failed: ${result.error}`);
+    expect(result.status).toBe(200);
+  });
+
+  it('composes Today through the live native NIST and Archive path', async () => {
+    await browser.tauri.execute(() => document.querySelector('.rail-item[data-destination="today"]')?.click());
+    await browser.waitUntil(async () => browser.tauri.execute(() => (
+      document.querySelector('.chamber-title-big')?.textContent === 'Today'
+    )), { timeout: 30_000, timeoutMsg: 'Today route did not mount in the native shell' });
+    const compose = await $('button=Compose today');
+    if (await compose.isExisting()) await compose.click();
+    await browser.waitUntil(async () => browser.tauri.execute(() => (
+      Boolean(document.querySelector('.today-daily')) || Boolean(document.querySelector('.today-error'))
+    )), { timeout: 60_000, timeoutMsg: 'Today did not finish its live native composition' });
+    if (await $('.today-error').isExisting()) {
+      await $('button=Try NIST again').click();
+      await browser.waitUntil(async () => browser.tauri.execute(() => (
+        Boolean(document.querySelector('.today-daily')) || Boolean(document.querySelector('.today-error'))
+      )), { timeout: 60_000, timeoutMsg: 'Today did not finish its native retry' });
+    }
+    const outcome = await browser.tauri.execute(() => ({
+      daily: Boolean(document.querySelector('.today-daily')),
+      text: document.querySelector('.today-frame')?.textContent?.slice(0, 2_000),
+    }));
+    if (!outcome.daily) throw new Error(`Today native composition failed: ${outcome.text}`);
+    await expect($('.today-source-line')).toHaveText(expect.stringContaining('NIST'));
   });
 
   it('writes a real chamber record and restores it from Archive', async () => {
@@ -138,7 +232,8 @@ describe('Sortilune native desktop', () => {
     expect(annotationTextAfterCacheClear).toContain('Native annotated title');
     await $('button=Rebuild').click();
     await browser.waitUntil(async () => browser.tauri.execute(() => (
-      document.querySelector('.archive-detail h2')?.textContent?.trim() === 'Native annotated title'
+      [...document.querySelectorAll('.archive-row-main')]
+        .some((button) => button.textContent?.includes('Native annotated title'))
     )), { timeout: 15_000, timeoutMsg: 'annotation did not survive cache clear and rebuild' });
   });
 

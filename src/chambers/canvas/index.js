@@ -113,7 +113,7 @@ async function hydrateDailyCanvas(route) {
 function render(rootEl) {
   clear(rootEl);
   const busy = _generating || Boolean(_busyAction);
-  const frame = h('div', { class: `chamber-frame canvas-frame full-bleed reveal${_last ? ' has-result' : ''}` }, [
+  const frame = h('div', { class: `chamber-frame canvas-frame full-bleed reveal${_last && !_error ? ' has-result' : ''}` }, [
     h('div', { class: 'canvas-header' }, [
       h('div', null, [
         h('div', { class: 'chamber-id' }, ['Chamber · 06/08']),
@@ -154,7 +154,7 @@ function render(rootEl) {
               ['random-org', 'random.org'],
               ['usgs-seismic', 'USGS earthquakes'],
               ['open-meteo', 'Open-Meteo'],
-              ['system', 'System fallback'],
+              ['system', 'On-device randomness'],
             ].map(([v, l]) => h('option', { value: v, selected: v === _source ? true : null }, [l]))
           ),
         ]),

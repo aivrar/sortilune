@@ -20,7 +20,7 @@ No administrator rights, Python, Node, Docker, GPU, account, or background servi
 
 Sortilune opens on **Today**. Use **New constellation** for the day’s verified NIST-based record, or choose another destination from the left navigation rail. `Ctrl+K` opens the command palette. Settings contains theme, source preference, content-pack, Archive, and About controls.
 
-Most tools can fall back to labeled system randomness when external sources are unavailable. Today, Beacon, strict Decider, and live Symphony behavior report their live-source requirements instead of disguising a fallback.
+Most tools can fall back to labeled on-device cryptographic randomness when external sources are unavailable. Today, Beacon, strict Decider, and live Symphony behavior report their live-source requirements instead of disguising a fallback.
 
 ## User data
 

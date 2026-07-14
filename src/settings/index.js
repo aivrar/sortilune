@@ -202,7 +202,11 @@ function navigateToSection(target) {
 
 function sourceSettings(state) {
   return [
-    h('p', { class: 'muted' }, ['Choose which credited public sources can participate in the fallback chain. System randomness remains the offline fallback.']),
+    h('p', { class: 'muted' }, [
+      'Choose the source order used by Oracle, Constraint, Canvas, Lottery, and casual Decider. ',
+      'Today always tries NIST first and offers its own clearly labeled local fallback; Symphony uses its planetary feeds.',
+    ]),
+    h('p', { class: 'small ok settings-save-status', role: 'status' }, ['Changes save automatically on this device.']),
     h('label', { class: 'settings-control' }, [
       h('span', { class: 'settings-control-copy' }, [h('strong', null, ['Preferred source'])]),
       h('select', {
@@ -211,10 +215,11 @@ function sourceSettings(state) {
         onchange: (event) => {
           setState({ preferredEntropySource: event.target.value });
           entropy.setPreferred?.(event.target.value);
+          markSettingsSaved();
         },
       }, [
         ['preferred', 'Automatic priority'], ['nist-beacon', 'NIST Beacon'], ['usgs-seismic', 'USGS earthquakes'],
-        ['open-meteo', 'Open-Meteo weather'], ['random-org', 'random.org'], ['anu-quantum', 'ANU Quantum'], ['system', 'System randomness'],
+        ['open-meteo', 'Open-Meteo weather'], ['random-org', 'random.org'], ['anu-quantum', 'ANU Quantum'], ['system', 'On-device randomness'],
       ].map(([value, label]) => h('option', { value, selected: value === state.preferredEntropySource ? true : null }, [label]))),
     ]),
     h('ul', { class: 'sources-list' }, SOURCE_IDS.map((id) => sourceRow(id, state))),
@@ -246,11 +251,17 @@ function sourceRow(id, state) {
           next[id] = event.target.checked;
           setState({ enabledSources: next });
           entropy.setEnabled?.(next);
+          markSettingsSaved();
         },
       }),
       h('span', null, ['Enable']),
     ]),
   ]);
+}
+
+function markSettingsSaved() {
+  const status = _content?.querySelector?.('#settings-sources .settings-save-status');
+  if (status) status.textContent = 'Saved automatically.';
 }
 
 function packSettings() {

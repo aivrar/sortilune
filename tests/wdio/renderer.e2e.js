@@ -161,7 +161,7 @@ describe('Sortilune renderer', () => {
     await expect($('.oracle-art-dialog [role="dialog"]')).toBeDisplayed();
     await browser.keys(['Escape']);
     await expect(illustrationButton).toBeFocused();
-    await expect($('.source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    await expect($('.source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     await $('.provenance-summary').click();
     const provenance = await browser.execute(() => Object.fromEntries(
       [...document.querySelectorAll('.provenance-row')].map((row) => [
@@ -294,7 +294,7 @@ describe('Sortilune renderer', () => {
       }));
       throw new Error(`Constraint result did not render: ${JSON.stringify(snapshot)}`, { cause: error });
     }
-    await expect($('.constraint-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    await expect($('.constraint-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     expect(await actionLabels('.constraint-result')).toEqual(['Accept & save', 'Pass & repeat', 'Clear']);
     await browser.execute(() => {
       const creative = [...document.querySelectorAll('.category-pill')]
@@ -336,7 +336,7 @@ describe('Sortilune renderer', () => {
     await $('.canvas-config select').selectByAttribute('value', 'system');
     await $('button=Generate').click();
     await $('.canvas-result.result-stage').waitForDisplayed({ timeout: 15_000 });
-    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     expect(await actionLabels('.canvas-result')).toEqual(['Save', 'Export', 'Set as wallpaper', 'Repeat', 'Clear']);
 
     const firstCanvasTitle = await $('.canvas-title').getText();
@@ -345,7 +345,7 @@ describe('Sortilune renderer', () => {
     await browser.waitUntil(async () => (
       await $('.canvas-title').isDisplayed() && await $('.canvas-title').getText() !== firstCanvasTitle
     ), { timeout: 15_000, timeoutMsg: 'Canvas Repeat did not produce a new committed result' });
-    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+    await expect($('.canvas-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
     await $('.canvas-result').$('button=Save').click();
     await expect($('.canvas-result').$('button=Saving…')).toBeDisplayed();
     expect(await allActionButtonsDisabled('.canvas-result')).toBe(true);
@@ -368,6 +368,32 @@ describe('Sortilune renderer', () => {
       expect.objectContaining({ role: 'artwork', media_type: 'image/svg+xml', width: 1600, height: 1000 }),
     ]);
     expect(canvasArchive.files.some((file) => file.rel.endsWith('.svg'))).toBe(true);
+
+    await browser.execute(async () => {
+      const entropy = await import('/lib/entropy/index.ts');
+      entropy.setEnabled({ system: false });
+      [...document.querySelectorAll('.canvas-result button')]
+        .find((button) => button.textContent?.trim() === 'Repeat')?.click();
+    });
+    await $('.canvas-error').waitForDisplayed();
+    const failedLayout = await browser.execute(() => {
+      const frame = document.querySelector('.canvas-frame');
+      const config = document.querySelector('.canvas-config');
+      const error = document.querySelector('.canvas-error');
+      return {
+        compact: frame?.classList.contains('has-result'),
+        configBeforeError: Boolean(config && error && (config.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        clippedControls: [...document.querySelectorAll('.canvas-type-pill')].filter((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.left < 0 || rect.right > innerWidth;
+        }).length,
+      };
+    });
+    expect(failedLayout).toEqual({ compact: false, configBeforeError: true, clippedControls: 0 });
+    await browser.execute(async () => {
+      const entropy = await import('/lib/entropy/index.ts');
+      entropy.setEnabled({ system: true });
+    });
 
     const results = await new AxeBuilder({ client: browser }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact))).toEqual([]);
@@ -491,7 +517,7 @@ describe('Sortilune renderer', () => {
         }));
         throw new Error(`${tab} result did not render: ${JSON.stringify(diagnostics)}`, { cause: error });
       }
-      await expect($('.lottery-result .source-badge')).toHaveText(expect.stringContaining('Local system randomness'));
+      await expect($('.lottery-result .source-badge')).toHaveText(expect.stringContaining('On-device randomness'));
       expect(await actionLabels('.lottery-result')).toEqual(['Save', 'Repeat', 'Clear']);
       await $('.lottery-result').$('button=Save').click();
       await expect($('.lottery-result').$('button=Saving…')).toBeDisplayed();

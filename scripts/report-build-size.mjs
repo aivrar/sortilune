@@ -6,7 +6,7 @@ import { inspectBuildDirectory } from './lib/build-artifacts.mjs';
 const root = process.cwd();
 // Phase 0 shipped 344,748 bytes and Creative Projects closed Phase 6 at
 // 743,646 bytes. Receipts, Practices, exact Symphony replay/export, and Journal
-// Export close the expansion at 844,363 bytes. ADR 0007 records the audited
+// Export plus the real-world follow-up fixes close the expansion at 845,305 bytes. ADR 0007 records the audited
 // growth and bounds the complete release at 864 KiB.
 const frontendBudget = 864 * 1024;
 const windowsBinaryBudget = 7 * 1024 * 1024;

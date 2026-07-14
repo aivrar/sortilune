@@ -30,6 +30,7 @@ describe('Phase 9 deterministic Symphony', () => {
     });
     await $('.symphony-daily-motif').waitForDisplayed();
     await $('button=Play daily motif').click();
+    await expect($('#sym-event-log')).toHaveText(expect.stringContaining('opening phrase'));
     await expect($('#sym-event-log')).toHaveText(expect.stringContaining('Today motif'));
     await $('.symphony-controls').$('button=Stop').click();
     await expect($('.sym-replay')).toHaveText(expect.stringContaining('Exact v1 score'));
@@ -45,6 +46,9 @@ describe('Phase 9 deterministic Symphony', () => {
     expect(record.payload.score.schema).toBe('sortilune.symphony-score');
     expect(record.payload.score.exact).toBe(true);
     expect(record.payload.score.events.some((event) => event.kind === 'motif')).toBe(true);
+    expect(record.payload.score.events).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'motif', source: 'session', label: 'opening phrase · D Dorian.' }),
+    ]));
 
     await $('.sym-replay').$('button=Replay').click();
     await expect($('.sym-replay')).toHaveText(expect.stringContaining('Pause replay'));

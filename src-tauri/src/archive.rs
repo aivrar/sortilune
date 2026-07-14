@@ -926,6 +926,10 @@ mod tests {
     #[test]
     fn archive_paths_are_confined() {
         assert!(validate_archive_path("archive/diary/entry.md").is_ok());
+        assert!(validate_archive_path(
+            "archive/today/certificates/sha512-5501e3d72bc42f3b96e16de4dcadcb16768e109662bd16d667d5fd9aee585af31.json"
+        )
+        .is_ok());
         assert!(validate_archive_path("archive").is_err());
         assert!(validate_archive_path("archive/entry.json").is_err());
         assert!(validate_archive_path("archive/../outside.txt").is_err());

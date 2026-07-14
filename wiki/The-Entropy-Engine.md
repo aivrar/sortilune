@@ -88,10 +88,10 @@ In **priority order** for `source: 'preferred'`:
 - Quantum vacuum-fluctuation entropy from the Australian National University.
 - Historically unreliable public endpoint. The adapter wraps all calls in try/catch and silently demotes to the next source on any failure (404, 429, CORS, network).
 
-### 6. System fallback — `system`
+### 6. On-device randomness — `system`
 
 - `crypto.getRandomValues()` — the WebView's built-in cryptographic PRNG.
-- Always works. Always **honestly labeled** in provenance: *"Local system randomness (no external source reachable). Honest local PRNG; not a public-provenance source."*
+- Always works. Always **honestly labeled** in provenance as on-device cryptographic randomness from WebView2 (`crypto.getRandomValues`), with no network or public-provenance claim.
 - Never used silently. If you see "system" in the provenance, no external source was reachable.
 
 ---
